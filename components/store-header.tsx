@@ -112,11 +112,11 @@ export function StoreHeader() {
   }
 
   return (
-    <div className="sticky top-0 z-50 w-full flex flex-col shadow-md">
+    <div className="relative z-40 w-full flex flex-col">
       {/* Guest Banner - shown only for guest users */}
       {isGuest && (
-        <div className="bg-red-600 text-white px-4 py-2 flex items-center justify-center gap-3 text-sm font-medium animate-pulse-once">
-          <AlertTriangle className="h-4 w-4 shrink-0" />
+        <div className="bg-red-600 text-white px-3 py-1.5 flex items-center justify-center gap-2 text-xs sm:text-sm font-medium animate-pulse-once">
+          <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
           <span>
             ⚠️ <strong>Guest Account</strong> — Your account was created automatically. Please{" "}
             <Link
@@ -131,8 +131,8 @@ export function StoreHeader() {
       )}
 
       {/* Top Bar - Warm White Elegant Brand */}
-      <header className="bg-[#fdfaf6] dark:bg-slate-950 text-slate-900 dark:text-slate-100 border-b border-orange-100/50 dark:border-slate-800 shadow-sm transition-colors">
-        <div className="w-full px-3 sm:px-4 h-16 flex items-center justify-between gap-4">
+      <header className="bg-[#fdfaf6] dark:bg-slate-950 text-slate-900 dark:text-slate-100 border-b border-slate-200/80 dark:border-slate-800 shadow-sm transition-colors">
+        <div className="w-full max-w-7xl mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-3 sm:gap-4">
 
           {/* Logo */}
           <Logo />

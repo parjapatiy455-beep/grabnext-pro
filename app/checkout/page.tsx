@@ -55,7 +55,7 @@ export default function CheckoutPage() {
   const [activeGateway, setActiveGateway] = useState<string>("xpay")
   const [xpayApiKey, setXpayApiKey] = useState<string>("xp_live_wtm5vj64kseuylg9cfmsl9")
   const hasFiredCheckout = useRef(false)
-  const [showOrderSummaryMobile, setShowOrderSummaryMobile] = useState(true)
+  const [showOrderSummaryMobile, setShowOrderSummaryMobile] = useState(false)
 
   // ─── Order Recovery State (for pending/incomplete order recovery links) ───
   const [recoveryOrder, setRecoveryOrder] = useState<any | null>(null)
@@ -945,14 +945,15 @@ export default function CheckoutPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white font-sans selection:bg-amber-500 selection:text-slate-950 pb-12">
-      {/* 1. Distraction-Free Modern Checkout Header */}
-      <header className="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
-        <div className="max-w-4xl mx-auto px-4 h-14 sm:h-16 flex items-center justify-between">
-          <div className="flex items-center gap-3">
+    <div className="min-h-screen bg-[#f6f6f7] dark:bg-slate-950 text-slate-900 dark:text-white font-sans selection:bg-amber-500 selection:text-slate-950 pb-8">
+      {/* 1. Distraction-Free Non-Sticky Checkout Header (scrolls away cleanly like Shopify) */}
+      <header className="relative z-30 bg-white dark:bg-slate-900 border-b border-slate-200/80 dark:border-slate-800">
+        <div className="max-w-5xl mx-auto px-3.5 sm:px-6 h-12 sm:h-14 flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
             <Link
               href="/"
-              className="text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white flex items-center gap-1 transition-colors"
+              className="text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white flex items-center gap-1 transition-colors"
+              aria-label="Back to Store"
             >
               <ArrowLeft className="w-4 h-4" />
               <span className="hidden sm:inline">Store</span>
@@ -961,192 +962,218 @@ export default function CheckoutPage() {
             <Logo />
           </div>
 
-          <div className="flex items-center gap-1.5 text-[11px] sm:text-xs text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 px-3 py-1 rounded-full font-bold">
-            <Lock className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-            <span>100% Secure Checkout</span>
+          <div className="flex items-center gap-1.5 text-[11px] text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200/80 dark:border-emerald-800 px-2.5 py-0.5 rounded-full font-bold">
+            <Lock className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+            <span>Secure Checkout</span>
           </div>
         </div>
       </header>
 
+      {/* Mobile Shopify-Style Collapsible Order Summary Bar (Collapsed by default for instant above-the-fold form) */}
+      <div className="block lg:hidden bg-[#f1f2f4] dark:bg-slate-900/90 border-b border-slate-200 dark:border-slate-800">
+        <div className="max-w-5xl mx-auto">
+          <button
+            type="button"
+            onClick={() => setShowOrderSummaryMobile(!showOrderSummaryMobile)}
+            className="w-full px-3.5 py-2.5 flex items-center justify-between text-left text-xs font-semibold text-slate-900 dark:text-white active:bg-slate-200/50 dark:active:bg-slate-800/50 transition-colors cursor-pointer"
+          >
+            <div className="flex items-center gap-2 min-w-0">
+              {activeItems[0]?.product?.imageUrl ? (
+                <div className="relative h-7 w-7 rounded-md bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 overflow-hidden shrink-0 flex items-center justify-center p-0.5">
+                  <img
+                    src={activeItems[0].product.imageUrl}
+                    alt={activeItems[0].product.title || "Product"}
+                    className="h-full w-full object-contain"
+                  />
+                </div>
+              ) : (
+                <div className="h-7 w-7 rounded-md bg-amber-100 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                  <ShoppingBag className="w-3.5 h-3.5" />
+                </div>
+              )}
+              <span className="text-violet-700 dark:text-violet-400 font-bold flex items-center gap-1 truncate">
+                <span>{showOrderSummaryMobile ? "Hide order summary" : "Order summary"}</span>
+                <span className="text-slate-500 dark:text-slate-400 font-medium">({activeItems.length})</span>
+                {showOrderSummaryMobile ? (
+                  <ChevronUp className="w-3.5 h-3.5 shrink-0" />
+                ) : (
+                  <ChevronDown className="w-3.5 h-3.5 shrink-0" />
+                )}
+              </span>
+            </div>
+
+            <div className="flex items-center gap-1.5 shrink-0 ml-2">
+              {(couponDiscountAmount > 0 || recoveryDiscountAmount > 0) && activeSubtotal > finalAmount && (
+                <>
+                  <span className="text-[11px] text-slate-400 line-through font-medium">
+                    {formatPrice(activeSubtotal)}
+                  </span>
+                  <span className="text-[10px] font-bold bg-emerald-100 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 px-1.5 py-0.5 rounded">
+                    -{formatPrice(isRecovering ? recoveryDiscountAmount : couponDiscountAmount)}
+                  </span>
+                </>
+              )}
+              <span className="text-slate-950 dark:text-white font-black text-sm font-mono">
+                {formatPrice(finalAmount)}
+              </span>
+            </div>
+          </button>
+
+          {showOrderSummaryMobile && (
+            <div className="border-t border-slate-200/80 dark:border-slate-800 px-3.5 py-3 bg-white/80 dark:bg-slate-900/60 space-y-2.5">
+              {activeItems.map((item) => (
+                <div key={item.productId} className="flex gap-2.5 items-center text-xs">
+                  <div className="relative w-11 h-11 rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 shrink-0 flex items-center justify-center p-1">
+                    <img
+                      src={item.product.imageUrl || "/placeholder.svg"}
+                      alt={item.product.title}
+                      className="w-full h-full object-contain"
+                    />
+                    <span className="absolute -top-1.5 -right-1.5 h-4 min-w-[16px] px-1 rounded-full bg-slate-700 text-white text-[9px] font-bold flex items-center justify-center">
+                      {item.quantity}
+                    </span>
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="font-bold text-slate-900 dark:text-white truncate text-xs">{item.product.title}</p>
+                    <p className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1 mt-0.5">
+                      <Zap className="w-2.5 h-2.5 fill-current" /> Instant Email &amp; WhatsApp
+                    </p>
+                  </div>
+                  <div className="text-right shrink-0">
+                    {(item as any).isFreeBonus || item.product.price === 0 ? (
+                      <div className="flex flex-col items-end gap-0.5">
+                        <span className="text-[9px] font-black bg-emerald-600 text-white px-1.5 py-0.5 rounded-full">
+                          FREE BONUS
+                        </span>
+                        <span className="font-black text-emerald-600 dark:text-emerald-400 text-xs">
+                          ₹0
+                          {item.product.originalPrice ? (
+                            <span className="text-[10px] text-slate-400 line-through ml-1">
+                              {formatPrice(item.product.originalPrice)}
+                            </span>
+                          ) : null}
+                        </span>
+                      </div>
+                    ) : (
+                      <>
+                        <span className="font-black text-slate-900 dark:text-white text-xs font-mono">
+                          {formatPrice(item.product.price * item.quantity)}
+                        </span>
+                        {activeItems.filter((it) => !(it as any).isFreeBonus).length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveItem(item.productId)}
+                            className="flex items-center gap-0.5 text-[10px] font-semibold text-red-500 hover:text-red-600 dark:text-red-400 mt-0.5 ml-auto cursor-pointer"
+                            title="Remove item"
+                          >
+                            <Trash2 className="w-2.5 h-2.5" />
+                            <span>Remove</span>
+                          </button>
+                        )}
+                      </>
+                    )}
+                  </div>
+                </div>
+              ))}
+
+              <div className="border-t border-slate-200 dark:border-slate-800 pt-2 space-y-1 text-xs">
+                <div className="flex justify-between text-slate-600 dark:text-slate-400">
+                  <span>Subtotal</span>
+                  <span className="font-semibold text-slate-900 dark:text-white">{formatPrice(activeSubtotal)}</span>
+                </div>
+                {isRecovering && recoveryDiscountAmount > 0 ? (
+                  <div className="flex justify-between text-emerald-600 dark:text-emerald-400 font-bold">
+                    <span>⚡ {recoveryOrder?.discountPercent || 10}% Recovery Discount</span>
+                    <span>-{formatPrice(recoveryDiscountAmount)}</span>
+                  </div>
+                ) : appliedCoupon ? (
+                  <div className="flex justify-between text-emerald-600 dark:text-emerald-400 font-bold">
+                    <span>Discount ({appliedCoupon.code})</span>
+                    <span>-{formatPrice(couponDiscountAmount)}</span>
+                  </div>
+                ) : null}
+                <div className="flex justify-between text-slate-500">
+                  <span>Instant Digital Delivery</span>
+                  <span className="text-emerald-600 dark:text-emerald-400 font-bold text-[10px]">FREE</span>
+                </div>
+                <div className="flex justify-between items-center pt-1.5 border-t border-slate-200 dark:border-slate-800 font-black text-slate-900 dark:text-white text-sm">
+                  <span>Total</span>
+                  <span className="font-mono">{formatPrice(finalAmount)}</span>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
       {/* 2. Main Content Container */}
-      <main className="max-w-4xl mx-auto px-3 sm:px-4 pt-4 sm:pt-6">
+      <main className="max-w-5xl mx-auto px-3 sm:px-6 pt-3 sm:pt-6">
         {/* Special 10% Recovery Alert Banner */}
         {isRecovering && (
-          <div className="mb-4 bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-300 dark:border-emerald-800 rounded-2xl p-4 flex items-start gap-3 shadow-xs">
-            <Sparkles className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+          <div className="mb-3 bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-300 dark:border-emerald-800 rounded-xl p-3 flex items-start gap-2.5 shadow-xs">
+            <Sparkles className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
             <div>
-              <h4 className="text-sm font-black text-emerald-900 dark:text-emerald-200">
-                🎉 Special {recoveryOrder.discountPercent || 10}% Incomplete Order Recovery Discount Applied!
+              <h4 className="text-xs sm:text-sm font-black text-emerald-900 dark:text-emerald-200">
+                🎉 Special {recoveryOrder.discountPercent || 10}% Recovery Discount Applied!
               </h4>
-              <p className="text-xs text-emerald-700 dark:text-emerald-400 mt-0.5">
-                Items for Order #{recoveryOrder.id} are loaded and discounted. Complete your payment below to get instant digital access.
+              <p className="text-[11px] text-emerald-700 dark:text-emerald-400 mt-0.5">
+                Order #{recoveryOrder.id} loaded. Complete payment below for instant access.
               </p>
             </div>
           </div>
         )}
-        {/* Mobile Collapsible Order Summary Card */}
-        <div className="block lg:hidden mb-4">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-xs">
-            <button
-              type="button"
-              onClick={() => setShowOrderSummaryMobile(!showOrderSummaryMobile)}
-              className="w-full p-3.5 sm:p-4 flex items-center justify-between text-left text-xs sm:text-sm font-bold text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
-            >
-              <div className="flex items-center gap-2">
-                <div className="h-7 w-7 rounded-lg bg-amber-100 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
-                  <ShoppingBag className="w-4 h-4" />
-                </div>
-                <div>
-                  <span className="text-slate-900 dark:text-white">Order Summary</span>
-                  <span className="text-[11px] text-slate-500 dark:text-slate-400 font-normal ml-1.5">
-                    ({activeItems.length} {activeItems.length === 1 ? "item" : "items"})
-                  </span>
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="text-amber-600 dark:text-amber-400 font-black text-sm sm:text-base">
-                  {formatPrice(finalAmount)}
-                </span>
-                {showOrderSummaryMobile ? (
-                  <ChevronUp className="w-4 h-4 text-slate-400" />
-                ) : (
-                  <ChevronDown className="w-4 h-4 text-slate-400" />
-                )}
-              </div>
-            </button>
-
-            {showOrderSummaryMobile && (
-              <div className="border-t border-slate-100 dark:border-slate-800 p-3 sm:p-4 bg-slate-50/60 dark:bg-slate-900/60 space-y-3">
-                {activeItems.map((item) => (
-                  <div key={item.productId} className="flex gap-3 items-center text-xs">
-                    <div className="w-12 h-12 min-w-[48px] min-h-[48px] max-w-[48px] max-h-[48px] rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 overflow-hidden shrink-0 flex items-center justify-center p-1">
-                      <img
-                        src={item.product.imageUrl || "/placeholder.svg"}
-                        alt={item.product.title}
-                        className="w-full h-full max-w-full max-h-full object-contain aspect-square"
-                      />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="font-bold text-slate-900 dark:text-white truncate text-xs">{item.product.title}</p>
-                      <p className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1 mt-0.5">
-                        <Zap className="w-2.5 h-2.5 fill-current" /> Instant Email &amp; WhatsApp
-                      </p>
-                    </div>
-                    <div className="text-right shrink-0">
-                      {(item as any).isFreeBonus || item.product.price === 0 ? (
-                        <div className="flex flex-col items-end gap-0.5">
-                          <span className="text-[10px] font-black bg-emerald-600 text-white px-2 py-0.5 rounded-full">
-                            FREE BONUS
-                          </span>
-                          <span className="font-black text-emerald-600 dark:text-emerald-400 text-xs">
-                            ₹0
-                            {item.product.originalPrice ? (
-                              <span className="text-[10px] text-slate-400 line-through ml-1">
-                                {formatPrice(item.product.originalPrice)}
-                              </span>
-                            ) : null}
-                          </span>
-                        </div>
-                      ) : (
-                        <>
-                          <span className="font-black text-slate-900 dark:text-white text-xs">
-                            {formatPrice(item.product.price * item.quantity)}
-                          </span>
-                          {item.quantity > 1 && (
-                            <span className="block text-[10px] text-slate-400">Qty: {item.quantity}</span>
-                          )}
-                          {activeItems.filter((it) => !(it as any).isFreeBonus).length > 1 && (
-                            <button
-                              type="button"
-                              onClick={() => handleRemoveItem(item.productId)}
-                              className="flex items-center gap-0.5 text-[10px] font-semibold text-red-500 hover:text-red-600 dark:text-red-400 dark:hover:text-red-300 mt-1 ml-auto cursor-pointer transition-colors"
-                              title="Remove item"
-                            >
-                              <Trash2 className="w-3 h-3" />
-                              <span>Remove</span>
-                            </button>
-                          )}
-                        </>
-                      )}
-                    </div>
-                  </div>
-                ))}
-
-                <div className="border-t border-slate-200 dark:border-slate-800 pt-2.5 space-y-1.5 text-xs">
-                  <div className="flex justify-between text-slate-600 dark:text-slate-400">
-                    <span>Subtotal</span>
-                    <span className="font-semibold text-slate-900 dark:text-white">{formatPrice(activeSubtotal)}</span>
-                  </div>
-                  {isRecovering && recoveryDiscountAmount > 0 ? (
-                    <div className="flex justify-between text-emerald-600 dark:text-emerald-400 font-bold">
-                      <span>⚡ {recoveryOrder?.discountPercent || 10}% Recovery Discount</span>
-                      <span>-{formatPrice(recoveryDiscountAmount)}</span>
-                    </div>
-                  ) : appliedCoupon ? (
-                    <div className="flex justify-between text-emerald-600 dark:text-emerald-400 font-bold">
-                      <span>Discount ({appliedCoupon.code})</span>
-                      <span>-{formatPrice(couponDiscountAmount)}</span>
-                    </div>
-                  ) : null}
-                  <div className="flex justify-between text-slate-500">
-                    <span>Instant Digital Delivery</span>
-                    <span className="text-emerald-600 dark:text-emerald-400 font-bold text-[10px] bg-emerald-50 dark:bg-emerald-950/60 px-1.5 py-0.2 rounded border border-emerald-200 dark:border-emerald-800">
-                      FREE
-                    </span>
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
 
         {/* 3. Main Grid (Form Left, Summary Right on Desktop) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
-          {/* Left Column: 1-Step Form */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-7 items-start">
+          {/* Left Column: Compact 1-Step Shopify-Style Form */}
           <div className="lg:col-span-7">
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-4 sm:p-7 shadow-xl shadow-slate-200/50 dark:shadow-none">
-              {/* Form Title & SSL Badge */}
-              <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3.5 mb-4 sm:mb-5">
+            <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-4 sm:p-6 shadow-xs">
+              {/* Form Header */}
+              <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5 mb-3.5">
                 <div>
-                  <h1 className="text-lg sm:text-2xl font-black text-slate-900 dark:text-white">Customer Details</h1>
-                  <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                    Your download link and license will be delivered here instantly.
+                  <h1 className="text-base sm:text-xl font-black text-slate-900 dark:text-white tracking-tight">
+                    Customer Details
+                  </h1>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    Instant download link sent to your Email &amp; WhatsApp
                   </p>
                 </div>
-                <div className="hidden sm:flex items-center gap-1.5 text-xs text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 px-2.5 py-1 rounded-full font-bold">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-                  <span>Verified</span>
+                <div className="flex items-center gap-1 text-[10px] sm:text-xs text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200/80 dark:border-emerald-800 px-2 py-0.5 rounded-full font-bold shrink-0">
+                  <ShieldCheck className="w-3 h-3 text-emerald-600" />
+                  <span>256-Bit SSL</span>
                 </div>
               </div>
 
               {/* Form */}
-              <form onSubmit={handleFastCheckoutSubmit} noValidate className="space-y-4">
+              <form onSubmit={handleFastCheckoutSubmit} noValidate className="space-y-3">
                 {/* 1. Full Name */}
                 <div>
-                  <label htmlFor="checkout-name" className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5 uppercase tracking-wider flex items-center gap-1">
-                    <UserIcon className="w-3.5 h-3.5 text-slate-400" />
-                    <span>Full Name</span>
-                    <span className="text-red-500">*</span>
+                  <label htmlFor="checkout-name" className="flex items-center justify-between text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1 uppercase tracking-wide">
+                    <span className="flex items-center gap-1">
+                      <UserIcon className="w-3 h-3 text-slate-400" />
+                      <span>Full Name</span>
+                      <span className="text-red-500">*</span>
+                    </span>
                   </label>
                   <input
                     id="checkout-name"
                     name="name"
                     type="text"
                     autoComplete="name"
-                    placeholder="Enter your name"
+                    placeholder="Enter your full name"
                     value={formData.name}
                     onChange={handleInputChange}
                     required
                     aria-invalid={Boolean(fieldErrors.name)}
                     aria-describedby={fieldErrors.name ? "checkout-name-error" : undefined}
-                    className={`w-full px-3.5 py-3 bg-slate-50 dark:bg-slate-950 border rounded-xl text-slate-900 dark:text-white text-base sm:text-sm focus:outline-none focus:bg-white dark:focus:bg-slate-900 focus:ring-2 transition-all placeholder:text-slate-400 font-medium ${
+                    className={`w-full px-3 py-2.5 bg-white dark:bg-slate-950 border rounded-xl text-slate-900 dark:text-white text-base sm:text-sm focus:outline-none focus:ring-2 transition-all placeholder:text-slate-400 font-medium ${
                       fieldErrors.name
                         ? "border-red-500 focus:border-red-500 focus:ring-red-500/20"
                         : "border-slate-300 dark:border-slate-700 focus:border-amber-500 focus:ring-amber-500/20"
                     }`}
                   />
                   {fieldErrors.name && (
-                    <p id="checkout-name-error" role="alert" className="text-xs text-red-600 dark:text-red-400 font-medium mt-1">
+                    <p id="checkout-name-error" role="alert" className="text-[11px] text-red-600 dark:text-red-400 font-medium mt-1">
                       {fieldErrors.name}
                     </p>
                   )}
@@ -1154,47 +1181,53 @@ export default function CheckoutPage() {
 
                 {/* 2. WhatsApp / Phone */}
                 <div>
-                  <label htmlFor="checkout-phone" className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5 uppercase tracking-wider flex items-center gap-1">
-                    <Phone className="w-3.5 h-3.5 text-slate-400" />
-                    <span>WhatsApp / Mobile Number</span>
-                    <span className="text-red-500">*</span>
+                  <label htmlFor="checkout-phone" className="flex items-center justify-between text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1 uppercase tracking-wide">
+                    <span className="flex items-center gap-1">
+                      <Phone className="w-3 h-3 text-slate-400" />
+                      <span>WhatsApp Number</span>
+                      <span className="text-red-500">*</span>
+                    </span>
+                    <span className="text-[10px] font-semibold normal-case text-emerald-600 dark:text-emerald-400">
+                      Instant link on WhatsApp
+                    </span>
                   </label>
-                  <div className="relative">
-                    <input
-                      id="checkout-phone"
-                      name="phone"
-                      type="tel"
-                      inputMode="numeric"
-                      autoComplete="tel"
-                      maxLength={18}
-                      placeholder="10-digit WhatsApp number (e.g. 9876543210)"
-                      value={formData.phone}
-                      onChange={handleInputChange}
-                      required
-                      aria-invalid={Boolean(fieldErrors.phone)}
-                      aria-describedby={fieldErrors.phone ? "checkout-phone-error" : undefined}
-                      className={`w-full px-3.5 py-3 bg-slate-50 dark:bg-slate-950 border rounded-xl text-slate-900 dark:text-white text-base sm:text-sm focus:outline-none focus:bg-white dark:focus:bg-slate-900 focus:ring-2 transition-all placeholder:text-slate-400 font-mono font-medium ${
-                        fieldErrors.phone
-                          ? "border-red-500 focus:border-red-500 focus:ring-red-500/20"
-                          : "border-slate-300 dark:border-slate-700 focus:border-amber-500 focus:ring-amber-500/20"
-                      }`}
-                    />
-                  </div>
-                  {fieldErrors.phone ? (
-                    <p id="checkout-phone-error" role="alert" className="text-xs text-red-600 dark:text-red-400 font-medium mt-1">
+                  <input
+                    id="checkout-phone"
+                    name="phone"
+                    type="tel"
+                    inputMode="numeric"
+                    autoComplete="tel"
+                    maxLength={18}
+                    placeholder="10-digit WhatsApp number (e.g. 9876543210)"
+                    value={formData.phone}
+                    onChange={handleInputChange}
+                    required
+                    aria-invalid={Boolean(fieldErrors.phone)}
+                    aria-describedby={fieldErrors.phone ? "checkout-phone-error" : undefined}
+                    className={`w-full px-3 py-2.5 bg-white dark:bg-slate-950 border rounded-xl text-slate-900 dark:text-white text-base sm:text-sm focus:outline-none focus:ring-2 transition-all placeholder:text-slate-400 font-mono font-medium ${
+                      fieldErrors.phone
+                        ? "border-red-500 focus:border-red-500 focus:ring-red-500/20"
+                        : "border-slate-300 dark:border-slate-700 focus:border-amber-500 focus:ring-amber-500/20"
+                    }`}
+                  />
+                  {fieldErrors.phone && (
+                    <p id="checkout-phone-error" role="alert" className="text-[11px] text-red-600 dark:text-red-400 font-medium mt-1">
                       {fieldErrors.phone}
                     </p>
-                  ) : (
-                    <p className="text-[10px] text-slate-400 mt-1">Instant order status & download link will be shared via WhatsApp.</p>
                   )}
                 </div>
 
                 {/* 3. Email Address */}
                 <div>
-                  <label htmlFor="checkout-email" className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5 uppercase tracking-wider flex items-center gap-1">
-                    <Mail className="w-3.5 h-3.5 text-slate-400" />
-                    <span>Email Address (Instant Delivery)</span>
-                    <span className="text-red-500">*</span>
+                  <label htmlFor="checkout-email" className="flex items-center justify-between text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1 uppercase tracking-wide">
+                    <span className="flex items-center gap-1">
+                      <Mail className="w-3 h-3 text-slate-400" />
+                      <span>Email Address</span>
+                      <span className="text-red-500">*</span>
+                    </span>
+                    <span className="text-[10px] font-semibold normal-case text-slate-500 dark:text-slate-400">
+                      For download access
+                    </span>
                   </label>
                   <input
                     id="checkout-email"
@@ -1208,58 +1241,44 @@ export default function CheckoutPage() {
                     disabled={!!user?.email}
                     aria-invalid={Boolean(fieldErrors.email)}
                     aria-describedby={fieldErrors.email ? "checkout-email-error" : undefined}
-                    className={`w-full px-3.5 py-3 bg-slate-50 dark:bg-slate-950 border rounded-xl text-slate-900 dark:text-white text-base sm:text-sm focus:outline-none focus:bg-white dark:focus:bg-slate-900 focus:ring-2 transition-all placeholder:text-slate-400 font-medium disabled:opacity-60 ${
+                    className={`w-full px-3 py-2.5 bg-white dark:bg-slate-950 border rounded-xl text-slate-900 dark:text-white text-base sm:text-sm focus:outline-none focus:ring-2 transition-all placeholder:text-slate-400 font-medium disabled:opacity-60 ${
                       fieldErrors.email
                         ? "border-red-500 focus:border-red-500 focus:ring-red-500/20"
                         : "border-slate-300 dark:border-slate-700 focus:border-amber-500 focus:ring-amber-500/20"
                     }`}
                   />
-                  {fieldErrors.email ? (
-                    <p id="checkout-email-error" role="alert" className="text-xs text-red-600 dark:text-red-400 font-medium mt-1">
+                  {fieldErrors.email && (
+                    <p id="checkout-email-error" role="alert" className="text-[11px] text-red-600 dark:text-red-400 font-medium mt-1">
                       {fieldErrors.email}
                     </p>
-                  ) : (
-                    <p className="text-[10px] text-slate-400 mt-1">Direct Google Drive / download access links sent directly to this email.</p>
                   )}
                 </div>
 
-                {/* 4. Promo / Coupon Code Section */}
-                <div className="pt-1">
-                  <div className="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 sm:p-3.5 transition-all">
+                {/* 4. Compact Promo / Coupon Code Section */}
+                <div>
+                  <div className="bg-slate-50/80 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 transition-all">
                     {appliedCoupon ? (
-                      /* When Coupon is Active */
-                      <div className="space-y-2">
-                        <div className="flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-300">
-                          <span className="flex items-center gap-1.5">
-                            <Tag className="w-3.5 h-3.5 text-amber-500" /> Have a Coupon Code?
-                          </span>
-                          <span className="text-emerald-600 dark:text-emerald-400 font-extrabold">
-                            -{formatPrice(couponDiscountAmount)} OFF
-                          </span>
-                        </div>
-                        <div className="flex items-center justify-between bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 rounded-xl p-2.5">
-                          <div className="flex items-center gap-2 min-w-0">
-                            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                            <div className="truncate">
-                              <span className="font-mono font-black text-xs text-emerald-950 dark:text-emerald-200 uppercase">
-                                {appliedCoupon.code}
-                              </span>
-                              <span className="text-[11px] text-emerald-700 dark:text-emerald-300 font-medium ml-1.5">
-                                ({formatPrice(couponDiscountAmount)} saved)
-                              </span>
-                            </div>
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                          <div className="truncate text-xs">
+                            <span className="font-mono font-black text-emerald-800 dark:text-emerald-200 uppercase">
+                              {appliedCoupon.code}
+                            </span>
+                            <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-bold ml-1.5">
+                              (-{formatPrice(couponDiscountAmount)} saved)
+                            </span>
                           </div>
-                          <button
-                            type="button"
-                            onClick={handleRemoveCoupon}
-                            className="text-xs text-red-600 dark:text-red-400 hover:text-red-700 font-bold px-2 py-1 rounded-lg hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors shrink-0 cursor-pointer"
-                          >
-                            Remove
-                          </button>
                         </div>
+                        <button
+                          type="button"
+                          onClick={handleRemoveCoupon}
+                          className="text-[11px] text-red-600 dark:text-red-400 hover:text-red-700 font-bold px-2 py-0.5 rounded hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors shrink-0 cursor-pointer"
+                        >
+                          Remove
+                        </button>
                       </div>
                     ) : !isCouponOpen ? (
-                      /* Default Collapsed: Clean single-line toggle */
                       <button
                         type="button"
                         onClick={() => setIsCouponOpen(true)}
@@ -1269,89 +1288,103 @@ export default function CheckoutPage() {
                           <Tag className="w-3.5 h-3.5 text-amber-500 group-hover:rotate-12 transition-transform" />
                           <span>Have a Coupon Code?</span>
                         </span>
-                        <ChevronDown className="w-4 h-4 text-slate-400 group-hover:text-amber-500 transition-transform" />
+                        <span className="text-[11px] text-violet-600 dark:text-violet-400 font-semibold flex items-center gap-0.5">
+                          Apply <ChevronDown className="w-3.5 h-3.5" />
+                        </span>
                       </button>
                     ) : (
-                      /* Expanded when user clicks on "Have a Coupon Code?" */
-                      <div className="space-y-2">
+                      <div className="space-y-2 py-0.5">
                         <button
                           type="button"
                           onClick={() => {
                             setIsCouponOpen(false)
                             setCouponError("")
                           }}
-                          className="w-full flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-300 hover:text-amber-600 dark:hover:text-amber-400 transition-colors cursor-pointer text-left pb-1"
+                          className="w-full flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-300 cursor-pointer text-left"
                         >
                           <span className="flex items-center gap-1.5">
                             <Tag className="w-3.5 h-3.5 text-amber-500" />
-                            <span>Have a Coupon Code?</span>
+                            <span>Discount Code</span>
                           </span>
-                          <ChevronUp className="w-4 h-4 text-slate-400" />
+                          <ChevronUp className="w-3.5 h-3.5 text-slate-400" />
                         </button>
                         <div className="flex gap-2">
                           <input
                             type="text"
-                            placeholder="ENTER COUPON CODE"
+                            placeholder="ENTER CODE"
                             value={couponCode}
                             onChange={(e) => setCouponCode(e.target.value.toUpperCase().replace(/\s+/g, ""))}
                             disabled={isApplyingCoupon}
                             autoFocus
-                            className="flex-1 px-3 py-2 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-xs font-mono font-bold text-slate-900 dark:text-white placeholder:text-slate-400 uppercase focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
+                            className="flex-1 px-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg text-xs font-mono font-bold text-slate-900 dark:text-white placeholder:text-slate-400 uppercase focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
                           />
                           <button
                             type="button"
                             onClick={handleApplyCoupon}
                             disabled={isApplyingCoupon || !couponCode.trim()}
-                            className="px-4 py-2 bg-slate-900 dark:bg-amber-400 hover:bg-slate-800 dark:hover:bg-amber-500 text-amber-400 dark:text-slate-950 rounded-xl text-xs font-bold transition-all disabled:opacity-50 cursor-pointer shadow-xs shrink-0"
+                            className="px-3.5 py-1.5 bg-slate-900 dark:bg-amber-400 hover:bg-slate-800 dark:hover:bg-amber-500 text-amber-400 dark:text-slate-950 rounded-lg text-xs font-bold transition-all disabled:opacity-50 cursor-pointer shrink-0"
                           >
                             {isApplyingCoupon ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "Apply"}
                           </button>
                         </div>
-                        {couponError && <p className="text-red-500 text-xs mt-1 font-medium">{couponError}</p>}
+                        {couponError && <p className="text-red-500 text-[11px] font-medium">{couponError}</p>}
                       </div>
                     )}
                   </div>
                 </div>
 
                 {/* 5. Big Single Action Button (Non-submit button + neutral label to prevent Meta auto-Purchase false triggers) */}
-                <div className="pt-2">
+                <div className="pt-1">
                   <button
                     type="button"
                     onClick={() => handleFastCheckoutSubmit()}
                     disabled={loading}
-                    className="w-full py-4 px-6 rounded-2xl font-black text-base sm:text-lg text-slate-950 bg-gradient-to-r from-amber-400 via-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 shadow-xl shadow-amber-500/25 active:scale-[0.99] transition-all duration-200 disabled:opacity-70 flex items-center justify-center gap-2 cursor-pointer"
+                    className="w-full py-3.5 px-5 rounded-xl font-black text-[15px] sm:text-base text-slate-950 bg-gradient-to-r from-amber-400 via-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 shadow-lg shadow-amber-500/20 active:scale-[0.99] transition-all duration-200 disabled:opacity-70 flex items-center justify-center gap-2 cursor-pointer"
                   >
                     {loading ? (
                       <>
-                        <Loader2 className="w-5 h-5 animate-spin text-slate-950" />
+                        <Loader2 className="w-4 h-4 animate-spin text-slate-950" />
                         <span>Opening UPI...</span>
                       </>
                     ) : (
                       <>
-                        <Lock className="w-5 h-5 text-slate-950" />
+                        <Lock className="w-4 h-4 text-slate-950 shrink-0" />
                         <span>Continue to UPI — {formatPrice(finalAmount)}</span>
-                        <ArrowRight className="w-5 h-5 text-slate-950" />
+                        <ArrowRight className="w-4 h-4 text-slate-950 shrink-0" />
                       </>
                     )}
                   </button>
 
-                  {/* Real Official UPI Payment Apps Strip Graphic (As requested) */}
-                  <div className="pt-3 pb-1 flex flex-col items-center justify-center gap-2 text-center">
-                    <div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-2.5 sm:p-3 shadow-xs hover:shadow-md transition-shadow">
-                      <div className="flex items-center justify-center gap-1.5 text-[11px] font-extrabold text-slate-800 dark:text-slate-200 mb-2">
-                        <ShieldCheck className="w-4 h-4 text-emerald-600 inline shrink-0" />
-                        <span>Accepted Real UPI Payment Apps</span>
-                        <span className="text-[10px] text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-950/80 px-2 py-0.5 rounded-full font-bold ml-1 border border-emerald-200 dark:border-emerald-800">
+                  {/* Compact UPI Payment Apps & Trust Strip */}
+                  <div className="pt-2.5 flex flex-col items-center justify-center gap-1.5 text-center">
+                    <div className="w-full bg-slate-50/80 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800 rounded-xl px-3 py-2">
+                      <div className="flex items-center justify-center gap-1.5 text-[10px] font-bold text-slate-600 dark:text-slate-300 mb-1.5">
+                        <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 inline shrink-0" />
+                        <span>GPay • PhonePe • Paytm • BHIM UPI</span>
+                        <span className="text-[9px] text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-950/80 px-1.5 py-0.5 rounded-full font-bold">
                           100% Verified
                         </span>
                       </div>
-                      {/* Real UPI Logos Banner Strip */}
                       <img
                         src="/images/upi-payment-badge.webp"
                         alt="Pay with Google Pay, PhonePe, Paytm, BHIM UPI"
-                        className="w-full max-w-[360px] sm:max-w-[420px] h-auto object-contain mx-auto"
+                        className="w-full max-w-[300px] sm:max-w-[340px] max-h-7 sm:max-h-8 h-auto object-contain mx-auto"
                         loading="eager"
                       />
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[10px] font-semibold text-slate-500 dark:text-slate-400 pt-0.5">
+                      <span className="flex items-center gap-1">
+                        <Zap className="w-3 h-3 text-amber-500" /> Instant Delivery
+                      </span>
+                      <span aria-hidden="true">•</span>
+                      <span className="flex items-center gap-1">
+                        <Headphones className="w-3 h-3 text-violet-500" /> WhatsApp Support
+                      </span>
+                      <span aria-hidden="true">•</span>
+                      <span className="flex items-center gap-1">
+                        <Award className="w-3 h-3 text-emerald-500" /> Lifetime Access
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -1359,26 +1392,29 @@ export default function CheckoutPage() {
             </div>
           </div>
 
-          {/* Right Column: Desktop Order Summary Card */}
+          {/* Right Column: Desktop Shopify-Style Order Summary Card */}
           <div className="hidden lg:block lg:col-span-5">
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-xl sticky top-20">
-              <h3 className="font-black text-slate-900 dark:text-white text-base border-b border-slate-100 dark:border-slate-800 pb-3 mb-4 flex items-center justify-between">
+            <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-5 shadow-xs sticky top-6">
+              <h3 className="font-black text-slate-900 dark:text-white text-sm border-b border-slate-100 dark:border-slate-800 pb-3 mb-3.5 flex items-center justify-between">
                 <span>Order Summary</span>
-                <span className="text-xs bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-bold px-2.5 py-0.5 rounded-full border border-slate-200 dark:border-slate-700">
+                <span className="text-[11px] bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold px-2 py-0.5 rounded-full border border-slate-200 dark:border-slate-700">
                   {activeItems.length} {activeItems.length === 1 ? "item" : "items"}
                 </span>
               </h3>
 
               {/* Items List */}
-              <div className="space-y-3.5 max-h-[300px] overflow-y-auto pr-1 scrollbar-thin">
+              <div className="space-y-3 max-h-[280px] overflow-y-auto pr-1 scrollbar-thin pt-1">
                 {activeItems.map((item) => (
                   <div key={item.productId} className="flex gap-3 items-center text-xs">
-                    <div className="w-14 h-14 min-w-[56px] min-h-[56px] max-w-[56px] max-h-[56px] rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 overflow-hidden shrink-0 flex items-center justify-center p-1">
+                    <div className="relative w-[52px] h-[52px] min-w-[52px] min-h-[52px] rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 shrink-0 flex items-center justify-center p-1">
                       <img
                         src={item.product.imageUrl || "/placeholder.svg"}
                         alt={item.product.title}
-                        className="w-full h-full max-w-full max-h-full object-contain aspect-square"
+                        className="w-full h-full object-contain"
                       />
+                      <span className="absolute -top-1.5 -right-1.5 h-[18px] min-w-[18px] px-1 rounded-full bg-slate-700 text-white text-[10px] font-bold flex items-center justify-center shadow-sm">
+                        {item.quantity}
+                      </span>
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="font-bold text-slate-900 dark:text-white text-xs line-clamp-2 leading-snug">
@@ -1387,7 +1423,6 @@ export default function CheckoutPage() {
                       <p className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold mt-0.5">
                         ⚡ Instant Access Link
                       </p>
-                      <p className="text-slate-400 text-[10px] mt-0.5">Qty: {item.quantity}</p>
                     </div>
                     <div className="text-right shrink-0">
                       {(item as any).isFreeBonus || item.product.price === 0 ? (
@@ -1406,7 +1441,7 @@ export default function CheckoutPage() {
                         </div>
                       ) : (
                         <>
-                          <span className="font-black text-slate-900 dark:text-white text-sm">
+                          <span className="font-black text-slate-900 dark:text-white text-sm font-mono">
                             {formatPrice(item.product.price * item.quantity)}
                           </span>
                           {activeItems.filter((it) => !(it as any).isFreeBonus).length > 1 && (
@@ -1428,7 +1463,7 @@ export default function CheckoutPage() {
               </div>
 
               {/* Price Breakdown */}
-              <div className="border-t border-slate-100 dark:border-slate-800 pt-4 mt-4 space-y-2 text-xs text-slate-600 dark:text-slate-400">
+              <div className="border-t border-slate-100 dark:border-slate-800 pt-3.5 mt-3.5 space-y-2 text-xs text-slate-600 dark:text-slate-400">
                 <div className="flex justify-between">
                   <span>Subtotal</span>
                   <span className="font-bold text-slate-900 dark:text-white">{formatPrice(activeSubtotal)}</span>
@@ -1450,31 +1485,34 @@ export default function CheckoutPage() {
                     FREE INSTANT ACCESS
                   </span>
                 </div>
-                <div className="flex justify-between items-center text-base font-black pt-3 border-t border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white">
-                  <span>Total Amount</span>
-                  <span className="text-amber-600 dark:text-amber-400 text-lg font-mono">
-                    {formatPrice(finalAmount)}
-                  </span>
+                <div className="flex justify-between items-center text-base font-black pt-2.5 border-t border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white">
+                  <span>Total</span>
+                  <div className="flex items-baseline gap-1.5">
+                    <span className="text-[10px] font-bold text-slate-400">INR</span>
+                    <span className="text-amber-600 dark:text-amber-400 text-lg font-mono">
+                      {formatPrice(finalAmount)}
+                    </span>
+                  </div>
                 </div>
               </div>
 
               {/* Desktop Buyer Protection Card */}
-              <div className="mt-4 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 space-y-2">
-                <div className="flex items-center gap-2 text-slate-800 dark:text-slate-200 font-extrabold text-xs">
-                  <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+              <div className="mt-4 bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 rounded-xl p-3 space-y-1.5">
+                <div className="flex items-center gap-1.5 text-slate-800 dark:text-slate-200 font-extrabold text-xs">
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                   <span>Buyer Protection Guaranteed</span>
                 </div>
-                <div className="space-y-1.5 text-[11px] text-slate-600 dark:text-slate-400">
+                <div className="space-y-1 text-[11px] text-slate-600 dark:text-slate-400">
                   <div className="flex items-center gap-1.5">
-                    <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                    <Check className="w-3 h-3 text-emerald-600 shrink-0" />
                     <span>Instant Email &amp; WhatsApp Delivery in 60s</span>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                    <Check className="w-3 h-3 text-emerald-600 shrink-0" />
                     <span>Free Installation &amp; Setup Assistance</span>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                    <Check className="w-3 h-3 text-emerald-600 shrink-0" />
                     <span>100% Pre-Activated Lifetime Access</span>
                   </div>
                 </div>
@@ -1485,7 +1523,7 @@ export default function CheckoutPage() {
       </main>
 
       {/* Subtle Bottom Policy Footer — kept out of main payment flow */}
-      <footer className="max-w-4xl mx-auto px-4 pt-8 pb-4 text-center">
+      <footer className="max-w-5xl mx-auto px-4 pt-6 pb-2 text-center">
         <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px] text-slate-400 dark:text-slate-500">
           <Link href="/refund" target="_blank" rel="noopener noreferrer" className="hover:text-slate-600 dark:hover:text-slate-300 transition-colors">
             Refund Policy
