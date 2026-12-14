@@ -4,6 +4,14 @@
  */
 
 import { gaViewItem, gaAddToCart, gaBeginCheckout, gaPurchase } from "@/lib/gtag"
+import {
+  buildBrowserAdvancedMatching,
+  getAdvancedMatchingSignature,
+  isValidMetaPixelId,
+  normalizeMetaCurrency,
+  readBrowserMatchingCache,
+  saveBrowserMatchingCache,
+} from "@/lib/meta-matching"
 
 const envPixelList = (process.env.NEXT_PUBLIC_FB_PIXEL_IDS || process.env.NEXT_PUBLIC_FB_PIXEL_ID || "")
   .split(",")
@@ -15,13 +23,72 @@ export const ALL_FB_PIXEL_IDS = Array.from(new Set(envPixelList))
 // Optional env fallback only (no hardcoded pixel IDs; Admin Panel Primary Pixel is authoritative)
 export const FB_PIXEL_ID = ALL_FB_PIXEL_IDS[0] || ""
 
-// Set of initialized pixel IDs in window
+// Set of initialized pixel IDs and their latest Advanced Matching signature in window
 const initializedInWindow = new Set<string>()
 let runtimePrimaryPixelId: string | null = null
 let primaryPixelPromise: Promise<string> | null = null
+let runtimeUserData: UserData | undefined = undefined
+
+function getWindowInitSigs(): Record<string, string> {
+  if (typeof window === "undefined") return {}
+  const w = window as any
+  if (!w.__GRABNEXT_FB_INIT_SIGS__) {
+    w.__GRABNEXT_FB_INIT_SIGS__ = {}
+  }
+  return w.__GRABNEXT_FB_INIT_SIGS__
+}
+
+export function setPixelUserData(userData?: UserData | null): void {
+  if (!userData) {
+    runtimeUserData = undefined
+    saveBrowserMatchingCache(null)
+    return
+  }
+  const merged: UserData = {
+    ...(runtimeUserData || {}),
+    ...(userData.email ? { email: userData.email } : {}),
+    ...(userData.phone ? { phone: userData.phone } : {}),
+    ...(userData.firstName ? { firstName: userData.firstName } : {}),
+    ...(userData.lastName ? { lastName: userData.lastName } : {}),
+    ...(userData.external_id && userData.external_id !== "guest" ? { external_id: userData.external_id } : {}),
+  }
+  runtimeUserData = merged
+  saveBrowserMatchingCache(merged)
+}
+
+export function getPixelUserData(explicitUserData?: UserData): UserData | undefined {
+  const cached = runtimeUserData || readBrowserMatchingCache()
+  if (!cached && !explicitUserData) return undefined
+  return {
+    ...(cached || {}),
+    ...(explicitUserData || {}),
+  }
+}
+
+export function syncPixelAdvancedMatching(pixelId?: string | null, userData?: UserData | null): void {
+  if (typeof window === "undefined") return
+  if (userData) setPixelUserData(userData)
+  const targetId = pixelId && isValidMetaPixelId(pixelId) ? pixelId.trim() : getActivePixelId()
+  if (!targetId || !isValidMetaPixelId(targetId)) return
+
+  const matching = buildBrowserAdvancedMatching(getPixelUserData())
+  if (!matching) return
+
+  const sigs = getWindowInitSigs()
+  const nextSig = getAdvancedMatchingSignature(matching)
+  if (sigs[targetId] === nextSig) return
+
+  const fbqFn = ensureFbq()
+  if (typeof fbqFn !== "function") return
+  try {
+    fbqFn("init", targetId, matching)
+    initializedInWindow.add(targetId)
+    sigs[targetId] = nextSig
+  } catch {}
+}
 
 export function setRuntimePrimaryPixelId(pixelId: string | null): void {
-  const clean = pixelId && pixelId.trim().length > 4 ? pixelId.trim() : null
+  const clean = pixelId && isValidMetaPixelId(pixelId) ? pixelId.trim() : null
   runtimePrimaryPixelId = clean
   if (typeof window !== "undefined") {
     ;(window as any).__GRABNEXT_PRIMARY_PIXEL__ = clean
@@ -43,7 +110,7 @@ export function getActivePixelId(explicitPixelId?: string | null): string {
       // 1. Highest priority: URL query param (?pixel=... or ?pixel_id=... or ?fb_pixel=...)
       const sp = new URLSearchParams(window.location.search)
       const urlPixel = sp.get("pixel") || sp.get("pixel_id") || sp.get("fb_pixel")
-      if (urlPixel && urlPixel.trim().length > 4) {
+      if (urlPixel && isValidMetaPixelId(urlPixel)) {
         const clean = urlPixel.trim()
         sessionStorage.setItem("grabnext_active_pixel", clean)
         return clean
@@ -51,30 +118,31 @@ export function getActivePixelId(explicitPixelId?: string | null): string {
 
       // 2. Second priority: Active pixel stored in browser session from earlier ad click
       const stored = sessionStorage.getItem("grabnext_active_pixel")
-      if (stored && stored.trim().length > 4) {
+      if (stored && isValidMetaPixelId(stored)) {
         return stored.trim()
       }
     } catch {}
   }
 
   // 3. Third priority: Explicit pixel assigned to this product in Admin Panel
-  if (explicitPixelId && typeof explicitPixelId === "string" && explicitPixelId.trim().length > 4) {
+  if (explicitPixelId && isValidMetaPixelId(explicitPixelId)) {
+    const clean = explicitPixelId.trim()
     if (typeof window !== "undefined") {
       try {
-        sessionStorage.setItem("grabnext_active_pixel", explicitPixelId.trim())
+        sessionStorage.setItem("grabnext_active_pixel", clean)
       } catch {}
     }
-    return explicitPixelId.trim()
+    return clean
   }
 
   // 4. Fourth priority: Admin Panel Primary / Default Fallback Pixel
-  if (runtimePrimaryPixelId) return runtimePrimaryPixelId
-  if (typeof window !== "undefined" && (window as any).__GRABNEXT_PRIMARY_PIXEL__) {
-    return (window as any).__GRABNEXT_PRIMARY_PIXEL__
+  if (runtimePrimaryPixelId && isValidMetaPixelId(runtimePrimaryPixelId)) return runtimePrimaryPixelId
+  if (typeof window !== "undefined" && isValidMetaPixelId((window as any).__GRABNEXT_PRIMARY_PIXEL__)) {
+    return String((window as any).__GRABNEXT_PRIMARY_PIXEL__).trim()
   }
 
   // 5. Optional env fallback
-  return FB_PIXEL_ID
+  return isValidMetaPixelId(FB_PIXEL_ID) ? FB_PIXEL_ID : ""
 }
 
 export async function resolveActivePixelId(explicitPixelId?: string | null): Promise<string> {
@@ -192,23 +260,37 @@ export function _fbqSingle(
   action: "track" | "trackCustom",
   eventName: string,
   params?: Record<string, any>,
-  options?: { eventID?: string }
+  options?: { eventID?: string },
+  userData?: UserData
 ): void {
   if (typeof window === "undefined") return
+  if (!isValidMetaPixelId(targetPixelId)) return
   const fbqFn = ensureFbq()
   if (typeof fbqFn !== "function") return
   if (!eventName || typeof eventName !== "string" || eventName.trim() === "") return
 
-  // Ensure target pixel is initialized
-  if (targetPixelId && !initializedInWindow.has(targetPixelId)) {
+  const cleanPixelId = targetPixelId.trim()
+  const matching = buildBrowserAdvancedMatching(userData)
+  const matchingSig = getAdvancedMatchingSignature(matching)
+  const sigs = getWindowInitSigs()
+  const alreadyInit = initializedInWindow.has(cleanPixelId) || Object.prototype.hasOwnProperty.call(sigs, cleanPixelId)
+
+  // Ensure target pixel is initialized and Advanced Matching (em, ph, fn, ln, external_id) is attached
+  if (!alreadyInit || (matching && sigs[cleanPixelId] !== matchingSig)) {
     try {
-      fbqFn("init", targetPixelId)
-      initializedInWindow.add(targetPixelId)
+      if (matching) {
+        fbqFn("init", cleanPixelId, matching)
+        sigs[cleanPixelId] = matchingSig
+      } else {
+        fbqFn("init", cleanPixelId)
+        sigs[cleanPixelId] = ""
+      }
+      initializedInWindow.add(cleanPixelId)
     } catch {}
   }
 
   const singleAction = action === "trackCustom" ? "trackSingleCustom" : "trackSingle"
-  const args: any[] = [singleAction, targetPixelId, eventName]
+  const args: any[] = [singleAction, cleanPixelId, eventName]
   if (params && Object.keys(params).length > 0) {
     args.push(params)
     if (options && Object.keys(options).length > 0) {
@@ -222,13 +304,15 @@ export function _fbqSingle(
   try {
     fbqFn.apply(null, args)
   } catch (err) {
-    console.warn(`[Meta Pixel trackSingle ${targetPixelId}] warning:`, err)
+    console.warn(`[Meta Pixel trackSingle ${cleanPixelId}] warning:`, err)
   }
 }
 
 export { _fbq as fbq }
 
-// ── CAPI Sync Helper ──────────────────────────────────────────────────────────
+// ── CAPI Sync Helper (disabled unless NEXT_PUBLIC_ENABLE_META_CAPI="true") ───
+const ENABLE_CAPI = process.env.NEXT_PUBLIC_ENABLE_META_CAPI === "true"
+
 function dispatchIsolatedEvent(
   targetPixelId: string,
   eventName: StandardEvent | string,
@@ -236,7 +320,12 @@ function dispatchIsolatedEvent(
   userData: UserData,
   isCustom: boolean
 ) {
-  if (!targetPixelId) return
+  if (!isValidMetaPixelId(targetPixelId)) return
+
+  const mergedUserData = getPixelUserData(userData)
+  if (mergedUserData && buildBrowserAdvancedMatching(mergedUserData)) {
+    setPixelUserData(mergedUserData)
+  }
 
   const eventId = typeof crypto !== "undefined" && crypto.randomUUID
     ? crypto.randomUUID()
@@ -244,22 +333,23 @@ function dispatchIsolatedEvent(
 
   const action = isCustom ? "trackCustom" : "track"
 
-  // Strict isolation: Dispatch ONLY to targetPixelId
-  _fbqSingle(targetPixelId, action, eventName, customData, { eventID: eventId })
+  // Strict isolation: Dispatch ONLY to targetPixelId with Advanced Matching
+  _fbqSingle(targetPixelId, action, eventName, customData, { eventID: eventId }, mergedUserData)
 
-  if (typeof window !== "undefined") {
+  if (ENABLE_CAPI && typeof window !== "undefined") {
     const eventUrl = window.location.href
 
     fetch("/api/capi", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
+      keepalive: true,
       body: JSON.stringify({
         targetPixelId,
         eventName,
         eventUrl,
         eventId,
         customData,
-        userData,
+        userData: mergedUserData || {},
       }),
     }).catch(err => {
       if (process.env.NODE_ENV !== "production") {
@@ -304,10 +394,13 @@ export function trackViewContent(params: {
   value: number
   currency?: string
 }, userData?: UserData, pixelId?: string | null): void {
+  const cleanValue = Math.max(0, Number(params.value) || 0)
+  const cleanCurrency = normalizeMetaCurrency(params.currency)
   trackEventWithCAPI("ViewContent", {
     content_type: "product",
-    currency: "INR",
     ...params,
+    value: cleanValue,
+    currency: cleanCurrency,
   }, userData, false, pixelId)
 
   // Dual Track in Google Analytics (GA4)
@@ -315,7 +408,7 @@ export function trackViewContent(params: {
     id: params.content_ids[0] || "product",
     name: params.content_name,
     category: params.content_category,
-    price: params.value,
+    price: cleanValue,
   })
 }
 
@@ -326,17 +419,20 @@ export function trackAddToCart(params: {
   value: number
   currency?: string
 }, userData?: UserData, pixelId?: string | null): void {
+  const cleanValue = Math.max(0, Number(params.value) || 0)
+  const cleanCurrency = normalizeMetaCurrency(params.currency)
   trackEventWithCAPI("AddToCart", {
     content_type: "product",
-    currency: "INR",
     ...params,
+    value: cleanValue,
+    currency: cleanCurrency,
   }, userData, false, pixelId)
 
   // Dual Track in Google Analytics (GA4)
   gaAddToCart({
     id: params.content_ids[0] || "product",
     name: params.content_name,
-    price: params.value,
+    price: cleanValue,
     quantity: params.contents?.[0]?.quantity || 1,
   })
 }
@@ -348,15 +444,18 @@ export function trackInitiateCheckout(params: {
   contents?: Array<{ id: string; quantity: number; item_price?: number }>
   currency?: string
 }, userData?: UserData, pixelId?: string | null): void {
+  const cleanValue = Math.max(0, Number(params.value) || 0)
+  const cleanCurrency = normalizeMetaCurrency(params.currency)
   trackEventWithCAPI("InitiateCheckout", {
-    currency: "INR",
     ...params,
+    value: cleanValue,
+    currency: cleanCurrency,
   }, userData, false, pixelId)
 
   // Dual Track in Google Analytics (GA4)
   gaBeginCheckout({
-    value: params.value,
-    items: params.contents?.map((c) => ({ id: c.id, name: c.id, price: c.item_price || params.value })),
+    value: cleanValue,
+    items: params.contents?.map((c) => ({ id: c.id, name: c.id, price: c.item_price || cleanValue })),
   })
 }
 
@@ -367,54 +466,72 @@ export function trackAddPaymentInfo(params: {
   contents?: Array<{ id: string; quantity: number; item_price?: number }>
   currency?: string
 }, userData?: UserData, pixelId?: string | null): void {
+  const cleanValue = Math.max(0, Number(params.value) || 0)
+  const cleanCurrency = normalizeMetaCurrency(params.currency)
   trackEventWithCAPI("AddPaymentInfo", {
-    currency: "INR",
     ...params,
+    value: cleanValue,
+    currency: cleanCurrency,
   }, userData, false, pixelId)
 }
 
 export function trackPurchase(params: {
+  order_id?: string
   value: number
   content_ids?: string[]
   contents?: Array<{ id: string; quantity: number; item_price?: number }>
   currency?: string
 }, userData?: UserData, pixelId?: string | null): void {
-  const sanitizedValue = Math.max(0, Number(params.value) || 0)
-  const sanitizedCurrency = params.currency || "INR"
+  const rawValue = Number(params.value)
+  const sanitizedCurrency = normalizeMetaCurrency(params.currency)
   const sanitizedContentIds = Array.isArray(params.content_ids) && params.content_ids.length > 0
     ? params.content_ids.map(String)
     : ["grabnext_digital_item"]
 
+  const safeValueForItems = Number.isFinite(rawValue) && rawValue > 0 ? Math.round(rawValue * 100) / 100 : 0
+
   const sanitizedContents = Array.isArray(params.contents) && params.contents.length > 0
-    ? params.contents.map((c) => ({
-        id: String(c.id),
-        quantity: Number(c.quantity) || 1,
-        item_price: Number(c.item_price) || sanitizedValue,
-      }))
+    ? params.contents.map((c) => {
+        const itemPrice = Number(c.item_price)
+        return {
+          id: String(c.id),
+          quantity: Math.max(1, Number(c.quantity) || 1),
+          item_price: Number.isFinite(itemPrice) && itemPrice >= 0 ? Math.round(itemPrice * 100) / 100 : safeValueForItems,
+        }
+      })
     : sanitizedContentIds.map((id) => ({
         id,
         quantity: 1,
-        item_price: sanitizedValue,
+        item_price: safeValueForItems,
       }))
 
-  const purchasePayload = {
-    content_type: "product",
-    currency: sanitizedCurrency,
-    value: sanitizedValue,
-    content_ids: sanitizedContentIds,
-    contents: sanitizedContents,
-    num_items: sanitizedContents.reduce((sum, item) => sum + (item.quantity || 1), 0),
-  }
+  // Meta requires Purchase `value` to be strictly greater than 0 for valid ROAS tracking
+  if (Number.isFinite(rawValue) && rawValue > 0) {
+    const sanitizedValue = Math.round(rawValue * 100) / 100
+    const purchasePayload: Record<string, any> = {
+      content_type: "product",
+      currency: sanitizedCurrency,
+      value: sanitizedValue,
+      content_ids: sanitizedContentIds,
+      contents: sanitizedContents,
+      num_items: sanitizedContents.reduce((sum, item) => sum + (item.quantity || 1), 0),
+    }
+    if (params.order_id && String(params.order_id).trim()) {
+      purchasePayload.order_id = String(params.order_id).trim()
+    }
 
-  // Dispatch via Meta Pixel (fbq) & Server CAPI strictly to the target pixel
-  trackEventWithCAPI("Purchase", purchasePayload, userData, false, pixelId)
+    // Dispatch via Meta Pixel (fbq) strictly to the target pixel with Advanced Matching
+    trackEventWithCAPI("Purchase", purchasePayload, userData, false, pixelId)
+  } else if (process.env.NODE_ENV !== "production") {
+    console.warn("[Meta Pixel] Skipped Purchase event because value <= 0:", params.value)
+  }
 
   // Dual Track in Google Analytics (GA4)
   try {
     gaPurchase({
-      transaction_id: `tx_${Date.now()}`,
-      value: sanitizedValue,
-      items: sanitizedContents.map((c) => ({ id: c.id, name: c.id, price: c.item_price || sanitizedValue })),
+      transaction_id: params.order_id ? String(params.order_id) : `tx_${Date.now()}`,
+      value: safeValueForItems,
+      items: sanitizedContents.map((c) => ({ id: c.id, name: c.id, price: c.item_price || safeValueForItems })),
     })
   } catch {}
 }

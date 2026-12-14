@@ -41,7 +41,8 @@ import {
 } from "lucide-react"
 import Link from "next/link"
 import { DigitalProductViewer } from "@/components/digital-product-viewer"
-import { fbq } from "@/lib/pixel"
+import { trackEventWithCAPI } from "@/lib/pixel"
+import { buildUserDataFromProfile } from "@/lib/meta-matching"
 
 // ─── High-Contrast Status Badges (Clean WCAG AA Design) ──────────────────────
 function StatusBadge({ status }: { status: string }) {
@@ -523,14 +524,19 @@ export function DashboardView({ initialTab = "orders" }: { initialTab?: string }
     }
   }, [user, authLoading])
 
-  // Custom conversion: track authenticated users visiting /dashboard
+  // Custom conversion: track authenticated users visiting /dashboard (strictly isolated to active pixel)
   useEffect(() => {
     if (user && !hasFiredDashboardView.current) {
       hasFiredDashboardView.current = true
-      fbq("trackCustom", "DashboardView", {
-        url: "/dashboard",
-        userId: user.uid,
-      })
+      trackEventWithCAPI(
+        "DashboardView",
+        {
+          url: "/dashboard",
+          userId: user.uid,
+        },
+        buildUserDataFromProfile(user),
+        true
+      )
     }
   }, [user])
 

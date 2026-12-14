@@ -29,7 +29,8 @@ import {
 import { useCart } from "@/contexts/cart-context"
 import { useAuth } from "@/contexts/auth-context"
 import { toast } from "@/hooks/use-toast"
-import { trackInitiateCheckout, trackAddPaymentInfo, trackPurchase } from "@/lib/pixel"
+import { getActivePixelId, syncPixelAdvancedMatching, trackInitiateCheckout, trackAddPaymentInfo, trackPurchase } from "@/lib/pixel"
+import { isValidMetaPixelId } from "@/lib/meta-matching"
 import { Logo } from "@/components/logo"
 import { readScopedCoupon, clearScopedCoupon } from "@/lib/coupon-session"
 
@@ -206,25 +207,9 @@ export default function CheckoutPage() {
 
   // Resolve active Meta Pixel ID strictly for these cart items / ad campaign
   const resolvedPixelId = (() => {
-    // 1. Highest priority: Check URL query or SessionStorage (from ad click)
-    if (typeof window !== "undefined") {
-      try {
-        const sp = new URLSearchParams(window.location.search)
-        const urlPixel = sp.get("pixel") || sp.get("pixel_id") || sp.get("fb_pixel")
-        if (urlPixel && urlPixel.trim().length > 4) {
-          sessionStorage.setItem("grabnext_active_pixel", urlPixel.trim())
-          return urlPixel.trim()
-        }
-        const stored = sessionStorage.getItem("grabnext_active_pixel")
-        if (stored && stored.trim().length > 4) return stored.trim()
-      } catch {}
-    }
-    // 2. Second priority: Database assigned pixel for this product
-    const itemWithPixel = activeItems.find((i) => (i.product as any)?.metaPixelId)
-    if (itemWithPixel && (itemWithPixel.product as any).metaPixelId) {
-      return (itemWithPixel.product as any).metaPixelId
-    }
-    return null
+    const itemWithPixel = activeItems.find((i) => isValidMetaPixelId((i.product as any)?.metaPixelId))
+    const productPixel = itemWithPixel ? String((itemWithPixel.product as any).metaPixelId).trim() : null
+    return getActivePixelId(productPixel) || null
   })()
 
   // Note: InitiateCheckout is fired inside handleFastCheckoutSubmit when user fills details and clicks Continue,
@@ -505,7 +490,9 @@ export default function CheckoutPage() {
         paymentSucceeded = true
         setLoading(true)
 
-        const finalPaidAmount = data.amount !== undefined ? Number(data.amount) : verifiedAmount
+        const parsedGatewayAmount = Number(data.amount)
+        const finalPaidAmount =
+          Number.isFinite(parsedGatewayAmount) && parsedGatewayAmount > 0 ? parsedGatewayAmount : verifiedAmount
         const purchaseItems = activeItems.map((i) => ({
           id: i.productId,
           quantity: i.quantity || 1,
@@ -646,7 +633,9 @@ export default function CheckoutPage() {
           external_id: user?.uid || undefined,
         }
 
-        const paidAmount = orderData.amount ? orderData.amount / 100 : finalAmount
+        const parsedRzpAmount = Number(orderData.amount)
+        const paidAmount =
+          Number.isFinite(parsedRzpAmount) && parsedRzpAmount > 0 ? parsedRzpAmount / 100 : finalAmount
 
         try {
           const verifyRes = await fetch("/api/razorpay/verify", {
@@ -750,6 +739,15 @@ export default function CheckoutPage() {
     }
     setFieldErrors({})
 
+    const checkoutUserData = {
+      email: cleanEmail || undefined,
+      phone: formData.phone.trim() || undefined,
+      firstName: cleanName.split(" ")[0] || undefined,
+      lastName: cleanName.split(" ").slice(1).join(" ") || undefined,
+      external_id: user?.uid || undefined,
+    }
+    syncPixelAdvancedMatching(resolvedPixelId, checkoutUserData)
+
     if (effectiveFinalAmount > 0 && !hasFiredCheckout.current) {
       hasFiredCheckout.current = true
       trackInitiateCheckout(
@@ -763,13 +761,7 @@ export default function CheckoutPage() {
             item_price: i.product.price,
           })),
         },
-        {
-          email: formData.email.trim() || undefined,
-          phone: formData.phone.trim() || undefined,
-          firstName: formData.name.trim().split(" ")[0] || undefined,
-          lastName: formData.name.trim().split(" ").slice(1).join(" ") || undefined,
-          external_id: user?.uid || undefined,
-        },
+        checkoutUserData,
         resolvedPixelId
       )
     }
@@ -866,13 +858,7 @@ export default function CheckoutPage() {
             item_price: i.product.price,
           })),
         },
-        {
-          email: formData.email.trim() || undefined,
-          phone: formData.phone.trim() || undefined,
-          firstName: formData.name.trim().split(" ")[0] || undefined,
-          lastName: formData.name.trim().split(" ").slice(1).join(" ") || undefined,
-          external_id: user?.uid || undefined,
-        },
+        checkoutUserData,
         resolvedPixelId
       )
 

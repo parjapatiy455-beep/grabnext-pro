@@ -22,7 +22,7 @@ import { useAuth } from "@/contexts/auth-context"
 import { fetchProductReviews, submitReview, fetchProducts } from "@/lib/d1-client"
 import { toast } from "@/hooks/use-toast"
 import type { Product } from "@/lib/types"
-import { trackViewContent, trackAddToCart } from "@/lib/pixel"
+import { getActivePixelId, trackViewContent, trackAddToCart } from "@/lib/pixel"
 import { getVideoInfo } from "@/lib/video-utils"
 import { normalizeImageUrl, normalizeHtmlContent } from "@/lib/image-url"
 import { saveScopedCoupon, readScopedCoupon, clearScopedCoupon } from "@/lib/coupon-session"
@@ -219,32 +219,27 @@ export function ProductDetailView({ product: initialProduct, id }: { product: Pr
 
     // Resolved Meta Pixel for this product (Strict Multi-Account Priority: URL Param > Session > DB Pixel > Primary Pixel via DynamicPixelInjector)
     const [resolvedPixel, setResolvedPixel] = useState<string | null>(null)
+    const trackedViewProductRef = useRef<string | null>(null)
 
     useEffect(() => {
-        let pixel: string | null = null
-        if (typeof window !== "undefined") {
-            try {
-                const sp = new URLSearchParams(window.location.search)
-                const urlPixel = sp.get("pixel") || sp.get("pixel_id") || sp.get("fb_pixel")
-                if (urlPixel && urlPixel.trim().length > 4) {
-                    pixel = urlPixel.trim()
-                } else {
-                    const stored = sessionStorage.getItem("grabnext_active_pixel")
-                    if (stored && stored.trim().length > 4) {
-                        pixel = stored.trim()
-                    }
-                }
-            } catch {}
-        }
-        if (!pixel) {
-            // Use DB-assigned metaPixelId if available; fallback to primary pixel managed via Admin Panel
-            pixel = initialProduct.metaPixelId || null
-        }
+        const pixel = getActivePixelId(initialProduct.metaPixelId) || null
         if (pixel) {
-            try {
-                sessionStorage.setItem("grabnext_active_pixel", pixel)
-            } catch {}
             setResolvedPixel(pixel)
+        }
+        const productKey = initialProduct.id || id
+        if (trackedViewProductRef.current !== productKey) {
+            trackedViewProductRef.current = productKey
+            trackViewContent(
+                {
+                    content_name: initialProduct.title,
+                    content_category: initialProduct.category,
+                    content_ids: [productKey],
+                    contents: [{ id: productKey, quantity: 1, item_price: initialProduct.price }],
+                    value: initialProduct.price,
+                },
+                undefined,
+                pixel
+            )
         }
     }, [initialProduct, id])
 
@@ -503,18 +498,7 @@ export function ProductDetailView({ product: initialProduct, id }: { product: Pr
             finally { setPageLoading(false) }
         }
         load()
-        trackViewContent(
-            {
-                content_name: initialProduct.title,
-                content_category: initialProduct.category,
-                content_ids: [initialProduct.id || id],
-                contents: [{ id: initialProduct.id || id, quantity: 1, item_price: initialProduct.price }],
-                value: initialProduct.price,
-            },
-            undefined,
-            resolvedPixel
-        )
-    }, [id, initialProduct, resolvedPixel])
+    }, [id, initialProduct])
 
     const handleReviewSubmit = async (e: React.FormEvent) => {
         e.preventDefault()

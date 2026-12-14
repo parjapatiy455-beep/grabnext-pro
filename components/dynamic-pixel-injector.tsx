@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react"
 import { usePathname } from "next/navigation"
-import { getActivePixelId, setRuntimePrimaryPixelId } from "@/lib/pixel"
+import { getActivePixelId, getPixelUserData, setRuntimePrimaryPixelId } from "@/lib/pixel"
+import { buildBrowserAdvancedMatching, getAdvancedMatchingSignature, isValidMetaPixelId } from "@/lib/meta-matching"
 
 interface PixelItem {
   id: string
@@ -89,7 +90,7 @@ export function DynamicPixelInjector() {
       // Only initialize & configure the pixel that matches the active campaign/product
       if (pixel.type === 'facebook' && pixel.pixelId) {
         const pid = pixel.pixelId.trim()
-        if (pid === activeMetaPixel && !initializedPixels.has(`fb_${pid}`)) {
+        if (isValidMetaPixelId(pid) && pid === activeMetaPixel && !initializedPixels.has(`fb_${pid}`)) {
           initializedPixels.add(`fb_${pid}`)
 
           // Ensure base fbq exists
@@ -118,13 +119,24 @@ export function DynamicPixelInjector() {
             }
 
             try {
-              ;(window as any).fbq('init', pid)
-              if (pixel.testEventCode) {
-                ;(window as any).fbq('set', 'agent', 'test', pixel.testEventCode.trim())
+              const matching = buildBrowserAdvancedMatching(getPixelUserData())
+              const w: any = window
+              w.__GRABNEXT_FB_INIT_SIGS__ = w.__GRABNEXT_FB_INIT_SIGS__ || {}
+              if (matching) {
+                w.fbq('init', pid, matching)
+                w.__GRABNEXT_FB_INIT_SIGS__[pid] = getAdvancedMatchingSignature(matching)
+              } else {
+                w.fbq('init', pid)
+                if (!(pid in w.__GRABNEXT_FB_INIT_SIGS__)) {
+                  w.__GRABNEXT_FB_INIT_SIGS__[pid] = ''
+                }
               }
-              if (!(window as any).__GRABNEXT_INITIAL_PV_FIRED__) {
-                ;(window as any).__GRABNEXT_INITIAL_PV_FIRED__ = true
-                ;(window as any).fbq('trackSingle', pid, 'PageView')
+              if (pixel.testEventCode) {
+                w.fbq('set', 'agent', 'test', pixel.testEventCode.trim())
+              }
+              if (!w.__GRABNEXT_INITIAL_PV_FIRED__) {
+                w.__GRABNEXT_INITIAL_PV_FIRED__ = true
+                w.fbq('trackSingle', pid, 'PageView')
               }
             } catch (err) {
               console.warn(`[DynamicPixelInjector] FB Pixel ${pid} init error:`, err)

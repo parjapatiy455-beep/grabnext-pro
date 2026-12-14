@@ -1,3 +1,5 @@
+import { saveBrowserMatchingCache } from "@/lib/meta-matching"
+
 export interface UserProfile {
   uid: string
   email: string
@@ -60,6 +62,7 @@ export const signInWithGoogle = async () => {
 export const signOutUser = async () => {
   const res = await fetch('/api/auth/logout', { method: 'POST' });
   if (!res.ok) throw new Error('Failed to sign out');
+  saveBrowserMatchingCache(null);
 }
 
 export const confirmGuestPassword = async (newPassword: string) => {

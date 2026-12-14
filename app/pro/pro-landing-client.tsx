@@ -31,7 +31,7 @@ import {
 } from "lucide-react"
 import { useCart } from "@/contexts/cart-context"
 import { Product } from "@/lib/types"
-import { trackViewContent, trackAddToCart } from "@/lib/pixel"
+import { getActivePixelId, trackViewContent, trackAddToCart } from "@/lib/pixel"
 import { saveScopedCoupon, readScopedCoupon, clearScopedCoupon } from "@/lib/coupon-session"
 import { ProductDiscountPopup } from "@/components/product-discount-popup"
 import { toast } from "@/hooks/use-toast"
@@ -439,44 +439,31 @@ export function ProLandingClient({ initialProduct }: { initialProduct: Product }
     return () => window.removeEventListener("scroll", onScroll)
   }, [])
 
-  // Meta Pixel resolution & ViewContent tracking
+  // Meta Pixel resolution & single ViewContent tracking
   const [resolvedPixel, setResolvedPixel] = useState<string | null>(null)
+  const trackedViewRef = useRef<string | null>(null)
   useEffect(() => {
-    let pixel: string | null = null
-    try {
-      const sp = new URLSearchParams(window.location.search)
-      const urlPixel = sp.get("pixel") || sp.get("pixel_id") || sp.get("fb_pixel")
-      if (urlPixel && urlPixel.trim().length > 4) {
-        pixel = urlPixel.trim()
-      } else {
-        const stored = sessionStorage.getItem("grabnext_active_pixel")
-        if (stored && stored.trim().length > 4) pixel = stored.trim()
-      }
-    } catch {}
-    if (!pixel && liveProduct.metaPixelId) pixel = liveProduct.metaPixelId
+    const pixel = getActivePixelId(liveProduct.metaPixelId) || null
     if (pixel) {
-      try {
-        sessionStorage.setItem("grabnext_active_pixel", pixel)
-      } catch {}
       setResolvedPixel(pixel)
     }
-  }, [liveProduct.metaPixelId])
-
-  useEffect(() => {
-    try {
-      trackViewContent(
-        {
-          content_name: liveProduct.title,
-          content_ids: [liveProduct.id],
-          contents: [{ id: liveProduct.id, quantity: 1, item_price: liveProduct.price }],
-          value: liveProduct.price,
-          currency: "INR",
-        },
-        undefined,
-        resolvedPixel
-      )
-    } catch {}
-  }, [liveProduct.id, liveProduct.title, liveProduct.price, resolvedPixel])
+    if (trackedViewRef.current !== liveProduct.id) {
+      trackedViewRef.current = liveProduct.id
+      try {
+        trackViewContent(
+          {
+            content_name: liveProduct.title,
+            content_ids: [liveProduct.id],
+            contents: [{ id: liveProduct.id, quantity: 1, item_price: liveProduct.price }],
+            value: liveProduct.price,
+            currency: "INR",
+          },
+          undefined,
+          pixel
+        )
+      } catch {}
+    }
+  }, [liveProduct.id, liveProduct.title, liveProduct.price, liveProduct.metaPixelId])
 
   // Admin-controlled coupon restore & delayed popup trigger
   useEffect(() => {
