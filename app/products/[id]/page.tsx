@@ -7,6 +7,9 @@ import { executeQuery } from '@/lib/db'
 import { ProductDetailView } from './product-detail-view'
 import { LandingPageView } from './landing-page-view'
 import { CapcutLandingClient } from '@/app/capcut-pro/capcut-landing-client'
+import { AiReelClient } from '@/app/ai-reel-system/ai-reel-client'
+import { getAiReelProduct, isAiReelProduct } from '@/lib/ai-reel-product'
+import { parseLandingContent } from '@/lib/landing-pages-db'
 import { CAPCUT_BONUS_DEFS, CAPCUT_BONUS_FALLBACKS, isCapcutProProduct } from '@/lib/capcut-offer'
 import { Product } from '@/lib/types'
 import { getSiteUrl } from '@/lib/site'
@@ -241,7 +244,10 @@ export async function generateMetadata(
 }
 
 export default async function Page({ params, searchParams }: Props) {
-    const product = await getProduct(params.id)
+    let product = await getProduct(params.id)
+    if (!product && (params.id === 'ai-reel-system' || params.id === 'ai-reels-system' || params.id === 'ai-reel-system-bundle')) {
+        product = await getAiReelProduct()
+    }
 
     // ── CRITICAL NULL GUARD ─────────────────────────────────────────────────
     // Without this, passing null to ProductDetailView crashes with:
@@ -252,7 +258,7 @@ export default async function Page({ params, searchParams }: Props) {
 
     const forceShopView = searchParams?.type === 'shop'
 
-    // If pageType is 'landing', render CapCut Pro custom funnel directly on /products/capcut-pro (0 redirect, 0 extra loading) or generic builder
+    // If pageType is 'landing', render CapCut Pro / AI Reel System custom funnel directly or generic builder
     if (product.pageType === 'landing' && !forceShopView) {
         if (isCapcutProProduct(product)) {
             let bonusProducts: Product[] = CAPCUT_BONUS_FALLBACKS
@@ -287,6 +293,13 @@ export default async function Page({ params, searchParams }: Props) {
             } catch {}
 
             return <CapcutLandingClient initialProduct={product} bonusProducts={bonusProducts} />
+        }
+        if (isAiReelProduct(product)) {
+            const parsedCustom = parseLandingContent(product.pageCode)
+            const hasCustomPageCode = Boolean(parsedCustom.htmlContent && parsedCustom.htmlContent.trim()) || parsedCustom.sections.length > 0
+            if (!hasCustomPageCode) {
+                return <AiReelClient initialProduct={product} />
+            }
         }
         return <LandingPageView product={product} />
     }

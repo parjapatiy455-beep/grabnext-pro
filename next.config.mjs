@@ -19,6 +19,25 @@ const nextConfig = {
       { protocol: 'https', hostname: '**' },
     ],
   },
+  async redirects() {
+    return [
+      {
+        source: '/AI-Reel-System',
+        destination: '/ai-reel-system',
+        permanent: false,
+      },
+      {
+        source: '/AI%20Reel%20System',
+        destination: '/ai-reel-system',
+        permanent: false,
+      },
+      {
+        source: '/ai%20reel%20system',
+        destination: '/ai-reel-system',
+        permanent: false,
+      },
+    ]
+  },
   async headers() {
     return [
       {
