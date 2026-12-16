@@ -109,9 +109,9 @@ const MODULES = [
   { folder: "05_captions/", desc: "Word-timed kinetic captions, kept inside Instagram’s safe zones.", tag: "Text", isBonus: false },
   { folder: "06_scenes/", desc: "Ready scenes: hooks, lists, charts, comparisons and calls-to-action.", tag: "Library", isBonus: false },
   { folder: "07_quality/", desc: "Gemini watches its own render and fixes flat moments before you see it.", tag: "QA", isBonus: false },
-  { folder: "08_setup/", desc: "Guided setup: Gemini checks your laptop and walks you through every step.", tag: "Win + Mac", isBonus: false },
+  { folder: "08_setup/", desc: "Guided setup: Works in Google Gemini App (Mobile) & Desktop (Windows/Mac).", tag: "Mobile + PC", isBonus: false },
   { folder: "09_licence/", desc: "Commercial licence: make reels for your own brand or for clients.", tag: "Commercial", isBonus: false },
-  { folder: "bonus/", desc: "Step-by-step setup video guide and an Instagram content planner.", tag: "FREE", isBonus: true },
+  { folder: "setup_video/", desc: "Step-by-step video guide for Mobile (Gemini App) & Desktop.", tag: "Included", isBonus: true },
 ]
 
 export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
@@ -127,15 +127,15 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
   const faqs = [
     {
       q: "What exactly will I receive after I pay?",
-      a: "You get an instant download link via email and WhatsApp containing the full AI Reel System folder (all 9 modules), the Step-by-Step Setup Video Guide, and the Instagram Content Planner immediately after checkout.",
+      a: "You get an instant download link via email and WhatsApp containing the complete AI Reel System for Google Gemini (all 9 modules) and the Step-by-Step Setup Video Guide for both Mobile (Gemini App) & Desktop immediately after checkout.",
     },
     {
       q: 'Will I also receive "Step by Step Setup Videos"?',
-      a: "YES. You receive complete step-by-step setup and reel generation videos showing everything clearly on Windows and Mac.",
+      a: "YES. You receive complete step-by-step setup and reel generation videos showing everything clearly on Mobile (Google Gemini App) as well as Windows & Mac Desktop.",
     },
     {
-      q: "Do I need a paid Gemini plan to use this?",
-      a: "No! It runs inside Google Gemini (Gemini CLI / Antigravity) and works smoothly even on the free plan — no expensive monthly subscription required.",
+      q: "Do I need Claude Pro or any monthly paid subscription?",
+      a: "No! Zero Claude monthly subscription and zero paid AI plans required. This system runs on Google Gemini (free plan / Gemini App), which is much faster and way cheaper than paying ₹1,800+/month for Claude.",
     },
     {
       q: "Do I need coding or video editing skills to use these?",
@@ -143,7 +143,7 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
     },
     {
       q: "Can I generate these reels from my mobile phone?",
-      a: "No. Reels are generated and rendered on a Windows or Mac laptop/PC, and then you can send the final video to your phone to post.",
+      a: "Yes! You can use it inside the Google Gemini App directly on your Mobile Phone (Android & iOS) as well as on Windows or Mac Desktop/Laptop — create reels from anywhere.",
     },
     {
       q: "How many languages does it support?",
@@ -480,14 +480,17 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
 
                 {/* Lead Copy */}
                 <p className="text-sm sm:text-[17px] text-[#cbd5e1] leading-relaxed max-w-[600px]">
-                  Add it to Google Gemini once. Type{" "}
+                  Add it to Google Gemini once (on Mobile App or Desktop). Type{" "}
                   <code
                     className="inline-block px-2 py-0.5 rounded-md bg-[#161930] border border-purple-400/30 text-fuchsia-300 text-xs sm:text-[14px] break-all sm:break-normal"
                     style={{ fontFamily: "var(--gn-m)" }}
                   >
                     make me a reel about (your topic)
                   </code>{" "}
-                  and get a ready-to-post reel with script, voiceover, motion, captions and music, in any language.
+                  and get a ready-to-post reel with script, voiceover, motion, captions and music, in any language.{" "}
+                  <span className="text-emerald-300 font-semibold">
+                    No Claude monthly subscription — faster, cheaper &amp; works on Mobile + Desktop.
+                  </span>
                 </p>
 
                 {/* Pricing Line */}
@@ -638,10 +641,10 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
         <section className="w-full bg-[#0d1020] border-b border-white/10 py-4">
           <div className="max-w-[1260px] mx-auto px-4 sm:px-[30px] grid grid-cols-2 sm:flex sm:flex-wrap items-center justify-center sm:justify-between gap-3 sm:gap-4 text-xs sm:text-sm text-slate-200 font-medium">
             {[
-              "Instant download",
-              "Unlimited reels",
+              "No Claude monthly fees",
+              "Mobile (Gemini App) & PC",
+              "Faster & cheaper than Claude",
               "Step-by-step video",
-              "Secure checkout",
               "Lifetime access",
             ].map((item) => (
               <div key={item} className="flex items-center gap-2">
@@ -923,7 +926,7 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
               <button type="button" onClick={handleBuy} className="gn-btn-primary w-full sm:w-auto px-8 py-4 text-base sm:text-[17px] cursor-pointer">
                 Get the AI Reel System - ₹{price}
               </button>
-              <p className="text-xs text-[#94a3b8]">One-time ₹{price} · Instant download · 2 free gifts</p>
+              <p className="text-xs text-[#94a3b8]">One-time ₹{price} · No monthly subscription · Mobile &amp; Desktop</p>
             </div>
           </div>
         </section>
@@ -1006,13 +1009,13 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
                 className="px-4 sm:px-6 py-3 border-t border-white/10 bg-[#161930] text-[11px] sm:text-xs text-slate-400"
                 style={{ fontFamily: "var(--gn-m)" }}
               >
-                10 folders · runs inside Google Gemini · Windows &amp; Mac
+                10 modules · runs inside Google Gemini App (Mobile) &amp; Desktop (Win + Mac)
               </div>
             </div>
 
             {/* Contrast Pills */}
             <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 mt-8">
-              {["PDF guides", "Prompt lists", "Video courses"].map((bad) => (
+              {["₹1,800/mo Claude fee", "Paid monthly tools", "Video courses"].map((bad) => (
                 <span
                   key={bad}
                   className="px-3.5 py-1.5 rounded-full bg-[#101223] border border-white/10 text-xs sm:text-sm text-[#94a3b8] line-through"
@@ -1021,7 +1024,7 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
                 </span>
               ))}
               <span className="px-4 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/50 text-xs sm:text-sm text-emerald-300 font-semibold">
-                ✓ A working system Gemini runs
+                ✓ Faster &amp; cheaper Gemini system (Mobile + PC)
               </span>
             </div>
 
@@ -1029,68 +1032,12 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
               <button type="button" onClick={handleBuy} className="gn-btn-primary w-full sm:w-auto px-8 py-4 text-base sm:text-[17px] cursor-pointer">
                 Get the AI Reel System - ₹{price}
               </button>
-              <p className="text-xs text-[#94a3b8]">One-time ₹{price} · Instant download · 2 free gifts</p>
+              <p className="text-xs text-[#94a3b8]">One-time ₹{price} · No monthly subscription · Mobile &amp; Desktop</p>
             </div>
           </div>
         </section>
 
-        {/* 8. FREE BONUS ITEMS */}
-        <section className="w-full border-b border-white/10 py-14 sm:py-[80px]">
-          <div className="max-w-[1260px] mx-auto px-4 sm:px-[30px]">
-            <div className="text-center max-w-2xl mx-auto space-y-3">
-              <span className="inline-block px-3.5 py-1 rounded gn-brand-grad text-white text-xs font-bold uppercase tracking-wider">
-                FREE GIFTS INCLUDED
-              </span>
-              <h2 className="text-2xl sm:text-[40px] font-medium leading-[1.15] tracking-[-0.6px] text-white" style={{ fontFamily: "var(--gn-fh)" }}>
-                2 bonuses worth ₹2,498, free with your order.
-              </h2>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6 max-w-4xl mx-auto mt-10">
-              <div className="rounded-2xl bg-[#101223] border border-purple-400/20 p-5 sm:p-6 flex flex-col justify-between space-y-4">
-                <div className="space-y-2">
-                  <span className="text-xs uppercase tracking-wider text-pink-400 font-bold" style={{ fontFamily: "var(--gn-m)" }}>
-                    BONUS #1
-                  </span>
-                  <h3 className="text-lg sm:text-xl font-semibold text-white" style={{ fontFamily: "var(--gn-fh)" }}>
-                    Step-by-Step Video Guide
-                  </h3>
-                  <p className="text-sm text-[#cbd5e1]">
-                    Watch the full setup on Windows or Mac, then generate your first reel.
-                  </p>
-                </div>
-                <div className="flex items-center gap-3 pt-2 border-t border-white/10">
-                  <span className="text-sm text-[#94a3b8] line-through">₹999</span>
-                  <span className="text-sm font-bold text-emerald-400" style={{ fontFamily: "var(--gn-m)" }}>
-                    FREE
-                  </span>
-                </div>
-              </div>
-
-              <div className="rounded-2xl bg-[#101223] border border-purple-400/20 p-5 sm:p-6 flex flex-col justify-between space-y-4">
-                <div className="space-y-2">
-                  <span className="text-xs uppercase tracking-wider text-pink-400 font-bold" style={{ fontFamily: "var(--gn-m)" }}>
-                    BONUS #2
-                  </span>
-                  <h3 className="text-lg sm:text-xl font-semibold text-white" style={{ fontFamily: "var(--gn-fh)" }}>
-                    Instagram Content Planner
-                  </h3>
-                  <p className="text-sm text-[#cbd5e1]">
-                    Pick any idea, type it after /reel, and you&apos;ll always know what to post next.
-                  </p>
-                </div>
-                <div className="flex items-center gap-3 pt-2 border-t border-white/10">
-                  <span className="text-sm text-[#94a3b8] line-through">₹1,499</span>
-                  <span className="text-sm font-bold text-emerald-400" style={{ fontFamily: "var(--gn-m)" }}>
-                    FREE
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* 9. COST COMPARISON TABLE */}
+        {/* 8. COST COMPARISON TABLE */}
         <section className="w-full border-b border-white/10 py-14 sm:py-[80px]">
           <div className="max-w-[1260px] mx-auto px-4 sm:px-[30px]">
             <div className="text-center max-w-3xl mx-auto space-y-3">
@@ -1107,18 +1054,18 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
                 <thead>
                   <tr className="border-b border-white/15">
                     <th className="p-3 sm:p-4 text-[#94a3b8] font-semibold">Metric</th>
-                    <th className="p-3 sm:p-4 text-slate-300 font-semibold">Video editor</th>
-                    <th className="p-3 sm:p-4 text-emerald-400 font-bold bg-emerald-950/40">✓ AI Reel System</th>
+                    <th className="p-3 sm:p-4 text-slate-300 font-semibold">Editor / Claude Pro</th>
+                    <th className="p-3 sm:p-4 text-emerald-400 font-bold bg-emerald-950/40">✓ Gemini AI Reel System</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-white/10">
                   {[
                     ["Cost", "₹800–3,000 / reel", `₹${price} once`],
+                    ["Monthly Subscription", "₹1,800+/mo (Claude Pro)", "₹0/mo (No paid sub!)"],
+                    ["Speed & Output", "Slower / 1–3 days", "Faster — ready in minutes"],
+                    ["Device Support", "Desktop only / limited", "Mobile (Gemini App) + Desktop"],
                     ["30 reels / mo", "₹24,000–90,000", "No extra cost"],
-                    ["Turnaround", "1–3 days / reel", "Minutes"],
-                    ["Revisions", "Wait + extra cost", "Unlimited, instant"],
                     ["Languages", "Usually 1–2", "Any language"],
-                    ["What you do", "Brief, wait", "Type one line"],
                   ].map(([metric, editor, sys]) => (
                     <tr key={metric}>
                       <td className="p-3 sm:p-4 font-medium text-white">{metric}</td>
@@ -1155,7 +1102,7 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
                 The complete AI Reel System + Setup Video Guide, for a one-time payment of ₹{price}
               </h2>
               <p className="text-sm sm:text-[17px] text-[#cbd5e1]">
-                Everything you need to post a reel every day: the reel system for Google Gemini, guided setup, and 2 free bonuses. Pay once, use it forever.
+                Everything you need to post a reel every day: works on both Mobile (Google Gemini App) &amp; Desktop, with zero Claude monthly subscription. Pay once, use it forever.
               </p>
             </div>
 
@@ -1171,8 +1118,12 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
                     <span className="text-[#cbd5e1] shrink-0">Included</span>
                   </div>
                   <div className="py-3 flex items-center justify-between gap-4">
-                    <span className="text-white font-medium">Instagram Content Planner</span>
-                    <span className="text-emerald-400 font-bold shrink-0" style={{ fontFamily: "var(--gn-m)" }}>FREE</span>
+                    <span className="text-white font-medium">Mobile (Gemini App) + Desktop Access</span>
+                    <span className="text-emerald-400 font-bold shrink-0" style={{ fontFamily: "var(--gn-m)" }}>Included</span>
+                  </div>
+                  <div className="py-3 flex items-center justify-between gap-4">
+                    <span className="text-white font-medium">No Claude / Monthly Paid Subscription</span>
+                    <span className="text-emerald-400 font-bold shrink-0" style={{ fontFamily: "var(--gn-m)" }}>₹0 / mo</span>
                   </div>
                   <div className="py-3 flex items-center justify-between gap-4">
                     <span className="text-white font-medium">Lifetime access &amp; future updates</span>
@@ -1301,7 +1252,7 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
               <button type="button" onClick={handleBuy} className="gn-btn-primary w-full sm:w-auto px-8 py-4 text-base sm:text-[17px] cursor-pointer">
                 Get the AI Reel System - ₹{price}
               </button>
-              <p className="text-xs text-[#94a3b8]">One-time ₹{price} · Instant download · 2 free gifts</p>
+              <p className="text-xs text-[#94a3b8]">One-time ₹{price} · No monthly subscription · Mobile &amp; Desktop</p>
             </div>
           </div>
         </section>
@@ -1362,19 +1313,19 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
                 {
                   num: "01",
                   title: "Download the system",
-                  desc: "After purchase, you get an email and a WhatsApp message with the download link for the AI Reel System folder and both free gifts.",
+                  desc: "After purchase, you get an instant email and WhatsApp message with the download link for the AI Reel System and setup video guide.",
                   tag: "Instant",
                 },
                 {
                   num: "02",
-                  title: "Add it to Google Gemini",
-                  desc: 'Open Gemini CLI / Antigravity, drop the folder in and say "set up". Gemini checks your laptop and installs what it needs.',
-                  tag: "About 10 min, once",
+                  title: "Open in Google Gemini (Mobile or PC)",
+                  desc: 'Open the Google Gemini App on Mobile or Gemini on Desktop (Windows/Mac), load the system and type "set up" — zero paid subscription needed.',
+                  tag: "Fast & Free Gemini",
                 },
                 {
                   num: "03",
                   title: "Type one line, get a reel",
-                  desc: 'Type /reel and your topic, like "/reel 5 money habits, Hinglish". Gemini writes, voices, animates and renders it.',
+                  desc: 'Type /reel and your topic, like "/reel 5 money habits, Hinglish". Gemini writes, voices, animates and renders it faster than Claude.',
                   tag: "Minutes per reel",
                 },
               ].map((step) => (
@@ -1398,7 +1349,7 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
             {/* Compatibility Strip */}
             <div className="mt-8 flex flex-wrap items-center justify-center gap-2.5 text-xs text-[#cbd5e1]">
               <span className="text-[#94a3b8] font-semibold uppercase">Runs on:</span>
-              {["Google Gemini (Free)", "ElevenLabs free plan", "Windows or Mac"].map((c) => (
+              {["Google Gemini App (Mobile)", "Desktop (Windows & Mac)", "No Paid Subscription"].map((c) => (
                 <span key={c} className="px-3 py-1 rounded-full bg-[#101223] border border-purple-400/20 text-white">
                   {c}
                 </span>
@@ -1415,7 +1366,7 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
               <button type="button" onClick={handleBuy} className="gn-btn-primary w-full sm:w-auto px-8 py-4 text-base sm:text-[17px] cursor-pointer">
                 Get the AI Reel System - ₹{price}
               </button>
-              <p className="text-xs text-[#94a3b8]">One-time ₹{price} · Instant download · 2 free gifts</p>
+              <p className="text-xs text-[#94a3b8]">One-time ₹{price} · No monthly subscription · Mobile &amp; Desktop</p>
             </div>
           </div>
         </section>

@@ -13,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const priceStr = `₹${product.price}`
   const title = `AI Reel System for Google Gemini - ${priceStr}`
   const description =
-    'Type one line and Google Gemini makes the entire reel: script, AI voiceover, motion graphics, kinetic captions, and music in any language. One-time payment with lifetime access.'
+    'Type one line in Google Gemini (Mobile App or Desktop) and generate the entire reel: script, AI voiceover, motion graphics, kinetic captions, and music. Zero Claude monthly subscription — faster, cheaper, one-time payment with lifetime access.'
 
   return {
     title,

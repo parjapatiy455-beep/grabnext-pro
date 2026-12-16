@@ -11,7 +11,7 @@ export const FALLBACK_AI_REEL_PRODUCT: Product = {
   slug: AI_REEL_PRODUCT_SLUG,
   title: 'AI Reel System for Google Gemini',
   description:
-    'Add it to Google Gemini once. Type make me a reel about (your topic) and get a ready-to-post reel with script, voiceover, motion, captions and music, in any language.',
+    'Add it to Google Gemini once (Mobile App or Desktop). Faster & cheaper than Claude with zero monthly paid subscription — type make me a reel about (your topic) and get a ready-to-post reel in any language.',
   price: 499,
   originalPrice: 2499,
   category: 'digital',
