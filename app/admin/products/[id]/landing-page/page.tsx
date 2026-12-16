@@ -6,7 +6,7 @@ import { useState, useEffect } from "react"
 import { LandingPageBuilder } from "@/components/landing-page-builder"
 import { toast } from "@/hooks/use-toast"
 import { Loader2 } from "lucide-react"
-import { parseLandingContent } from "@/lib/landing-pages-db"
+import { parseLandingContent } from "@/lib/landing-content"
 
 export default function LandingPageEditorPage({ params }: { params: { id: string } }) {
     const [htmlContent, setHtmlContent] = useState("")

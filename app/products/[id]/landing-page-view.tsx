@@ -13,7 +13,7 @@ import type { Product } from "@/lib/types"
 import { trackViewContent } from "@/lib/pixel"
 import { normalizeImageUrl } from "@/lib/image-url"
 import { LandingHtmlRenderer, interpolateLandingText } from "@/components/landing-html-renderer"
-import { parseLandingContent } from "@/lib/landing-pages-db"
+import { parseLandingContent } from "@/lib/landing-content"
 
 // ─── CSS animations (injected once) ─────────────────────────────────────────
 const ANIM_CSS = `
