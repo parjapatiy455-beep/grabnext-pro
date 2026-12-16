@@ -3,12 +3,23 @@
 import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { StoreHeader } from "@/components/store-header"
 import { useCart } from "@/contexts/cart-context"
 import { getActivePixelId, trackAddToCart, trackViewContent } from "@/lib/pixel"
 import { toast } from "@/hooks/use-toast"
 import type { Product } from "@/lib/types"
-import { Check, Copy, Play, Volume2, VolumeX, X, Zap, ShieldCheck, Infinity as InfinityIcon, ChevronDown } from "lucide-react"
+import {
+  Check,
+  Copy,
+  Play,
+  Volume2,
+  VolumeX,
+  X,
+  Zap,
+  ShieldCheck,
+  Infinity as InfinityIcon,
+  ChevronDown,
+  Sparkles,
+} from "lucide-react"
 
 const MEDIA = {
   heroVideo: "https://motion.rohitautomates.com/wp-content/uploads/2026/12/ai-reels-system-hero-section-video-motion.rohitautomates.mp4",
@@ -103,49 +114,6 @@ const MODULES = [
   { folder: "bonus/", desc: "Step-by-step setup video guide and an Instagram content planner.", tag: "FREE", isBonus: true },
 ]
 
-const FAQS = [
-  {
-    q: "What exactly will I receive after I pay?",
-    a: "You get an instant download link via email and WhatsApp containing the full AI Reel System folder (all 9 modules), the Step-by-Step Setup Video Guide, and the Instagram Content Planner immediately after checkout.",
-  },
-  {
-    q: 'Will I also receive "Step by Step Setup Videos"?',
-    a: "YES. You receive complete step-by-step setup and reel generation videos showing everything clearly on Windows and Mac.",
-  },
-  {
-    q: "Do I need a paid Gemini plan to use this?",
-    a: "No! It runs inside Google Gemini (Gemini CLI / Antigravity) and works smoothly even on the free plan — no expensive monthly subscription required.",
-  },
-  {
-    q: "Do I need coding or video editing skills to use these?",
-    a: "No coding or editing skills needed. You type plain words like /reel your topic, and the guided setup + video guide walks you through everything.",
-  },
-  {
-    q: "Can I generate these reels from my mobile phone?",
-    a: "No. Reels are generated and rendered on a Windows or Mac laptop/PC, and then you can send the final video to your phone to post.",
-  },
-  {
-    q: "How many languages does it support?",
-    a: "It supports all languages — English, Hindi, Hinglish, Marathi, Tamil, Telugu, Spanish, Arabic, and more.",
-  },
-  {
-    q: "Do I need to show my face or record my voice?",
-    a: "No. You don't need to show your face or record your voice. The reels are fully animated with AI voiceover and Gemini does everything, making them ideal for faceless pages.",
-  },
-  {
-    q: "Can I use these for my client work?",
-    a: "Yes, commercial and client work is included so you can create reels for your own brand as well as for clients.",
-  },
-  {
-    q: "Is ₹499 a one-time payment, or does it renew?",
-    a: "THIS IS A ONE TIME PAYMENT ONLY with LIFETIME VALIDITY. No subscription or recurring charges.",
-  },
-  {
-    q: "How can I contact support?",
-    a: "You can reach our official GrabNext WhatsApp support directly at +91 75001 67987 or via our Contact page anytime.",
-  },
-]
-
 export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
   const router = useRouter()
   const { replaceCart } = useCart()
@@ -153,6 +121,51 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
 
   const price = Number(product.price) || 499
   const originalPrice = Number(product.originalPrice) || 2499
+  const discountPercent =
+    originalPrice > price ? Math.round(((originalPrice - price) / originalPrice) * 100) : 80
+
+  const faqs = [
+    {
+      q: "What exactly will I receive after I pay?",
+      a: "You get an instant download link via email and WhatsApp containing the full AI Reel System folder (all 9 modules), the Step-by-Step Setup Video Guide, and the Instagram Content Planner immediately after checkout.",
+    },
+    {
+      q: 'Will I also receive "Step by Step Setup Videos"?',
+      a: "YES. You receive complete step-by-step setup and reel generation videos showing everything clearly on Windows and Mac.",
+    },
+    {
+      q: "Do I need a paid Gemini plan to use this?",
+      a: "No! It runs inside Google Gemini (Gemini CLI / Antigravity) and works smoothly even on the free plan — no expensive monthly subscription required.",
+    },
+    {
+      q: "Do I need coding or video editing skills to use these?",
+      a: "No coding or editing skills needed. You type plain words like /reel your topic, and the guided setup + video guide walks you through everything.",
+    },
+    {
+      q: "Can I generate these reels from my mobile phone?",
+      a: "No. Reels are generated and rendered on a Windows or Mac laptop/PC, and then you can send the final video to your phone to post.",
+    },
+    {
+      q: "How many languages does it support?",
+      a: "It supports all languages — English, Hindi, Hinglish, Marathi, Tamil, Telugu, Spanish, Arabic, and more.",
+    },
+    {
+      q: "Do I need to show my face or record my voice?",
+      a: "No. You don't need to show your face or record your voice. The reels are fully animated with AI voiceover and Gemini does everything, making them ideal for faceless pages.",
+    },
+    {
+      q: "Can I use these for my client work?",
+      a: "Yes, commercial and client work is included so you can create reels for your own brand as well as for clients.",
+    },
+    {
+      q: `Is ₹${price} a one-time payment, or does it renew?`,
+      a: "THIS IS A ONE TIME PAYMENT ONLY with LIFETIME VALIDITY. No subscription or recurring charges.",
+    },
+    {
+      q: "How can I contact support?",
+      a: "You can reach our official GrabNext WhatsApp support directly at +91 75001 67987 or via our Contact page anytime.",
+    },
+  ]
 
   // Hero & Tutorial video play states
   const heroVideoRef = useRef<HTMLVideoElement>(null)
@@ -295,317 +308,323 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
         rel="stylesheet"
       />
       <style jsx global>{`
-        .bzx {
-          --bg: #0b0b0a;
-          --card: #161310;
-          --card2: #1b1815;
-          --p: #c8c8c8;
-          --p2: #bdbdbd;
-          --mu: #909090;
-          --or: #ff7a47;
-          --or2: #ff8248;
-          --or3: #ff682e;
-          --grn: #36ff1c;
-          --bd: rgba(255, 255, 255, 0.2);
-          --bd2: rgba(246, 243, 238, 0.1);
-          --line: rgba(255, 255, 255, 0.18);
-          --fh: "Space Grotesk", -apple-system, BlinkMacSystemFont, sans-serif;
-          --f: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
-          --m: "JetBrains Mono", monospace;
-          background: var(--bg);
-          color: #ffffff;
-          font-family: var(--f);
+        .gn-ai-reel {
+          --gn-bg: #070811;
+          --gn-card: #101223;
+          --gn-card2: #161930;
+          --gn-p: #cbd5e1;
+          --gn-mu: #94a3b8;
+          --gn-purple: #9333ea;
+          --gn-pink: #ec4899;
+          --gn-orange: #f97316;
+          --gn-grad: linear-gradient(135deg, #9333ea 0%, #ec4899 52%, #f97316 100%);
+          --gn-fh: "Space Grotesk", -apple-system, BlinkMacSystemFont, sans-serif;
+          --gn-f: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+          --gn-m: "JetBrains Mono", monospace;
+          background: var(--gn-bg);
+          color: #f8fafc;
+          font-family: var(--gn-f);
           -webkit-font-smoothing: antialiased;
         }
-        .bzx ::selection {
-          background: #ff6225;
+        .gn-ai-reel ::selection {
+          background: #9333ea;
           color: #ffffff;
         }
-        @keyframes bzPulse {
-          0%, 100% { box-shadow: 0 0 0 0 rgba(47, 211, 110, 0.55); }
-          50% { box-shadow: 0 0 0 7px rgba(47, 211, 110, 0); }
+        @keyframes gnPulse {
+          0%, 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55); }
+          50% { box-shadow: 0 0 0 7px rgba(34, 197, 94, 0); }
         }
-        @keyframes bzCaret {
+        @keyframes gnCaret {
           0%, 49% { opacity: 1; }
           50%, 100% { opacity: 0; }
         }
-        @keyframes bzShine {
+        @keyframes gnShine {
           0% { transform: translateX(-140%) skewX(-20deg); }
           45%, 100% { transform: translateX(260%) skewX(-20deg); }
         }
-        .bz-dot-pulse { animation: bzPulse 2s infinite; }
-        .bz-caret { animation: bzCaret 1.05s infinite; }
-        .bz-shine-el { animation: bzShine 3.2s infinite; }
-        .bz-hl {
-          background: linear-gradient(90deg, #ff8557, #ffa07c, #ffded2);
+        .gn-dot-pulse { animation: gnPulse 2s infinite; }
+        .gn-caret { animation: gnCaret 1.05s infinite; }
+        .gn-shine-el { animation: gnShine 3.2s infinite; }
+        .gn-brand-grad {
+          background: linear-gradient(135deg, #9333ea 0%, #ec4899 52%, #f97316 100%);
+        }
+        .gn-text-grad {
+          background: linear-gradient(95deg, #c084fc 0%, #f472b6 50%, #fb923c 100%);
           -webkit-background-clip: text;
           -webkit-text-fill-color: transparent;
           background-clip: text;
         }
-        .bz-view-grad {
-          background: linear-gradient(180deg, #ffffff 0%, #ffd2bd 45%, #ff7a47 100%);
+        .gn-view-grad {
+          background: linear-gradient(180deg, #ffffff 0%, #f0abfc 50%, #fb923c 100%);
           -webkit-background-clip: text;
           -webkit-text-fill-color: transparent;
           background-clip: text;
         }
-        .bz-b1 {
+        .gn-btn-primary {
           border-radius: 999px;
-          background: #ffffff;
-          color: #000000;
-          font-family: var(--f);
-          font-weight: 600;
-          box-shadow: 0 5px 13px rgba(255, 104, 46, 0.43);
-          transition: transform 0.2s ease, box-shadow 0.2s ease;
-        }
-        .bz-b1:hover {
-          transform: translateY(-3px);
-          box-shadow: 0 10px 24px rgba(255, 104, 46, 0.58);
-        }
-        .bz-b2 {
-          border-radius: 999px;
-          background: #141414;
-          border: 1px solid rgba(255, 255, 255, 0.34);
+          background: linear-gradient(135deg, #9333ea 0%, #ec4899 52%, #f97316 100%);
           color: #ffffff;
-          font-family: var(--f);
-          font-weight: 500;
-          box-shadow: 0 5px 13px rgba(255, 255, 255, 0.14);
-          transition: transform 0.2s ease, border-color 0.2s ease;
+          font-family: var(--gn-f);
+          font-weight: 700;
+          box-shadow: 0 8px 26px -4px rgba(236, 72, 153, 0.55), 0 4px 14px rgba(147, 51, 234, 0.45);
+          transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
         }
-        .bz-b2:hover {
+        .gn-btn-primary:hover {
           transform: translateY(-2px);
-          border-color: rgba(255, 255, 255, 0.6);
+          filter: brightness(1.06);
+          box-shadow: 0 12px 32px -4px rgba(236, 72, 153, 0.7), 0 6px 18px rgba(147, 51, 234, 0.55);
+        }
+        .gn-btn-secondary {
+          border-radius: 999px;
+          background: rgba(255, 255, 255, 0.05);
+          border: 1px solid rgba(192, 132, 252, 0.35);
+          color: #f8fafc;
+          font-family: var(--gn-f);
+          font-weight: 600;
+          transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+        }
+        .gn-btn-secondary:hover {
+          transform: translateY(-2px);
+          background: rgba(168, 85, 247, 0.12);
+          border-color: rgba(244, 114, 182, 0.65);
         }
       `}</style>
 
-      {product.lpShowHeader && <StoreHeader />}
-
-      <div className="bzx min-h-screen w-full overflow-x-clip pb-28">
-        {/* 1. Top Announcement Bar */}
-        <div className="w-full bg-[#ff6f38] text-white text-center py-2 px-3 text-xs sm:text-[13px] font-bold tracking-wide uppercase">
+      {/* Website StoreHeader intentionally hidden for clean, high-converting funnel */}
+      <div className="gn-ai-reel min-h-screen w-full overflow-x-hidden pb-28 sm:pb-24">
+        {/* 1. Top Announcement Strip (GrabNext Brand Gradient) */}
+        <div className="w-full gn-brand-grad text-white text-center py-2 px-3 text-[11px] sm:text-[13px] font-bold tracking-wide uppercase">
           🔥 BUILD YOUR ENTIRE REEL USING GOOGLE GEMINI
         </div>
 
-        {/* Custom GrabNext Funnel Header */}
-        <header className="w-full border-b border-white/15 bg-[#0b0b0a]/95 backdrop-blur-md sticky top-0 z-40">
-          <div className="max-w-[1260px] mx-auto px-4 sm:px-[30px] h-[68px] flex items-center justify-between gap-4">
-            <Link href="/" className="flex items-center shrink-0">
-              <div className="bg-white/95 px-3 py-1 rounded-xl shadow-sm flex items-center">
-                <img
-                  src="/logo.webp"
-                  alt="GrabNext Logo"
-                  className="h-7 sm:h-8 w-auto object-contain"
-                />
-              </div>
-            </Link>
-
-            <button
-              type="button"
-              onClick={handleBuy}
-              className="px-5 py-2.5 rounded-full bg-[#ff6f38] hover:bg-[#ff7a47] text-white text-xs sm:text-sm font-bold shadow-[0_4px_16px_rgba(255,111,56,0.4)] transition-all hover:-translate-y-0.5 cursor-pointer"
-            >
-              Get Instant Access
-            </button>
-          </div>
-        </header>
-
-        {/* 2. HERO SECTION */}
+        {/* 2. HERO SECTION (Clean Funnel Brand Logo + No Sticky Website Header) */}
         <section
-          className="w-full border-b border-white/15 py-12 lg:py-[72px]"
+          className="w-full border-b border-white/10 pt-6 pb-12 sm:pt-10 sm:pb-16 lg:py-[72px]"
           style={{
-            background: "radial-gradient(at 100% 45%, rgba(255,82,29,.17) 0%, #0b0b0a 54%)",
+            background:
+              "radial-gradient(60% 50% at 85% 25%, rgba(147,51,234,0.22) 0%, transparent 62%), radial-gradient(45% 45% at 15% 70%, rgba(249,115,22,0.12) 0%, transparent 65%), #070811",
           }}
         >
-          <div className="max-w-[1260px] mx-auto px-4 sm:px-[30px] grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-            {/* Left Column */}
-            <div className="lg:col-span-7 space-y-5">
-              {/* Pill */}
-              <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-[#1b1815] border border-white/15 text-xs sm:text-[13px] text-[#e5e5e5] font-medium">
-                <span className="h-2.5 w-2.5 rounded-full bg-[#2fd36e] bz-dot-pulse inline-block" />
-                <span>For creators, coaches &amp; businesses</span>
-              </div>
+          <div className="max-w-[1260px] mx-auto px-4 sm:px-[30px]">
+            {/* Compact Brand Identity Strip inside Funnel (No Nav/Search Website Header) */}
+            <div className="flex items-center justify-between gap-3 mb-7 sm:mb-10">
+              <Link href="/" className="inline-flex items-center shrink-0">
+                <div className="bg-white/95 px-2.5 sm:px-3 py-1 rounded-xl shadow-md flex items-center">
+                  <img
+                    src="/logo.webp"
+                    alt="GrabNext Logo"
+                    className="h-6 sm:h-8 w-auto object-contain"
+                  />
+                </div>
+              </Link>
 
-              {/* H1 Headline */}
-              <h1
-                className="text-[36px] sm:text-[48px] lg:text-[58px] font-semibold leading-[1.08] tracking-[-1.6px] text-white"
-                style={{ fontFamily: "var(--fh)" }}
+              <button
+                type="button"
+                onClick={handleBuy}
+                className="gn-btn-primary px-4 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm cursor-pointer shrink-0"
               >
-                <span className="block">
-                  Type one line.<span className="text-[#ff7a47] bz-caret ml-0.5">|</span>
-                </span>
-                <span className="block mt-1">
-                  Gemini makes the{" "}
-                  <span className="relative inline-block">
-                    entire reel.
-                    <svg
-                      viewBox="0 0 280 18"
-                      fill="none"
-                      className="w-full h-3.5 -mt-1 block"
-                      preserveAspectRatio="none"
-                    >
-                      <path
-                        d="M2 12 C 65 3, 195 3, 278 11"
-                        stroke="#ff7a2f"
-                        strokeWidth="4.5"
-                        strokeLinecap="round"
-                      />
-                    </svg>
-                  </span>
-                </span>
-              </h1>
-
-              {/* Subheadline */}
-              <p className="text-lg sm:text-[22px] text-[#e8e8e8] font-medium leading-snug">
-                …and you never pay a video editor{" "}
-                <span className="text-[#ff7a47] font-bold">₹1,000 per reel</span> again.
-              </p>
-
-              {/* Lead Copy */}
-              <p className="text-base sm:text-[18px] text-[#c8c8c8] leading-relaxed max-w-[600px]">
-                Add it to Google Gemini once. Type{" "}
-                <code
-                  className="px-2 py-0.5 rounded-md bg-[#1b1815] border border-white/20 text-[#ffb294] text-sm sm:text-[15px]"
-                  style={{ fontFamily: "var(--m)" }}
-                >
-                  make me a reel about (your topic)
-                </code>{" "}
-                and get a ready-to-post reel with script, voiceover, motion, captions and music, in any language.
-              </p>
-
-              {/* Pricing Line */}
-              <div className="flex flex-wrap items-center gap-3 pt-1">
-                <span className="text-2xl sm:text-[30px] font-bold text-white" style={{ fontFamily: "var(--fh)" }}>
-                  Rs. {price}.00
-                </span>
-                <span className="text-base sm:text-lg text-[#909090] line-through">
-                  ₹ {originalPrice.toLocaleString("en-IN")}
-                </span>
-                <span className="hidden lg:inline-flex items-center px-2.5 py-1 rounded bg-[#ff0000] text-white text-[11px] font-bold tracking-wider uppercase">
-                  80% OFF · ONE-TIME PAYMENT
-                </span>
-              </div>
-
-              {/* CTAs */}
-              <div className="flex flex-wrap items-center gap-3.5 pt-1">
-                <button
-                  type="button"
-                  onClick={handleBuy}
-                  className="bz-b1 px-7 py-4 text-base sm:text-[18px] cursor-pointer"
-                >
-                  Get the AI Reel System - ₹{price}
-                </button>
-                <a
-                  href="#proof"
-                  className="bz-b2 px-7 py-4 text-base sm:text-[17px] inline-flex items-center justify-center"
-                >
-                  See sample reels
-                </a>
-              </div>
-
-              {/* Social Proof Pill */}
-              <div className="inline-flex flex-wrap items-center gap-3 pt-2">
-                <div className="flex -space-x-2.5">
-                  <img src={MEDIA.avatars.anjali} alt="Customer 1" className="h-9 w-9 rounded-full object-cover border-2 border-[#0b0b0a]" />
-                  <img src={MEDIA.avatars.abhinav} alt="Customer 2" className="h-9 w-9 rounded-full object-cover border-2 border-[#0b0b0a]" />
-                  <img src={MEDIA.avatars.aditya} alt="Customer 3" className="h-9 w-9 rounded-full object-cover border-2 border-[#0b0b0a]" />
-                </div>
-                <div className="flex items-center gap-2 text-xs sm:text-sm">
-                  <span className="font-bold text-white">4.92 /5</span>
-                  <span className="text-[#ffb547] tracking-tight">★★★★★</span>
-                  <span className="text-[#bdbdbd]">Loved by our Customers</span>
-                </div>
-              </div>
+                Get Instant Access
+              </button>
             </div>
 
-            {/* Right Column: Demo Video Window + Coupon Card */}
-            <div className="lg:col-span-5 space-y-5">
-              {/* Demo Window */}
-              <div
-                className="rounded-2xl border border-white/20 overflow-hidden shadow-2xl"
-                style={{ background: "linear-gradient(165deg, #1b1815, #141210 55%, #100f0e)" }}
-              >
-                <div className="px-4 py-2.5 border-b border-white/10 flex items-center justify-between text-xs text-[#9f988e]">
-                  <div className="flex items-center gap-1.5">
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]" />
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]" />
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]" />
-                  </div>
-                  <span style={{ fontFamily: "var(--m)" }}>ai-reel-system · demo.mp4</span>
-                  <span className="w-8" />
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+              {/* Left Column */}
+              <div className="lg:col-span-7 space-y-4 sm:space-y-5">
+                {/* Pill */}
+                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#161930] border border-purple-400/25 text-xs sm:text-[13px] text-slate-200 font-medium">
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#22c55e] gn-dot-pulse inline-block shrink-0" />
+                  <span>For creators, coaches &amp; businesses</span>
                 </div>
 
-                <div className="relative aspect-video bg-black">
-                  <video
-                    ref={heroVideoRef}
-                    src={MEDIA.heroVideo}
-                    poster={MEDIA.heroPoster}
-                    preload="metadata"
-                    playsInline
-                    className="w-full h-full object-cover"
-                  />
-                  {!heroPlaying && (
-                    <button
-                      type="button"
-                      onClick={toggleHeroPlay}
-                      aria-label="Play the 35-second demo video with sound"
-                      className="absolute inset-0 flex flex-col items-center justify-center bg-black/35 hover:bg-black/25 transition-colors cursor-pointer group"
-                    >
-                      <div className="h-16 w-16 rounded-full bg-[#ff7a47] group-hover:scale-110 transition-transform flex items-center justify-center shadow-[0_0_30px_rgba(255,122,71,0.7)]">
-                        <Play className="h-7 w-7 text-white fill-white ml-1" />
-                      </div>
-                      <span className="mt-4 px-3.5 py-1.5 rounded-full bg-black/75 border border-white/20 text-xs font-medium text-white">
-                        Watch with sound · 0:35
-                      </span>
-                    </button>
-                  )}
-                </div>
-
-                <div
-                  className="px-4 py-2.5 border-t border-white/10 flex items-center justify-between text-[11px] text-[#9f988e]"
-                  style={{ fontFamily: "var(--m)" }}
+                {/* H1 Headline */}
+                <h1
+                  className="text-[31px] sm:text-[46px] lg:text-[56px] font-semibold leading-[1.1] tracking-[-1.2px] text-white"
+                  style={{ fontFamily: "var(--gn-fh)" }}
                 >
-                  <span>setup → one line → finished reel</span>
-                  <span>0:35</span>
+                  <span className="block">
+                    Type one line.<span className="text-[#ec4899] gn-caret ml-0.5">|</span>
+                  </span>
+                  <span className="block mt-1">
+                    Gemini makes the{" "}
+                    <span className="relative inline-block gn-text-grad">
+                      entire reel.
+                      <svg
+                        viewBox="0 0 280 18"
+                        fill="none"
+                        className="w-full h-3 sm:h-3.5 -mt-0.5 block"
+                        preserveAspectRatio="none"
+                      >
+                        <defs>
+                          <linearGradient id="gnSquiggle" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stopColor="#9333ea" />
+                            <stop offset="52%" stopColor="#ec4899" />
+                            <stop offset="100%" stopColor="#f97316" />
+                          </linearGradient>
+                        </defs>
+                        <path
+                          d="M2 12 C 65 3, 195 3, 278 11"
+                          stroke="url(#gnSquiggle)"
+                          strokeWidth="4.5"
+                          strokeLinecap="round"
+                        />
+                      </svg>
+                    </span>
+                  </span>
+                </h1>
+
+                {/* Subheadline */}
+                <p className="text-base sm:text-[21px] text-slate-200 font-medium leading-snug">
+                  …and you never pay a video editor{" "}
+                  <span className="gn-text-grad font-bold">₹1,000 per reel</span> again.
+                </p>
+
+                {/* Lead Copy */}
+                <p className="text-sm sm:text-[17px] text-[#cbd5e1] leading-relaxed max-w-[600px]">
+                  Add it to Google Gemini once. Type{" "}
+                  <code
+                    className="inline-block px-2 py-0.5 rounded-md bg-[#161930] border border-purple-400/30 text-fuchsia-300 text-xs sm:text-[14px] break-all sm:break-normal"
+                    style={{ fontFamily: "var(--gn-m)" }}
+                  >
+                    make me a reel about (your topic)
+                  </code>{" "}
+                  and get a ready-to-post reel with script, voiceover, motion, captions and music, in any language.
+                </p>
+
+                {/* Pricing Line */}
+                <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-1">
+                  <span className="text-2xl sm:text-[30px] font-bold text-white" style={{ fontFamily: "var(--gn-fh)" }}>
+                    ₹{price}
+                  </span>
+                  <span className="text-base sm:text-lg text-[#94a3b8] line-through">
+                    ₹{originalPrice.toLocaleString("en-IN")}
+                  </span>
+                  <span className="inline-flex items-center px-2.5 py-1 rounded-md gn-brand-grad text-white text-[10px] sm:text-[11px] font-bold tracking-wider uppercase shadow-sm">
+                    {discountPercent}% OFF · ONE-TIME PAYMENT
+                  </span>
+                </div>
+
+                {/* CTAs */}
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+                  <button
+                    type="button"
+                    onClick={handleBuy}
+                    className="gn-btn-primary w-full sm:w-auto px-6 sm:px-7 py-3.5 sm:py-4 text-sm sm:text-[17px] cursor-pointer text-center"
+                  >
+                    Get the AI Reel System - ₹{price}
+                  </button>
+                  <a
+                    href="#proof"
+                    className="gn-btn-secondary w-full sm:w-auto px-6 sm:px-7 py-3.5 sm:py-4 text-sm sm:text-[16px] inline-flex items-center justify-center"
+                  >
+                    See sample reels
+                  </a>
+                </div>
+
+                {/* Social Proof Pill */}
+                <div className="inline-flex flex-wrap items-center gap-3 pt-1">
+                  <div className="flex -space-x-2.5 shrink-0">
+                    <img src={MEDIA.avatars.anjali} alt="Customer 1" className="h-8 w-8 sm:h-9 sm:w-9 rounded-full object-cover border-2 border-[#070811]" />
+                    <img src={MEDIA.avatars.abhinav} alt="Customer 2" className="h-8 w-8 sm:h-9 sm:w-9 rounded-full object-cover border-2 border-[#070811]" />
+                    <img src={MEDIA.avatars.aditya} alt="Customer 3" className="h-8 w-8 sm:h-9 sm:w-9 rounded-full object-cover border-2 border-[#070811]" />
+                  </div>
+                  <div className="flex items-center gap-1.5 text-xs sm:text-sm">
+                    <span className="font-bold text-white">4.92/5</span>
+                    <span className="text-[#facc15] tracking-tight">★★★★★</span>
+                    <span className="text-[#cbd5e1]">Loved by Creators</span>
+                  </div>
                 </div>
               </div>
 
-              {/* Coupon & Countdown Card */}
-              <div className="relative rounded-2xl bg-[#17130f] border border-white/20 p-4 sm:p-5 pt-6">
-                <div className="absolute -top-3 left-4 bg-[#ff0000] text-white text-[11px] font-bold px-3 py-1 rounded-md tracking-wider uppercase shadow-md">
-                  FLAT 10% OFF | LIMITED TIME OFFER
+              {/* Right Column: Demo Video Window + Coupon Card */}
+              <div className="lg:col-span-5 space-y-5 w-full">
+                {/* Demo Window */}
+                <div className="rounded-2xl border border-purple-400/25 overflow-hidden shadow-2xl bg-[#101223]">
+                  <div className="px-4 py-2.5 border-b border-white/10 bg-[#161930] flex items-center justify-between text-[11px] sm:text-xs text-slate-400">
+                    <div className="flex items-center gap-1.5">
+                      <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]" />
+                      <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]" />
+                      <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]" />
+                    </div>
+                    <span className="truncate px-2" style={{ fontFamily: "var(--gn-m)" }}>
+                      ai-reel-system · demo.mp4
+                    </span>
+                    <span className="w-6 shrink-0" />
+                  </div>
+
+                  <div className="relative aspect-video bg-black">
+                    <video
+                      ref={heroVideoRef}
+                      src={MEDIA.heroVideo}
+                      poster={MEDIA.heroPoster}
+                      preload="metadata"
+                      playsInline
+                      className="w-full h-full object-cover"
+                    />
+                    {!heroPlaying && (
+                      <button
+                        type="button"
+                        onClick={toggleHeroPlay}
+                        aria-label="Play the 35-second demo video with sound"
+                        className="absolute inset-0 flex flex-col items-center justify-center bg-black/35 hover:bg-black/25 transition-colors cursor-pointer group px-3"
+                      >
+                        <div className="h-14 w-14 sm:h-16 sm:w-16 rounded-full gn-brand-grad group-hover:scale-110 transition-transform flex items-center justify-center shadow-[0_0_30px_rgba(236,72,153,0.65)]">
+                          <Play className="h-6 w-6 sm:h-7 sm:w-7 text-white fill-white ml-1" />
+                        </div>
+                        <span className="mt-3 sm:mt-4 px-3.5 py-1.5 rounded-full bg-black/75 border border-white/20 text-[11px] sm:text-xs font-medium text-white">
+                          Watch with sound · 0:35
+                        </span>
+                      </button>
+                    )}
+                  </div>
+
+                  <div
+                    className="px-4 py-2.5 border-t border-white/10 flex items-center justify-between text-[10px] sm:text-[11px] text-slate-400"
+                    style={{ fontFamily: "var(--gn-m)" }}
+                  >
+                    <span>setup → one line → finished reel</span>
+                    <span>0:35</span>
+                  </div>
                 </div>
 
-                <div className="flex items-center justify-between gap-2 bg-white rounded-full p-1.5 pl-4 mt-1">
-                  <span
-                    className="text-sm sm:text-base font-bold text-[#0b0b0a] tracking-wider"
-                    style={{ fontFamily: "var(--m)" }}
-                  >
-                    LIMITED10
-                  </span>
-                  <button
-                    type="button"
-                    onClick={handleCopyCoupon}
-                    className={`px-4 py-2 rounded-full text-xs font-bold text-white transition-colors flex items-center gap-1.5 cursor-pointer ${
-                      copiedCode ? "bg-[#22c55e]" : "bg-[#ff7a47] hover:bg-[#ff682e]"
-                    }`}
-                  >
-                    {copiedCode ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-                    {copiedCode ? "Copied!" : "Copy code"}
-                  </button>
-                </div>
+                {/* Coupon & Countdown Card */}
+                <div className="relative rounded-2xl bg-[#101223] border border-purple-400/30 p-4 sm:p-5 pt-6">
+                  <div className="absolute -top-3 left-4 gn-brand-grad text-white text-[10px] sm:text-[11px] font-bold px-3 py-1 rounded-md tracking-wider uppercase shadow-md">
+                    FLAT 10% OFF | LIMITED TIME OFFER
+                  </div>
 
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-                  <p className="text-xs text-[#c8c8c8]">Apply it at checkout for an extra 10% off.</p>
-                  <div className="flex items-center gap-2">
-                    <span className="text-[11px] text-[#909090]">Offer ends in</span>
-                    <div className="flex items-center gap-1.5" style={{ fontFamily: "var(--m)" }}>
-                      <div className="px-2 py-1 rounded bg-[#241c17] border border-white/10 text-center">
-                        <span className="text-sm font-bold text-[#ff9e9e]">{cMin}</span>
-                        <span className="block text-[9px] text-[#909090]">Min</span>
-                      </div>
-                      <span className="text-[#ff9e9e] font-bold">:</span>
-                      <div className="px-2 py-1 rounded bg-[#241c17] border border-white/10 text-center">
-                        <span className="text-sm font-bold text-[#ff9e9e]">{cSec}</span>
-                        <span className="block text-[9px] text-[#909090]">Sec</span>
+                  <div className="flex items-center justify-between gap-2 bg-white rounded-full p-1.5 pl-4 mt-1">
+                    <span
+                      className="text-sm sm:text-base font-bold text-[#070811] tracking-wider truncate"
+                      style={{ fontFamily: "var(--gn-m)" }}
+                    >
+                      LIMITED10
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleCopyCoupon}
+                      className={`px-3.5 sm:px-4 py-2 rounded-full text-xs font-bold text-white transition-all flex items-center gap-1.5 cursor-pointer shrink-0 ${
+                        copiedCode ? "bg-[#22c55e]" : "gn-brand-grad hover:brightness-110"
+                      }`}
+                    >
+                      {copiedCode ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                      {copiedCode ? "Copied!" : "Copy code"}
+                    </button>
+                  </div>
+
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2.5">
+                    <p className="text-xs text-[#cbd5e1]">Apply it at checkout for an extra 10% off.</p>
+                    <div className="flex items-center gap-2">
+                      <span className="text-[11px] text-[#94a3b8]">Offer ends in</span>
+                      <div className="flex items-center gap-1.5" style={{ fontFamily: "var(--gn-m)" }}>
+                        <div className="px-2 py-1 rounded bg-[#161930] border border-purple-400/20 text-center">
+                          <span className="text-xs sm:text-sm font-bold text-pink-300">{cMin}</span>
+                          <span className="block text-[9px] text-[#94a3b8]">Min</span>
+                        </div>
+                        <span className="text-pink-300 font-bold">:</span>
+                        <div className="px-2 py-1 rounded bg-[#161930] border border-purple-400/20 text-center">
+                          <span className="text-xs sm:text-sm font-bold text-pink-300">{cSec}</span>
+                          <span className="block text-[9px] text-[#94a3b8]">Sec</span>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -616,17 +635,17 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
         </section>
 
         {/* 3. TRUST STRIP */}
-        <section className="w-full bg-[#131311] border-b border-white/15 py-4">
-          <div className="max-w-[1260px] mx-auto px-4 sm:px-[30px] flex flex-wrap items-center justify-center sm:justify-between gap-4 text-xs sm:text-sm text-[#e5e5e5] font-medium">
+        <section className="w-full bg-[#0d1020] border-b border-white/10 py-4">
+          <div className="max-w-[1260px] mx-auto px-4 sm:px-[30px] grid grid-cols-2 sm:flex sm:flex-wrap items-center justify-center sm:justify-between gap-3 sm:gap-4 text-xs sm:text-sm text-slate-200 font-medium">
             {[
               "Instant download",
               "Unlimited reels",
-              "Step-by-step video included",
+              "Step-by-step video",
               "Secure checkout",
               "Lifetime access",
             ].map((item) => (
               <div key={item} className="flex items-center gap-2">
-                <span className="h-5 w-5 rounded-full bg-[#22c55e]/20 text-[#22c55e] flex items-center justify-center">
+                <span className="h-5 w-5 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
                   <Check className="h-3 w-3 stroke-[3]" />
                 </span>
                 <span>{item}</span>
@@ -638,31 +657,31 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
         {/* 4. VIRAL PROOF SECTION (#proof) */}
         <section
           id="proof"
-          className="w-full border-b border-white/15 py-16 sm:py-[80px]"
+          className="w-full border-b border-white/10 py-14 sm:py-[80px]"
           style={{
-            background: "radial-gradient(at top center, rgba(255,98,50,.13) 0%, #0b0b0a 35%)",
+            background: "radial-gradient(at top center, rgba(147,51,234,0.16) 0%, #070811 40%)",
           }}
         >
           <div className="max-w-[1260px] mx-auto px-4 sm:px-[30px]">
             <div className="text-center max-w-3xl mx-auto space-y-3">
-              <p className="text-sm sm:text-[17px] uppercase tracking-[2.7px] text-[#ff7a47] font-semibold" style={{ fontFamily: "var(--fh)" }}>
+              <p className="text-xs sm:text-[16px] uppercase tracking-[2.7px] gn-text-grad font-bold" style={{ fontFamily: "var(--gn-fh)" }}>
                 The format works
               </p>
-              <h2 className="text-3xl sm:text-[43px] font-medium leading-[1.15] tracking-[-0.7px] text-white" style={{ fontFamily: "var(--fh)" }}>
+              <h2 className="text-2xl sm:text-[40px] font-medium leading-[1.15] tracking-[-0.6px] text-white" style={{ fontFamily: "var(--gn-fh)" }}>
                 Creators are pulling millions of views with AI-animated reels.
               </h2>
-              <p className="text-base sm:text-[18px] text-[#c8c8c8]">
+              <p className="text-sm sm:text-[17px] text-[#cbd5e1]">
                 Faceless, AI-animated explainers are all over your feed, and the best ones cross a million views. The AI Reel System makes reels in this exact style, from one line.
               </p>
-              <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
+              <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
                 {[
                   "190M+ views across these 3 reels",
-                  "All 3 of them crossed 1M",
-                  "Up to 8,287× their follower count",
+                  "All 3 crossed 1M",
+                  "Up to 8,287× follower count",
                 ].map((stat) => (
                   <span
                     key={stat}
-                    className="px-3.5 py-1.5 rounded-full bg-[#1b1815] border border-white/15 text-xs sm:text-[13px] font-medium text-[#f1f1f1]"
+                    className="px-3 py-1.5 rounded-full bg-[#161930] border border-purple-400/20 text-xs font-medium text-slate-100"
                   >
                     {stat}
                   </span>
@@ -670,13 +689,13 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-12">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-10 sm:mt-12">
               {MEDIA.proofReels.map((reel, idx) => {
                 const isUnmuted = proofUnmutedIdx === idx
                 return (
                   <div
                     key={reel.handle}
-                    className="rounded-2xl bg-[#161310] border border-white/15 overflow-hidden flex flex-col"
+                    className="rounded-2xl bg-[#101223] border border-purple-400/20 overflow-hidden flex flex-col max-w-[360px] w-full mx-auto"
                   >
                     <div className="relative aspect-[9/16] bg-black">
                       <video
@@ -696,7 +715,7 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
                         className={`absolute bottom-3 left-3 px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 border backdrop-blur-md transition-colors cursor-pointer ${
                           isUnmuted
                             ? "bg-[#22c55e] border-[#22c55e] text-black"
-                            : "bg-black/70 border-white/25 text-white hover:bg-black/90"
+                            : "bg-black/75 border-white/25 text-white hover:bg-black/90"
                         }`}
                       >
                         {isUnmuted ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
@@ -705,15 +724,15 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
                     </div>
                     <div className="p-4 space-y-2">
                       <div className="flex items-baseline justify-between gap-2">
-                        <span className="text-2xl font-bold bz-view-grad" style={{ fontFamily: "var(--fh)" }}>
+                        <span className="text-2xl font-bold gn-view-grad" style={{ fontFamily: "var(--gn-fh)" }}>
                           {reel.views}
                         </span>
-                        <span className="text-xs text-[#909090]">{reel.followers}</span>
+                        <span className="text-xs text-[#94a3b8]">{reel.followers}</span>
                       </div>
-                      <div className="inline-block px-2.5 py-0.5 rounded-full bg-[#22c55e]/15 text-[#4ade80] text-[11px] font-semibold">
+                      <div className="inline-block px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[11px] font-semibold">
                         {reel.mult}
                       </div>
-                      <div className="pt-1 flex items-center justify-between text-xs text-[#c8c8c8] border-t border-white/10">
+                      <div className="pt-1.5 flex items-center justify-between text-xs text-[#cbd5e1] border-t border-white/10">
                         <span className="font-semibold text-white">{reel.handle}</span>
                         <span>{reel.note}</span>
                       </div>
@@ -724,115 +743,116 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
             </div>
 
             <div className="mt-10 text-center space-y-2">
-              <button type="button" onClick={handleBuy} className="bz-b1 px-8 py-4 text-base sm:text-[18px] cursor-pointer">
+              <button type="button" onClick={handleBuy} className="gn-btn-primary w-full sm:w-auto px-8 py-4 text-base sm:text-[17px] cursor-pointer">
                 Make reels like these - ₹{price}
               </button>
-              <p className="text-xs text-[#909090]">The complete AI Reel System · one-time ₹{price}</p>
+              <p className="text-xs text-[#94a3b8]">The complete AI Reel System · one-time ₹{price}</p>
             </div>
           </div>
         </section>
 
         {/* 5. PROBLEM / MARKET TIMING SECTION */}
-        <section className="w-full border-b border-white/15 py-16 sm:py-[80px]">
+        <section className="w-full border-b border-white/10 py-14 sm:py-[80px]">
           <div className="max-w-[1260px] mx-auto px-4 sm:px-[30px]">
             <div className="text-center max-w-3xl mx-auto space-y-3">
-              <p className="text-sm sm:text-[17px] uppercase tracking-[2.7px] text-[#ff7a47] font-semibold" style={{ fontFamily: "var(--fh)" }}>
+              <p className="text-xs sm:text-[16px] uppercase tracking-[2.7px] gn-text-grad font-bold" style={{ fontFamily: "var(--gn-fh)" }}>
                 Don&apos;t be left behind
               </p>
-              <h2 className="text-3xl sm:text-[43px] font-medium leading-[1.15] tracking-[-0.7px] text-white" style={{ fontFamily: "var(--fh)" }}>
+              <h2 className="text-2xl sm:text-[40px] font-medium leading-[1.15] tracking-[-0.6px] text-white" style={{ fontFamily: "var(--gn-fh)" }}>
                 AI-animated reels are the new gold rush. The window is still open.
               </h2>
-              <p className="text-base sm:text-[18px] text-[#c8c8c8]">
+              <p className="text-sm sm:text-[17px] text-[#cbd5e1]">
                 Every few years a new format rewards whoever moves first. Right now it&apos;s AI-animated reels, and very few creators have a system that makes them well.
               </p>
             </div>
 
             {/* Progress Bar */}
             <div className="max-w-3xl mx-auto mt-10 mb-8">
-              <div className="relative h-3 rounded-full bg-gradient-to-r from-[#22c55e] via-[#f59e0b] to-[#ef4444]">
+              <div className="relative h-3 rounded-full bg-gradient-to-r from-[#22c55e] via-[#ec4899] to-[#ef4444]">
                 <div
-                  className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 h-5 w-5 rounded-full bg-[#2fd36e] border-2 border-white bz-dot-pulse"
+                  className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 h-5 w-5 rounded-full bg-[#22c55e] border-2 border-white gn-dot-pulse"
                   style={{ left: "14%" }}
                 />
               </div>
-              <div className="flex justify-between text-[11px] text-[#909090] mt-2" style={{ fontFamily: "var(--m)" }}>
-                <span className="text-[#4ade80] font-bold">You are here (14%)</span>
+              <div className="flex justify-between text-[11px] text-[#94a3b8] mt-2" style={{ fontFamily: "var(--gn-m)" }}>
+                <span className="text-emerald-400 font-bold">You are here (14%)</span>
                 <span>Mass adoption</span>
                 <span>Saturated</span>
               </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-              <div className="rounded-2xl p-6 bg-gradient-to-br from-[#ff7a47]/20 to-[#161310] border border-[#ff7a47]/60 space-y-2.5">
-                <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#22c55e]/20 text-[#4ade80] text-[11px] font-bold uppercase tracking-wider">
+              <div className="rounded-2xl p-5 sm:p-6 bg-gradient-to-br from-purple-600/20 via-pink-500/10 to-[#101223] border border-purple-400/50 space-y-2.5">
+                <span className="inline-block px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[11px] font-bold uppercase tracking-wider">
                   You are here
                 </span>
-                <h3 className="text-xl font-semibold text-white" style={{ fontFamily: "var(--fh)" }}>
+                <h3 className="text-xl font-semibold text-white" style={{ fontFamily: "var(--gn-fh)" }}>
                   Now: early
                 </h3>
-                <p className="text-sm text-[#d4d4d4]">
+                <p className="text-sm text-slate-200">
                   Very few creators do it well yet. Huge reach for whoever shows up.
                 </p>
               </div>
 
-              <div className="rounded-2xl p-6 bg-[#161310] border border-white/15 space-y-2.5">
-                <span className="inline-block px-2.5 py-0.5 rounded-full bg-white/10 text-[#bdbdbd] text-[11px] font-bold uppercase tracking-wider">
+              <div className="rounded-2xl p-5 sm:p-6 bg-[#101223] border border-white/10 space-y-2.5">
+                <span className="inline-block px-2.5 py-0.5 rounded-full bg-white/10 text-slate-300 text-[11px] font-bold uppercase tracking-wider">
                   Next year
                 </span>
-                <h3 className="text-xl font-semibold text-white" style={{ fontFamily: "var(--fh)" }}>
+                <h3 className="text-xl font-semibold text-white" style={{ fontFamily: "var(--gn-fh)" }}>
                   Crowded
                 </h3>
-                <p className="text-sm text-[#909090]">
+                <p className="text-sm text-[#94a3b8]">
                   Every page starts posting AI reels. Reach gets harder.
                 </p>
               </div>
 
-              <div className="rounded-2xl p-6 bg-[#161310] border border-white/15 space-y-2.5">
-                <span className="inline-block px-2.5 py-0.5 rounded-full bg-white/10 text-[#909090] text-[11px] font-bold uppercase tracking-wider">
+              <div className="rounded-2xl p-5 sm:p-6 bg-[#101223] border border-white/10 space-y-2.5">
+                <span className="inline-block px-2.5 py-0.5 rounded-full bg-white/10 text-[#94a3b8] text-[11px] font-bold uppercase tracking-wider">
                   After that
                 </span>
-                <h3 className="text-xl font-semibold text-white" style={{ fontFamily: "var(--fh)" }}>
+                <h3 className="text-xl font-semibold text-white" style={{ fontFamily: "var(--gn-fh)" }}>
                   Saturated
                 </h3>
-                <p className="text-sm text-[#909090]">
+                <p className="text-sm text-[#94a3b8]">
                   Only the best-made reels get seen. Early wins are gone.
                 </p>
               </div>
             </div>
 
-            <p className="text-center text-xl sm:text-2xl font-semibold text-white mt-10 bz-hl" style={{ fontFamily: "var(--fh)" }}>
+            <p className="text-center text-xl sm:text-2xl font-semibold mt-10 gn-text-grad" style={{ fontFamily: "var(--gn-fh)" }}>
               Jo pehle aayega, wahi jeetega.
             </p>
           </div>
         </section>
 
         {/* 6. ANY NICHE / LANGUAGE SHOWCASE (#reels) */}
-        <section id="reels" className="w-full border-b border-white/15 py-16 sm:py-[80px]">
+        <section id="reels" className="w-full border-b border-white/10 py-14 sm:py-[80px]">
           <div className="max-w-[1260px] mx-auto px-4 sm:px-[30px]">
             <div className="text-center max-w-3xl mx-auto space-y-3">
-              <p className="text-sm sm:text-[17px] uppercase tracking-[2.7px] text-[#ff7a47] font-semibold" style={{ fontFamily: "var(--fh)" }}>
+              <p className="text-xs sm:text-[16px] uppercase tracking-[2.7px] gn-text-grad font-bold" style={{ fontFamily: "var(--gn-fh)" }}>
                 One line in · Reel out
               </p>
-              <h2 className="text-3xl sm:text-[43px] font-medium leading-[1.15] tracking-[-0.7px] text-white" style={{ fontFamily: "var(--fh)" }}>
+              <h2 className="text-2xl sm:text-[40px] font-medium leading-[1.15] tracking-[-0.6px] text-white" style={{ fontFamily: "var(--gn-fh)" }}>
                 Any niche. Any language. One prompt.
               </h2>
-              <p className="text-base sm:text-[18px] text-[#c8c8c8]">
+              <p className="text-sm sm:text-[17px] text-[#cbd5e1]">
                 Finance, cafés, tech, fitness, real estate, coaching. Type the topic and get a reel like these.
               </p>
               <div className="pt-2">
-                <span className="inline-block px-4 py-1.5 rounded-full bg-[#1b1815] border border-white/15 text-xs sm:text-sm text-[#ffd2bd] font-medium">
+                <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#161930] border border-purple-400/25 text-xs sm:text-sm text-purple-200 font-medium">
+                  <Sparkles className="h-3.5 w-3.5 text-pink-400 shrink-0" />
                   Make unlimited reels on any topic, in just 1 prompt
                 </span>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-12">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-10 sm:mt-12">
               {MEDIA.nicheReels.map((item, idx) => {
                 const isUnmuted = nicheUnmutedIdx === idx
                 return (
                   <div key={item.prompt} className="flex flex-col items-center space-y-4">
                     {/* iPhone Mockup Frame */}
-                    <div className="w-full max-w-[300px] rounded-[36px] p-2.5 bg-[#1b1815] border-2 border-white/20 shadow-2xl">
+                    <div className="w-full max-w-[290px] rounded-[36px] p-2.5 bg-[#161930] border-2 border-purple-400/30 shadow-2xl">
                       <div className="relative aspect-[9/16] rounded-[28px] overflow-hidden bg-black">
                         <video
                           ref={(el) => { nicheVideoRefs.current[idx] = el }}
@@ -866,7 +886,7 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
                           className={`absolute top-3 right-3 px-2.5 py-1 rounded-full text-[11px] font-semibold flex items-center gap-1 border backdrop-blur-md cursor-pointer ${
                             isUnmuted
                               ? "bg-[#22c55e] border-[#22c55e] text-black"
-                              : "bg-black/70 border-white/25 text-white"
+                              : "bg-black/75 border-white/25 text-white"
                           }`}
                         >
                           {isUnmuted ? <Volume2 className="h-3 w-3" /> : <VolumeX className="h-3 w-3" />}
@@ -876,18 +896,18 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
                     </div>
 
                     {/* Prompt Card */}
-                    <div className="w-full max-w-[320px] rounded-xl bg-[#161310] border border-white/15 p-3.5 space-y-2">
+                    <div className="w-full max-w-[310px] rounded-xl bg-[#101223] border border-purple-400/20 p-3.5 space-y-2">
                       <code
-                        className="block text-xs text-[#ffb294] font-semibold truncate"
-                        style={{ fontFamily: "var(--m)" }}
+                        className="block text-xs text-fuchsia-300 font-semibold truncate"
+                        style={{ fontFamily: "var(--gn-m)" }}
                       >
                         {item.prompt}
                       </code>
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex items-center gap-1.5 flex-wrap">
                         {item.tags.map((t) => (
                           <span
                             key={t}
-                            className="px-2 py-0.5 rounded bg-[#1b1815] border border-white/10 text-[10px] text-[#c8c8c8]"
+                            className="px-2 py-0.5 rounded bg-[#161930] border border-white/10 text-[10px] text-slate-200"
                           >
                             {t}
                           </span>
@@ -900,10 +920,10 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
             </div>
 
             <div className="mt-10 text-center space-y-2">
-              <button type="button" onClick={handleBuy} className="bz-b1 px-8 py-4 text-base sm:text-[18px] cursor-pointer">
+              <button type="button" onClick={handleBuy} className="gn-btn-primary w-full sm:w-auto px-8 py-4 text-base sm:text-[17px] cursor-pointer">
                 Get the AI Reel System - ₹{price}
               </button>
-              <p className="text-xs text-[#909090]">One-time ₹{price} · Instant download · 2 free gifts</p>
+              <p className="text-xs text-[#94a3b8]">One-time ₹{price} · Instant download · 2 free gifts</p>
             </div>
           </div>
         </section>
@@ -911,33 +931,33 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
         {/* 7. WHAT'S INSIDE / SYSTEM MODULES (#inside) */}
         <section
           id="inside"
-          className="w-full border-b border-white/15 py-16 sm:py-[80px]"
+          className="w-full border-b border-white/10 py-14 sm:py-[80px]"
           style={{
-            background: "radial-gradient(at top center, rgba(255,98,50,.13) 0%, #0b0b0a 35%)",
+            background: "radial-gradient(at top center, rgba(147,51,234,0.16) 0%, #070811 40%)",
           }}
         >
           <div className="max-w-[1260px] mx-auto px-4 sm:px-[30px]">
             <div className="text-center max-w-3xl mx-auto space-y-3">
-              <p className="text-sm sm:text-[17px] uppercase tracking-[2.7px] text-[#ff7a47] font-semibold" style={{ fontFamily: "var(--fh)" }}>
+              <p className="text-xs sm:text-[16px] uppercase tracking-[2.7px] gn-text-grad font-bold" style={{ fontFamily: "var(--gn-fh)" }}>
                 What&apos;s inside?
               </p>
-              <h2 className="text-3xl sm:text-[43px] font-medium leading-[1.15] tracking-[-0.7px] text-white" style={{ fontFamily: "var(--fh)" }}>
+              <h2 className="text-2xl sm:text-[40px] font-medium leading-[1.15] tracking-[-0.6px] text-white" style={{ fontFamily: "var(--gn-fh)" }}>
                 Every secret behind these viral AI reels. Yours today.
               </h2>
-              <p className="text-base sm:text-[18px] text-[#c8c8c8]">
+              <p className="text-sm sm:text-[17px] text-[#cbd5e1]">
                 Not a PDF. Not a prompt list. A complete working system that Google Gemini runs for you: 9 modules, each one handling a part of the reel.
               </p>
             </div>
 
             {/* Terminal Tree Window */}
-            <div className="max-w-4xl mx-auto mt-10 rounded-2xl border border-white/20 overflow-hidden bg-[#141210] shadow-2xl">
-              <div className="px-4 py-3 border-b border-white/10 bg-[#1b1815] flex items-center justify-between text-xs text-[#9f988e]">
+            <div className="max-w-4xl mx-auto mt-10 rounded-2xl border border-purple-400/25 overflow-hidden bg-[#0e1020] shadow-2xl">
+              <div className="px-4 py-3 border-b border-white/10 bg-[#161930] flex items-center justify-between text-xs text-slate-400">
                 <div className="flex items-center gap-1.5">
                   <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]" />
                   <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]" />
                   <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]" />
                 </div>
-                <span className="font-semibold text-white" style={{ fontFamily: "var(--m)" }}>
+                <span className="font-semibold text-white" style={{ fontFamily: "var(--gn-m)" }}>
                   ai-reel-system/
                 </span>
                 <span className="w-8" />
@@ -948,25 +968,33 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
                   <div
                     key={m.folder}
                     className={`px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${
-                      m.isBonus ? "bg-[#22c55e]/10" : ""
+                      m.isBonus ? "bg-emerald-500/10" : ""
                     }`}
                   >
-                    <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-4">
-                      <code
-                        className={`text-sm font-bold shrink-0 w-32 ${m.isBonus ? "text-[#36ff1c]" : "text-[#ff7a47]"}`}
-                        style={{ fontFamily: "var(--m)" }}
-                      >
-                        {m.folder}
-                      </code>
-                      <span className="text-sm text-[#d4d4d4]">{m.desc}</span>
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-4 min-w-0">
+                      <div className="flex items-center justify-between gap-2 sm:w-32 shrink-0">
+                        <code
+                          className={`text-sm font-bold ${m.isBonus ? "text-emerald-400" : "text-pink-400"}`}
+                          style={{ fontFamily: "var(--gn-m)" }}
+                        >
+                          {m.folder}
+                        </code>
+                        <span
+                          className={`sm:hidden text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                            m.isBonus ? "bg-emerald-400 text-black" : "bg-white/10 text-slate-200"
+                          }`}
+                          style={{ fontFamily: "var(--gn-m)" }}
+                        >
+                          {m.tag}
+                        </span>
+                      </div>
+                      <span className="text-xs sm:text-sm text-slate-200">{m.desc}</span>
                     </div>
                     <span
-                      className={`self-start sm:self-center shrink-0 text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
-                        m.isBonus
-                          ? "bg-[#36ff1c] text-black"
-                          : "bg-white/10 text-[#e5e5e5]"
+                      className={`hidden sm:inline-block shrink-0 text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
+                        m.isBonus ? "bg-emerald-400 text-black" : "bg-white/10 text-slate-200"
                       }`}
-                      style={{ fontFamily: "var(--m)" }}
+                      style={{ fontFamily: "var(--gn-m)" }}
                     >
                       {m.tag}
                     </span>
@@ -975,85 +1003,85 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
               </div>
 
               <div
-                className="px-4 sm:px-6 py-3 border-t border-white/10 bg-[#1b1815] text-xs text-[#9f988e]"
-                style={{ fontFamily: "var(--m)" }}
+                className="px-4 sm:px-6 py-3 border-t border-white/10 bg-[#161930] text-[11px] sm:text-xs text-slate-400"
+                style={{ fontFamily: "var(--gn-m)" }}
               >
                 10 folders · runs inside Google Gemini · Windows &amp; Mac
               </div>
             </div>
 
             {/* Contrast Pills */}
-            <div className="flex flex-wrap items-center justify-center gap-3 mt-8">
+            <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 mt-8">
               {["PDF guides", "Prompt lists", "Video courses"].map((bad) => (
                 <span
                   key={bad}
-                  className="px-4 py-2 rounded-full bg-[#161310] border border-white/10 text-xs sm:text-sm text-[#909090] line-through"
+                  className="px-3.5 py-1.5 rounded-full bg-[#101223] border border-white/10 text-xs sm:text-sm text-[#94a3b8] line-through"
                 >
                   {bad}
                 </span>
               ))}
-              <span className="px-4 py-2 rounded-full bg-[#22c55e]/15 border border-[#22c55e]/50 text-xs sm:text-sm text-[#4ade80] font-semibold">
+              <span className="px-4 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/50 text-xs sm:text-sm text-emerald-300 font-semibold">
                 ✓ A working system Gemini runs
               </span>
             </div>
 
             <div className="mt-8 text-center space-y-2">
-              <button type="button" onClick={handleBuy} className="bz-b1 px-8 py-4 text-base sm:text-[18px] cursor-pointer">
+              <button type="button" onClick={handleBuy} className="gn-btn-primary w-full sm:w-auto px-8 py-4 text-base sm:text-[17px] cursor-pointer">
                 Get the AI Reel System - ₹{price}
               </button>
-              <p className="text-xs text-[#909090]">One-time ₹{price} · Instant download · 2 free gifts</p>
+              <p className="text-xs text-[#94a3b8]">One-time ₹{price} · Instant download · 2 free gifts</p>
             </div>
           </div>
         </section>
 
         {/* 8. FREE BONUS ITEMS */}
-        <section className="w-full border-b border-white/15 py-16 sm:py-[80px]">
+        <section className="w-full border-b border-white/10 py-14 sm:py-[80px]">
           <div className="max-w-[1260px] mx-auto px-4 sm:px-[30px]">
             <div className="text-center max-w-2xl mx-auto space-y-3">
-              <span className="inline-block px-3.5 py-1 rounded bg-[#ff0000] text-white text-xs font-bold uppercase tracking-wider">
+              <span className="inline-block px-3.5 py-1 rounded gn-brand-grad text-white text-xs font-bold uppercase tracking-wider">
                 FREE GIFTS INCLUDED
               </span>
-              <h2 className="text-3xl sm:text-[43px] font-medium leading-[1.15] tracking-[-0.7px] text-white" style={{ fontFamily: "var(--fh)" }}>
+              <h2 className="text-2xl sm:text-[40px] font-medium leading-[1.15] tracking-[-0.6px] text-white" style={{ fontFamily: "var(--gn-fh)" }}>
                 2 bonuses worth ₹2,498, free with your order.
               </h2>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto mt-10">
-              <div className="rounded-2xl bg-[#161310] border border-white/15 p-6 flex flex-col justify-between space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6 max-w-4xl mx-auto mt-10">
+              <div className="rounded-2xl bg-[#101223] border border-purple-400/20 p-5 sm:p-6 flex flex-col justify-between space-y-4">
                 <div className="space-y-2">
-                  <span className="text-xs uppercase tracking-wider text-[#ff7a47] font-bold" style={{ fontFamily: "var(--m)" }}>
+                  <span className="text-xs uppercase tracking-wider text-pink-400 font-bold" style={{ fontFamily: "var(--gn-m)" }}>
                     BONUS #1
                   </span>
-                  <h3 className="text-xl font-semibold text-white" style={{ fontFamily: "var(--fh)" }}>
+                  <h3 className="text-lg sm:text-xl font-semibold text-white" style={{ fontFamily: "var(--gn-fh)" }}>
                     Step-by-Step Video Guide
                   </h3>
-                  <p className="text-sm text-[#c8c8c8]">
+                  <p className="text-sm text-[#cbd5e1]">
                     Watch the full setup on Windows or Mac, then generate your first reel.
                   </p>
                 </div>
                 <div className="flex items-center gap-3 pt-2 border-t border-white/10">
-                  <span className="text-sm text-[#909090] line-through">₹999</span>
-                  <span className="text-sm font-bold text-[#36ff1c]" style={{ fontFamily: "var(--m)" }}>
+                  <span className="text-sm text-[#94a3b8] line-through">₹999</span>
+                  <span className="text-sm font-bold text-emerald-400" style={{ fontFamily: "var(--gn-m)" }}>
                     FREE
                   </span>
                 </div>
               </div>
 
-              <div className="rounded-2xl bg-[#161310] border border-white/15 p-6 flex flex-col justify-between space-y-4">
+              <div className="rounded-2xl bg-[#101223] border border-purple-400/20 p-5 sm:p-6 flex flex-col justify-between space-y-4">
                 <div className="space-y-2">
-                  <span className="text-xs uppercase tracking-wider text-[#ff7a47] font-bold" style={{ fontFamily: "var(--m)" }}>
+                  <span className="text-xs uppercase tracking-wider text-pink-400 font-bold" style={{ fontFamily: "var(--gn-m)" }}>
                     BONUS #2
                   </span>
-                  <h3 className="text-xl font-semibold text-white" style={{ fontFamily: "var(--fh)" }}>
+                  <h3 className="text-lg sm:text-xl font-semibold text-white" style={{ fontFamily: "var(--gn-fh)" }}>
                     Instagram Content Planner
                   </h3>
-                  <p className="text-sm text-[#c8c8c8]">
+                  <p className="text-sm text-[#cbd5e1]">
                     Pick any idea, type it after /reel, and you&apos;ll always know what to post next.
                   </p>
                 </div>
                 <div className="flex items-center gap-3 pt-2 border-t border-white/10">
-                  <span className="text-sm text-[#909090] line-through">₹1,499</span>
-                  <span className="text-sm font-bold text-[#36ff1c]" style={{ fontFamily: "var(--m)" }}>
+                  <span className="text-sm text-[#94a3b8] line-through">₹1,499</span>
+                  <span className="text-sm font-bold text-emerald-400" style={{ fontFamily: "var(--gn-m)" }}>
                     FREE
                   </span>
                 </div>
@@ -1062,48 +1090,48 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
           </div>
         </section>
 
-        {/* 9. COST COMPARISON TABLE ("The ₹499 math") */}
-        <section className="w-full border-b border-white/15 py-16 sm:py-[80px]">
+        {/* 9. COST COMPARISON TABLE */}
+        <section className="w-full border-b border-white/10 py-14 sm:py-[80px]">
           <div className="max-w-[1260px] mx-auto px-4 sm:px-[30px]">
             <div className="text-center max-w-3xl mx-auto space-y-3">
-              <p className="text-sm sm:text-[17px] uppercase tracking-[2.7px] text-[#ff7a47] font-semibold" style={{ fontFamily: "var(--fh)" }}>
+              <p className="text-xs sm:text-[16px] uppercase tracking-[2.7px] gn-text-grad font-bold" style={{ fontFamily: "var(--gn-fh)" }}>
                 The ₹{price} math
               </p>
-              <h2 className="text-3xl sm:text-[43px] font-medium leading-[1.15] tracking-[-0.7px] text-white" style={{ fontFamily: "var(--fh)" }}>
+              <h2 className="text-2xl sm:text-[40px] font-medium leading-[1.15] tracking-[-0.6px] text-white" style={{ fontFamily: "var(--gn-fh)" }}>
                 One reel from an editor costs more than this entire system.
               </h2>
             </div>
 
-            <div className="max-w-4xl mx-auto mt-10 overflow-x-auto rounded-2xl border border-white/20 bg-[#141210]">
-              <table className="w-full text-left border-collapse text-sm">
+            <div className="max-w-4xl mx-auto mt-8 sm:mt-10 overflow-x-auto rounded-2xl border border-purple-400/25 bg-[#0e1020]">
+              <table className="w-full text-left border-collapse text-xs sm:text-sm">
                 <thead>
                   <tr className="border-b border-white/15">
-                    <th className="p-4 text-[#909090] font-semibold">Metric</th>
-                    <th className="p-4 text-[#c8c8c8] font-semibold">Video editor</th>
-                    <th className="p-4 text-[#4ade80] font-bold bg-[#166534]/25">✓ AI Reel System</th>
+                    <th className="p-3 sm:p-4 text-[#94a3b8] font-semibold">Metric</th>
+                    <th className="p-3 sm:p-4 text-slate-300 font-semibold">Video editor</th>
+                    <th className="p-3 sm:p-4 text-emerald-400 font-bold bg-emerald-950/40">✓ AI Reel System</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-white/10">
                   {[
-                    ["Cost", "₹800–3,000 per reel", `₹${price} once`],
-                    ["30 reels a month", "₹24,000–90,000", "No extra cost"],
-                    ["Turnaround", "1–3 days per reel", "Minutes"],
-                    ["Revisions", "More waiting, often extra cost", "Unlimited, instant"],
+                    ["Cost", "₹800–3,000 / reel", `₹${price} once`],
+                    ["30 reels / mo", "₹24,000–90,000", "No extra cost"],
+                    ["Turnaround", "1–3 days / reel", "Minutes"],
+                    ["Revisions", "Wait + extra cost", "Unlimited, instant"],
                     ["Languages", "Usually 1–2", "Any language"],
-                    ["What you do", "Brief, follow up, wait", "Type one line"],
+                    ["What you do", "Brief, wait", "Type one line"],
                   ].map(([metric, editor, sys]) => (
                     <tr key={metric}>
-                      <td className="p-4 font-medium text-white">{metric}</td>
-                      <td className="p-4 text-[#909090]">{editor}</td>
-                      <td className="p-4 font-semibold text-[#5ee38f] bg-[#166534]/20">{sys}</td>
+                      <td className="p-3 sm:p-4 font-medium text-white">{metric}</td>
+                      <td className="p-3 sm:p-4 text-[#94a3b8]">{editor}</td>
+                      <td className="p-3 sm:p-4 font-semibold text-emerald-300 bg-emerald-950/25">{sys}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
 
-            <div className="mt-10 text-center">
-              <button type="button" onClick={handleBuy} className="bz-b1 px-8 py-4 text-base sm:text-[18px] cursor-pointer">
+            <div className="mt-8 sm:mt-10 text-center">
+              <button type="button" onClick={handleBuy} className="gn-btn-primary w-full sm:w-auto px-8 py-4 text-base sm:text-[17px] cursor-pointer">
                 Get the AI Reel System - ₹{price}
               </button>
             </div>
@@ -1113,72 +1141,72 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
         {/* 10. PRICING CARD SECTION (#price) */}
         <section
           id="price"
-          className="w-full border-b border-white/15 py-16 sm:py-[80px]"
+          className="w-full border-b border-white/10 py-14 sm:py-[80px]"
           style={{
-            background: "radial-gradient(at center right, rgba(255,98,50,.14) 0%, #0b0b0a 51%)",
+            background: "radial-gradient(at center right, rgba(236,72,153,0.14) 0%, #070811 52%)",
           }}
         >
-          <div className="max-w-[1260px] mx-auto px-4 sm:px-[30px] grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <div className="max-w-[1260px] mx-auto px-4 sm:px-[30px] grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 items-center">
             <div className="lg:col-span-6 space-y-4">
-              <p className="text-sm sm:text-[17px] uppercase tracking-[2.7px] text-[#ff7a47] font-semibold" style={{ fontFamily: "var(--fh)" }}>
+              <p className="text-xs sm:text-[16px] uppercase tracking-[2.7px] gn-text-grad font-bold" style={{ fontFamily: "var(--gn-fh)" }}>
                 Launch pricing
               </p>
-              <h2 className="text-3xl sm:text-[40px] font-medium leading-[1.15] tracking-[-0.7px] text-white" style={{ fontFamily: "var(--fh)" }}>
+              <h2 className="text-2xl sm:text-[40px] font-medium leading-[1.15] tracking-[-0.6px] text-white" style={{ fontFamily: "var(--gn-fh)" }}>
                 The complete AI Reel System + Setup Video Guide, for a one-time payment of ₹{price}
               </h2>
-              <p className="text-base sm:text-[18px] text-[#c8c8c8]">
+              <p className="text-sm sm:text-[17px] text-[#cbd5e1]">
                 Everything you need to post a reel every day: the reel system for Google Gemini, guided setup, and 2 free bonuses. Pay once, use it forever.
               </p>
             </div>
 
             <div className="lg:col-span-6">
-              <div className="rounded-2xl bg-[#161310] border border-white/25 p-6 sm:p-8 shadow-2xl space-y-5">
+              <div className="rounded-2xl bg-[#101223] border border-purple-400/35 p-5 sm:p-8 shadow-2xl space-y-5">
                 <div className="divide-y divide-white/10 text-sm sm:text-base">
                   <div className="py-3 flex items-center justify-between gap-4">
                     <span className="text-white font-medium">AI Reel System for Google Gemini</span>
-                    <span className="text-[#c8c8c8]">₹{originalPrice.toLocaleString("en-IN")}</span>
+                    <span className="text-[#cbd5e1] shrink-0">₹{originalPrice.toLocaleString("en-IN")}</span>
                   </div>
                   <div className="py-3 flex items-center justify-between gap-4">
                     <span className="text-white font-medium">Step-by-step setup video guide</span>
-                    <span className="text-[#c8c8c8]">Included</span>
+                    <span className="text-[#cbd5e1] shrink-0">Included</span>
                   </div>
                   <div className="py-3 flex items-center justify-between gap-4">
                     <span className="text-white font-medium">Instagram Content Planner</span>
-                    <span className="text-[#36ff1c] font-bold" style={{ fontFamily: "var(--m)" }}>FREE</span>
+                    <span className="text-emerald-400 font-bold shrink-0" style={{ fontFamily: "var(--gn-m)" }}>FREE</span>
                   </div>
                   <div className="py-3 flex items-center justify-between gap-4">
                     <span className="text-white font-medium">Lifetime access &amp; future updates</span>
-                    <span className="text-[#c8c8c8]">Included</span>
+                    <span className="text-[#cbd5e1] shrink-0">Included</span>
                   </div>
                 </div>
 
                 <div className="pt-3 border-t border-white/20 flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <span className="text-xs uppercase tracking-wider text-[#909090] block">Today</span>
+                    <span className="text-xs uppercase tracking-wider text-[#94a3b8] block">Today</span>
                     <div className="flex items-baseline gap-2.5">
-                      <span className="text-base text-[#909090] line-through">
-                        ₹ {originalPrice.toLocaleString("en-IN")}
+                      <span className="text-base text-[#94a3b8] line-through">
+                        ₹{originalPrice.toLocaleString("en-IN")}
                       </span>
-                      <span className="text-3xl sm:text-4xl font-bold text-white" style={{ fontFamily: "var(--fh)" }}>
+                      <span className="text-3xl sm:text-4xl font-bold text-white" style={{ fontFamily: "var(--gn-fh)" }}>
                         ₹{price}
                       </span>
                     </div>
                   </div>
-                  <span className="px-3 py-1 rounded bg-[#ff0000] text-white text-[11px] font-bold uppercase tracking-wider">
-                    80% OFF · ONE-TIME PAYMENT
+                  <span className="px-3 py-1 rounded gn-brand-grad text-white text-[10px] sm:text-[11px] font-bold uppercase tracking-wider">
+                    {discountPercent}% OFF · ONE-TIME PAYMENT
                   </span>
                 </div>
 
                 <button
                   type="button"
                   onClick={handleBuy}
-                  className="bz-b1 w-full py-4 text-base sm:text-[18px] cursor-pointer"
+                  className="gn-btn-primary w-full py-4 text-base sm:text-[17px] cursor-pointer"
                 >
                   Get the AI Reel System - ₹{price}
                 </button>
 
                 <div className="pt-2 space-y-3 text-center">
-                  <div className="flex items-center gap-3 text-xs text-[#909090]">
+                  <div className="flex items-center gap-3 text-xs text-[#94a3b8]">
                     <div className="h-px flex-1 bg-white/15" />
                     <span>Secure checkout</span>
                     <div className="h-px flex-1 bg-white/15" />
@@ -1195,25 +1223,25 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
         </section>
 
         {/* 11. TESTIMONIALS / REVIEWS (#bz-reviews) */}
-        <section id="bz-reviews" className="w-full border-b border-white/15 py-16 sm:py-[80px]">
+        <section id="bz-reviews" className="w-full border-b border-white/10 py-14 sm:py-[80px]">
           <div className="max-w-[1260px] mx-auto px-4 sm:px-[30px]">
             <div className="text-center max-w-3xl mx-auto space-y-3">
-              <p className="text-sm sm:text-[17px] uppercase tracking-[2.7px] text-[#ff7a47] font-semibold" style={{ fontFamily: "var(--fh)" }}>
+              <p className="text-xs sm:text-[16px] uppercase tracking-[2.7px] gn-text-grad font-bold" style={{ fontFamily: "var(--gn-fh)" }}>
                 What they say
               </p>
-              <h2 className="text-3xl sm:text-[43px] font-medium leading-[1.15] tracking-[-0.7px] text-white" style={{ fontFamily: "var(--fh)" }}>
+              <h2 className="text-2xl sm:text-[40px] font-medium leading-[1.15] tracking-[-0.6px] text-white" style={{ fontFamily: "var(--gn-fh)" }}>
                 Reviews from creators using our Google Gemini AI System
               </h2>
             </div>
 
             {/* 4 WhatsApp Screenshots */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-10">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 mt-8 sm:mt-10">
               {MEDIA.whatsappScreenshots.map((src, i) => (
                 <button
                   key={src}
                   type="button"
                   onClick={() => setLightboxSrc(src)}
-                  className="group relative rounded-2xl overflow-hidden border border-white/15 bg-[#161310] text-left cursor-pointer hover:border-[#ff7a47]/60 transition-colors"
+                  className="group relative rounded-2xl overflow-hidden border border-purple-400/20 bg-[#101223] text-left cursor-pointer hover:border-pink-400/60 transition-colors"
                 >
                   <img
                     src={src}
@@ -1221,7 +1249,7 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
                     loading="lazy"
                     className="w-full h-auto object-cover group-hover:scale-[1.02] transition-transform"
                   />
-                  <span className="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-full bg-black/75 border border-white/20 text-[10px] font-semibold text-white">
+                  <span className="absolute bottom-2 right-2 px-2 py-0.5 rounded-full bg-black/75 border border-white/20 text-[10px] font-semibold text-white">
                     Tap to read
                   </span>
                 </button>
@@ -1236,7 +1264,7 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
                   role: "Founder, CEO",
                   avatar: MEDIA.avatars.anjali,
                   quote:
-                    "Honestly, ₹499 mein itna complete system expect nahi kiya tha. Script, AI voiceover, animations, captions aur music sab ek hi workflow mein! Reels create karna pehle ke comparison mein kaafi easier ho gaya.",
+                    `Honestly, ₹${price} mein itna complete system expect nahi kiya tha. Script, AI voiceover, animations, captions aur music sab ek hi workflow mein! Reels create karna pehle ke comparison mein kaafi easier ho gaya.`,
                 },
                 {
                   name: "Abhinav Kumar",
@@ -1253,16 +1281,16 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
                     "Har reel ke liye editor ko brief karna aur phir wait karna kaafi time-consuming tha. Ab khud different topics par reels create kar sakta hu. Especially captions aur animations are top notch.",
                 },
               ].map((t) => (
-                <div key={t.name} className="rounded-2xl bg-[#161310] border border-white/15 p-6 flex flex-col justify-between space-y-4">
+                <div key={t.name} className="rounded-2xl bg-[#101223] border border-purple-400/20 p-5 sm:p-6 flex flex-col justify-between space-y-4">
                   <div className="space-y-3">
-                    <div className="text-[#ffb547] text-sm">★★★★★</div>
-                    <p className="text-sm text-[#d4d4d4] leading-relaxed">&ldquo;{t.quote}&rdquo;</p>
+                    <div className="text-[#facc15] text-sm">★★★★★</div>
+                    <p className="text-sm text-slate-200 leading-relaxed">&ldquo;{t.quote}&rdquo;</p>
                   </div>
                   <div className="flex items-center gap-3 pt-3 border-t border-white/10">
                     <img src={t.avatar} alt={t.name} className="h-10 w-10 rounded-full object-cover" />
                     <div>
                       <p className="text-sm font-semibold text-white">{t.name}</p>
-                      <p className="text-xs text-[#909090]">{t.role}</p>
+                      <p className="text-xs text-[#94a3b8]">{t.role}</p>
                     </div>
                   </div>
                 </div>
@@ -1270,34 +1298,34 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
             </div>
 
             <div className="mt-10 text-center space-y-2">
-              <button type="button" onClick={handleBuy} className="bz-b1 px-8 py-4 text-base sm:text-[18px] cursor-pointer">
+              <button type="button" onClick={handleBuy} className="gn-btn-primary w-full sm:w-auto px-8 py-4 text-base sm:text-[17px] cursor-pointer">
                 Get the AI Reel System - ₹{price}
               </button>
-              <p className="text-xs text-[#909090]">One-time ₹{price} · Instant download · 2 free gifts</p>
+              <p className="text-xs text-[#94a3b8]">One-time ₹{price} · Instant download · 2 free gifts</p>
             </div>
           </div>
         </section>
 
         {/* 12. HOW-TO VIDEO TUTORIAL & 3 STEPS (#tutorial) */}
-        <section id="tutorial" className="w-full border-b border-white/15 py-16 sm:py-[80px]">
+        <section id="tutorial" className="w-full border-b border-white/10 py-14 sm:py-[80px]">
           <div className="max-w-[1260px] mx-auto px-4 sm:px-[30px]">
             <div className="text-center max-w-2xl mx-auto space-y-3">
-              <p className="text-sm sm:text-[17px] uppercase tracking-[2.7px] text-[#ff7a47] font-semibold" style={{ fontFamily: "var(--fh)" }}>
+              <p className="text-xs sm:text-[16px] uppercase tracking-[2.7px] gn-text-grad font-bold" style={{ fontFamily: "var(--gn-fh)" }}>
                 Video tutorial
               </p>
-              <h2 className="text-3xl sm:text-[43px] font-medium leading-[1.15] tracking-[-0.7px] text-white" style={{ fontFamily: "var(--fh)" }}>
+              <h2 className="text-2xl sm:text-[40px] font-medium leading-[1.15] tracking-[-0.6px] text-white" style={{ fontFamily: "var(--gn-fh)" }}>
                 How to Use the AI Reel System?
               </h2>
-              <p className="text-base sm:text-[18px] text-[#c8c8c8]">
+              <p className="text-sm sm:text-[17px] text-[#cbd5e1]">
                 Simply download it, add it to Google Gemini and type one line. That&apos;s it!
               </p>
             </div>
 
             {/* Tutorial Video Window */}
-            <div className="max-w-3xl mx-auto mt-10 rounded-2xl border border-white/20 overflow-hidden bg-[#141210] shadow-2xl">
-              <div className="px-4 py-2.5 border-b border-white/10 bg-[#1b1815] flex items-center justify-between text-xs text-[#9f988e]">
-                <span style={{ fontFamily: "var(--m)" }}>how-to · ai-reel-system.mp4</span>
-                <span className="px-2 py-0.5 rounded bg-white/10 text-white" style={{ fontFamily: "var(--m)" }}>
+            <div className="max-w-3xl mx-auto mt-8 sm:mt-10 rounded-2xl border border-purple-400/25 overflow-hidden bg-[#101223] shadow-2xl">
+              <div className="px-4 py-2.5 border-b border-white/10 bg-[#161930] flex items-center justify-between text-xs text-slate-400">
+                <span style={{ fontFamily: "var(--gn-m)" }}>how-to · ai-reel-system.mp4</span>
+                <span className="px-2 py-0.5 rounded bg-white/10 text-white" style={{ fontFamily: "var(--gn-m)" }}>
                   0:33
                 </span>
               </div>
@@ -1315,12 +1343,12 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
                     type="button"
                     onClick={toggleTutorialPlay}
                     aria-label="Play the 33-second how-to video with sound"
-                    className="absolute inset-0 flex flex-col items-center justify-center bg-black/35 hover:bg-black/25 transition-colors cursor-pointer group"
+                    className="absolute inset-0 flex flex-col items-center justify-center bg-black/35 hover:bg-black/25 transition-colors cursor-pointer group px-3"
                   >
-                    <div className="h-16 w-16 rounded-full bg-[#ff7a47] group-hover:scale-110 transition-transform flex items-center justify-center shadow-[0_0_30px_rgba(255,122,71,0.7)]">
-                      <Play className="h-7 w-7 text-white fill-white ml-1" />
+                    <div className="h-14 w-14 sm:h-16 sm:w-16 rounded-full gn-brand-grad group-hover:scale-110 transition-transform flex items-center justify-center shadow-[0_0_30px_rgba(236,72,153,0.65)]">
+                      <Play className="h-6 w-6 sm:h-7 sm:w-7 text-white fill-white ml-1" />
                     </div>
-                    <span className="mt-4 px-3.5 py-1.5 rounded-full bg-black/75 border border-white/20 text-xs font-medium text-white">
+                    <span className="mt-3 sm:mt-4 px-3.5 py-1.5 rounded-full bg-black/75 border border-white/20 text-[11px] sm:text-xs font-medium text-white">
                       Play 33-second tutorial with sound
                     </span>
                   </button>
@@ -1329,7 +1357,7 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
             </div>
 
             {/* 3-Step Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mt-10">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mt-8 sm:mt-10">
               {[
                 {
                   num: "01",
@@ -1350,17 +1378,17 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
                   tag: "Minutes per reel",
                 },
               ].map((step) => (
-                <div key={step.num} className="rounded-2xl bg-[#161310] border border-white/15 p-6 flex flex-col justify-between space-y-4">
+                <div key={step.num} className="rounded-2xl bg-[#101223] border border-purple-400/20 p-5 sm:p-6 flex flex-col justify-between space-y-4">
                   <div className="space-y-2.5">
-                    <span className="text-xs font-bold text-[#ff7a47]" style={{ fontFamily: "var(--m)" }}>
+                    <span className="text-xs font-bold text-pink-400" style={{ fontFamily: "var(--gn-m)" }}>
                       {step.num}
                     </span>
-                    <h3 className="text-xl font-semibold text-white" style={{ fontFamily: "var(--fh)" }}>
+                    <h3 className="text-lg sm:text-xl font-semibold text-white" style={{ fontFamily: "var(--gn-fh)" }}>
                       {step.title}
                     </h3>
-                    <p className="text-sm text-[#c8c8c8] leading-relaxed">{step.desc}</p>
+                    <p className="text-sm text-[#cbd5e1] leading-relaxed">{step.desc}</p>
                   </div>
-                  <span className="self-start px-2.5 py-0.5 rounded-full bg-[#1b1815] border border-white/10 text-[11px] font-semibold text-[#ffd2bd]">
+                  <span className="self-start px-2.5 py-0.5 rounded-full bg-[#161930] border border-purple-400/20 text-[11px] font-semibold text-purple-200">
                     {step.tag}
                   </span>
                 </div>
@@ -1368,53 +1396,53 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
             </div>
 
             {/* Compatibility Strip */}
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3 text-xs text-[#c8c8c8]">
-              <span className="text-[#909090] font-semibold uppercase">Runs on:</span>
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-2.5 text-xs text-[#cbd5e1]">
+              <span className="text-[#94a3b8] font-semibold uppercase">Runs on:</span>
               {["Google Gemini (Free)", "ElevenLabs free plan", "Windows or Mac"].map((c) => (
-                <span key={c} className="px-3 py-1 rounded-full bg-[#161310] border border-white/15 text-white">
+                <span key={c} className="px-3 py-1 rounded-full bg-[#101223] border border-purple-400/20 text-white">
                   {c}
                 </span>
               ))}
-              <span className="text-[#909090] font-semibold uppercase ml-2">Posts to:</span>
+              <span className="text-[#94a3b8] font-semibold uppercase sm:ml-2">Posts to:</span>
               {["Instagram Reels", "YouTube Shorts"].map((c) => (
-                <span key={c} className="px-3 py-1 rounded-full bg-[#161310] border border-white/15 text-white">
+                <span key={c} className="px-3 py-1 rounded-full bg-[#101223] border border-purple-400/20 text-white">
                   {c}
                 </span>
               ))}
             </div>
 
             <div className="mt-10 text-center space-y-2">
-              <button type="button" onClick={handleBuy} className="bz-b1 px-8 py-4 text-base sm:text-[18px] cursor-pointer">
+              <button type="button" onClick={handleBuy} className="gn-btn-primary w-full sm:w-auto px-8 py-4 text-base sm:text-[17px] cursor-pointer">
                 Get the AI Reel System - ₹{price}
               </button>
-              <p className="text-xs text-[#909090]">One-time ₹{price} · Instant download · 2 free gifts</p>
+              <p className="text-xs text-[#94a3b8]">One-time ₹{price} · Instant download · 2 free gifts</p>
             </div>
           </div>
         </section>
 
         {/* 13. FAQ SECTION (#faq) */}
-        <section id="faq" className="w-full border-b border-white/15 py-16 sm:py-[80px]">
+        <section id="faq" className="w-full border-b border-white/10 py-14 sm:py-[80px]">
           <div className="max-w-3xl mx-auto px-4 sm:px-[30px]">
-            <div className="text-center space-y-3 mb-10">
-              <p className="text-sm sm:text-[17px] uppercase tracking-[2.7px] text-[#ff7a47] font-semibold" style={{ fontFamily: "var(--fh)" }}>
+            <div className="text-center space-y-3 mb-8 sm:mb-10">
+              <p className="text-xs sm:text-[16px] uppercase tracking-[2.7px] gn-text-grad font-bold" style={{ fontFamily: "var(--gn-fh)" }}>
                 Questions
               </p>
-              <h2 className="text-3xl sm:text-[43px] font-medium leading-[1.15] tracking-[-0.7px] text-white" style={{ fontFamily: "var(--fh)" }}>
+              <h2 className="text-2xl sm:text-[40px] font-medium leading-[1.15] tracking-[-0.6px] text-white" style={{ fontFamily: "var(--gn-fh)" }}>
                 Frequently Asked Questions
               </h2>
             </div>
 
             <div className="space-y-3">
-              {FAQS.map((faq) => (
+              {faqs.map((faq) => (
                 <details
                   key={faq.q}
-                  className="group rounded-2xl bg-[#161310] border border-white/15 px-5 py-4 open:border-[#ff7a47]/50 transition-colors"
+                  className="group rounded-2xl bg-[#101223] border border-purple-400/20 px-4 sm:px-5 py-4 open:border-pink-400/50 transition-colors"
                 >
-                  <summary className="flex items-center justify-between gap-4 cursor-pointer list-none font-semibold text-sm sm:text-base text-[#f6f3ee]">
+                  <summary className="flex items-center justify-between gap-4 cursor-pointer list-none font-semibold text-sm sm:text-base text-slate-100">
                     <span>{faq.q}</span>
-                    <ChevronDown className="h-4 w-4 text-[#ff7a47] shrink-0 transition-transform group-open:rotate-180" />
+                    <ChevronDown className="h-4 w-4 text-pink-400 shrink-0 transition-transform group-open:rotate-180" />
                   </summary>
-                  <p className="mt-3 text-sm text-[#d4d4d4] leading-relaxed">{faq.a}</p>
+                  <p className="mt-3 text-sm text-[#cbd5e1] leading-relaxed">{faq.a}</p>
                 </details>
               ))}
             </div>
@@ -1422,32 +1450,32 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
         </section>
 
         {/* 14. FINAL CTA BOX */}
-        <section className="w-full py-16 sm:py-[80px]">
+        <section className="w-full py-14 sm:py-[80px]">
           <div className="max-w-4xl mx-auto px-4 sm:px-[30px]">
             <div
-              className="rounded-3xl p-8 sm:p-12 text-center space-y-5"
+              className="rounded-3xl p-6 sm:p-12 text-center space-y-4 sm:space-y-5"
               style={{
-                background: "linear-gradient(137deg, rgba(255,98,50,.2) 0%, #0b0b0a 60%)",
-                border: "1px solid rgba(255,121,70,.75)",
+                background: "linear-gradient(137deg, rgba(147,51,234,0.22) 0%, rgba(236,72,153,0.12) 45%, #070811 85%)",
+                border: "1px solid rgba(192,132,252,0.5)",
               }}
             >
-              <span className="inline-block px-3.5 py-1 rounded-full bg-[#1b1815] border border-white/20 text-xs font-medium text-[#ffd2bd]">
+              <span className="inline-block px-3.5 py-1 rounded-full bg-[#161930] border border-purple-400/30 text-xs font-medium text-purple-200">
                 ~ Stop editing. Start posting
               </span>
-              <h2 className="text-3xl sm:text-[40px] font-medium leading-[1.15] text-white" style={{ fontFamily: "var(--fh)" }}>
+              <h2 className="text-2xl sm:text-[40px] font-medium leading-[1.15] text-white" style={{ fontFamily: "var(--gn-fh)" }}>
                 You&apos;re just one decision away from posting a reel every day
               </h2>
-              <p className="text-base sm:text-[18px] text-[#c8c8c8] max-w-2xl mx-auto">
+              <p className="text-sm sm:text-[17px] text-[#cbd5e1] max-w-2xl mx-auto">
                 One reel from an editor costs about ₹1,000. This entire system costs ₹{price} and makes unlimited reels, in any language, for as long as you want.
               </p>
-              <p className="text-lg sm:text-xl font-semibold text-[#ff7a47]" style={{ fontFamily: "var(--fh)" }}>
+              <p className="text-base sm:text-xl font-semibold gn-text-grad" style={{ fontFamily: "var(--gn-fh)" }}>
                 Soch lo: ek reel ka kharcha, ya poora reel studio?
               </p>
               <div className="pt-2 space-y-2.5">
-                <button type="button" onClick={handleBuy} className="bz-b1 px-8 py-4 text-base sm:text-[18px] cursor-pointer">
+                <button type="button" onClick={handleBuy} className="gn-btn-primary w-full sm:w-auto px-8 py-4 text-base sm:text-[17px] cursor-pointer">
                   Get the AI Reel System - ₹{price}
                 </button>
-                <p className="text-xs text-[#ff9e9e]" style={{ fontFamily: "var(--m)" }}>
+                <p className="text-xs text-pink-300" style={{ fontFamily: "var(--gn-m)" }}>
                   Launch price ends in {lHrs}:{lMin}:{lSec}
                 </p>
               </div>
@@ -1456,7 +1484,7 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
         </section>
 
         {/* 15. LEGAL FOOTER */}
-        <footer className="w-full border-t border-white/15 py-10 text-center text-xs text-[#909090] space-y-4">
+        <footer className="w-full border-t border-white/10 py-8 sm:py-10 text-center text-xs text-[#94a3b8] space-y-4">
           <div className="flex flex-wrap items-center justify-center gap-4 px-4">
             <span className="font-semibold text-white">GrabNext © 2026</span>
             <Link href="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link>
@@ -1464,33 +1492,33 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
             <Link href="/refund" className="hover:text-white transition-colors">Refund Policy</Link>
             <Link href="/contact" className="hover:text-white transition-colors">Contact Us</Link>
           </div>
-          <p className="text-[11px] text-[#666]">Copyright 2026 GrabNext. All rights reserved.</p>
+          <p className="text-[11px] text-slate-500">Copyright 2026 GrabNext. All rights reserved.</p>
         </footer>
 
         {/* STICKY BOTTOM OFFER BAR */}
-        <div className="fixed bottom-0 inset-x-0 z-50 bg-[#0b0b0a]/95 backdrop-blur-md border-t border-white/20 px-4 py-2.5 shadow-[0_-10px_30px_rgba(0,0,0,0.8)]">
-          <div className="max-w-[1260px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2.5">
-            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5 text-xs">
-              <span className="text-[#909090] line-through font-semibold">Rs. {originalPrice}/-</span>
-              <span className="px-2 py-0.5 rounded bg-[#ff6f38] text-white font-bold">Rs. {price}/- Only</span>
-              <span className="text-[#bdbdbd]">(Limited Time Offer)</span>
-              <span className="hidden md:inline-flex items-center gap-1 text-[#4ade80]">
+        <div className="fixed bottom-0 inset-x-0 z-50 bg-[#070811]/95 backdrop-blur-md border-t border-purple-400/25 px-3 sm:px-4 py-2.5 shadow-[0_-10px_30px_rgba(0,0,0,0.85)]">
+          <div className="max-w-[1260px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 sm:gap-3">
+            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 text-xs">
+              <span className="text-[#94a3b8] line-through font-semibold">Rs. {originalPrice}/-</span>
+              <span className="px-2 py-0.5 rounded gn-brand-grad text-white font-bold">Rs. {price}/- Only</span>
+              <span className="text-slate-300 hidden xs:inline sm:inline">(Limited Time Offer)</span>
+              <span className="hidden md:inline-flex items-center gap-1 text-emerald-400">
                 <Zap className="h-3.5 w-3.5" /> Instant Access
               </span>
-              <span className="hidden md:inline-flex items-center gap-1 text-[#4ade80]">
+              <span className="hidden md:inline-flex items-center gap-1 text-emerald-400">
                 <InfinityIcon className="h-3.5 w-3.5" /> Lifetime Validity
               </span>
             </div>
             <button
               type="button"
               onClick={handleBuy}
-              className="relative overflow-hidden w-full sm:w-auto sm:min-w-[280px] px-6 py-3 rounded-xl bg-[#ff6f38] hover:bg-[#ff7a47] border border-white/70 text-white font-bold text-sm tracking-wide uppercase cursor-pointer shadow-[0_4px_20px_rgba(255,111,56,0.5)]"
+              className="relative overflow-hidden w-full sm:w-auto sm:min-w-[280px] px-5 py-2.5 sm:py-3 rounded-xl gn-brand-grad border border-white/40 text-white font-bold text-xs sm:text-sm tracking-wide uppercase cursor-pointer shadow-[0_6px_22px_rgba(236,72,153,0.45)] hover:brightness-110 transition-all"
             >
               <span className="relative z-10 flex items-center justify-center gap-2">
-                <ShieldCheck className="h-4 w-4" />
-                YES, I WANT THIS OFFER!
+                <ShieldCheck className="h-4 w-4 shrink-0" />
+                <span>YES, I WANT THIS OFFER!</span>
               </span>
-              <span className="absolute inset-y-0 w-1/3 bg-white/30 blur-sm bz-shine-el pointer-events-none" />
+              <span className="absolute inset-y-0 w-1/3 bg-white/30 blur-sm gn-shine-el pointer-events-none" />
             </button>
           </div>
         </div>
@@ -1512,7 +1540,7 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
               >
                 <X className="h-4 w-4" />
               </button>
-              <img src={lightboxSrc} alt="Customer Review" className="w-full h-auto rounded-2xl border border-white/20 shadow-2xl" />
+              <img src={lightboxSrc} alt="Customer Review" className="w-full h-auto rounded-2xl border border-purple-400/30 shadow-2xl" />
             </div>
           </div>
         )}
