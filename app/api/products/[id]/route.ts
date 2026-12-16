@@ -70,6 +70,8 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
       discountPopupDelaySeconds: Number(row.discountPopupDelaySeconds || 30),
       discountPopupHeadline: row.discountPopupHeadline || '',
       metaPixelId: row.metaPixelId || null,
+      lpShowHeader: row.lpShowHeader === undefined || row.lpShowHeader === null ? true : Boolean(Number(row.lpShowHeader)),
+      lpShowFooter: row.lpShowFooter === undefined || row.lpShowFooter === null ? true : Boolean(Number(row.lpShowFooter)),
     })
 
     if (!isAdmin) {
@@ -99,9 +101,19 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
     const data = await request.json()
     const now = Date.now()
     
-    // Fetch the existing product's slug; allow admin to update it while preserving old slug redirects
-    const existing = await executeQuery('SELECT slug FROM products WHERE id = ? LIMIT 1', [params.id])
-    const existingSlug = existing && existing[0]?.slug ? String(existing[0].slug) : ''
+    // Fetch the existing product's slug & pageCode so partial product saves never wipe custom landing page HTML
+    const existing = await executeQuery('SELECT slug, pageCode, lpShowHeader, lpShowFooter FROM products WHERE id = ? LIMIT 1', [params.id]).catch(async () =>
+      executeQuery('SELECT slug, pageCode FROM products WHERE id = ? LIMIT 1', [params.id])
+    )
+    const existingRow = Array.isArray(existing) ? existing[0] : null
+    const existingSlug = existingRow?.slug ? String(existingRow.slug) : ''
+    const nextPageCode = data.pageCode !== undefined ? (data.pageCode || null) : (existingRow?.pageCode ?? null)
+    const nextLpShowHeader = data.lpShowHeader !== undefined
+      ? (data.lpShowHeader ? 1 : 0)
+      : (existingRow?.lpShowHeader === undefined || existingRow?.lpShowHeader === null ? 1 : Number(existingRow.lpShowHeader))
+    const nextLpShowFooter = data.lpShowFooter !== undefined
+      ? (data.lpShowFooter ? 1 : 0)
+      : (existingRow?.lpShowFooter === undefined || existingRow?.lpShowFooter === null ? 1 : Number(existingRow.lpShowFooter))
     const requestedSlug = data.slug !== undefined && data.slug !== null ? sanitizeSlug(String(data.slug)) : ''
     let slug = requestedSlug || existingSlug
     if (!slug) {
@@ -161,34 +173,36 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
     await executeQuery('ALTER TABLE products ADD COLUMN discountPopupDelaySeconds INTEGER DEFAULT 30').catch(() => {})
     await executeQuery('ALTER TABLE products ADD COLUMN discountPopupHeadline TEXT').catch(() => {})
     await executeQuery('ALTER TABLE products ADD COLUMN metaPixelId TEXT').catch(() => {})
+    await executeQuery('ALTER TABLE products ADD COLUMN lpShowHeader INTEGER DEFAULT 1').catch(() => {})
+    await executeQuery('ALTER TABLE products ADD COLUMN lpShowFooter INTEGER DEFAULT 1').catch(() => {})
 
     try {
       await executeQuery(
-        `UPDATE products SET title=?, description=?, price=?, originalPrice=?, category=?, tags=?, imageUrl=?, images=?, videoUrl=?, proofImages=?, slug=?, downloadUrl=?, isActive=?, pageCode=?, pageType=?, displayOrder=?, enableDiscountPopup=?, discountPopupType=?, discountPopupPercent=?, discountPopupAmount=?, discountPopupCoupon=?, discountPopupTimerMinutes=?, discountPopupDelaySeconds=?, discountPopupHeadline=?, metaPixelId=?, updatedAt=? WHERE id=?`,
+        `UPDATE products SET title=?, description=?, price=?, originalPrice=?, category=?, tags=?, imageUrl=?, images=?, videoUrl=?, proofImages=?, slug=?, downloadUrl=?, isActive=?, pageCode=?, pageType=?, displayOrder=?, enableDiscountPopup=?, discountPopupType=?, discountPopupPercent=?, discountPopupAmount=?, discountPopupCoupon=?, discountPopupTimerMinutes=?, discountPopupDelaySeconds=?, discountPopupHeadline=?, metaPixelId=?, lpShowHeader=?, lpShowFooter=?, updatedAt=? WHERE id=?`,
         [data.title, data.description || '', data.price, data.originalPrice || null, data.category,
         JSON.stringify(data.tags || []), imageUrl, JSON.stringify(images), videoUrl, JSON.stringify(proofImages), slug,
-        data.downloadUrl || '', data.isActive ? 1 : 0, data.pageCode || null, data.pageType || 'shop', displayOrder,
-        enableDiscountPopup, discountPopupType, discountPopupPercent, discountPopupAmount, discountPopupCoupon, discountPopupTimerMinutes, discountPopupDelaySeconds, discountPopupHeadline, metaPixelId, now, params.id]
+        data.downloadUrl || '', data.isActive ? 1 : 0, nextPageCode, data.pageType || 'shop', displayOrder,
+        enableDiscountPopup, discountPopupType, discountPopupPercent, discountPopupAmount, discountPopupCoupon, discountPopupTimerMinutes, discountPopupDelaySeconds, discountPopupHeadline, metaPixelId, nextLpShowHeader, nextLpShowFooter, now, params.id]
       )
     } catch (err: any) {
       await executeQuery(
         `UPDATE products SET title=?, description=?, price=?, originalPrice=?, category=?, tags=?, imageUrl=?, images=?, videoUrl=?, proofImages=?, slug=?, downloadUrl=?, isActive=?, pageCode=?, pageType=?, displayOrder=?, enableDiscountPopup=?, discountPopupPercent=?, discountPopupCoupon=?, discountPopupTimerMinutes=?, discountPopupDelaySeconds=?, discountPopupHeadline=?, metaPixelId=?, updatedAt=? WHERE id=?`,
         [data.title, data.description || '', data.price, data.originalPrice || null, data.category,
         JSON.stringify(data.tags || []), imageUrl, JSON.stringify(images), videoUrl, JSON.stringify(proofImages), slug,
-        data.downloadUrl || '', data.isActive ? 1 : 0, data.pageCode || null, data.pageType || 'shop', displayOrder,
+        data.downloadUrl || '', data.isActive ? 1 : 0, nextPageCode, data.pageType || 'shop', displayOrder,
         enableDiscountPopup, discountPopupPercent, discountPopupCoupon, discountPopupTimerMinutes, discountPopupDelaySeconds, discountPopupHeadline, metaPixelId, now, params.id]
       ).catch(async () => {
         await executeQuery(
           `UPDATE products SET title=?, description=?, price=?, originalPrice=?, category=?, tags=?, imageUrl=?, images=?, videoUrl=?, proofImages=?, slug=?, downloadUrl=?, isActive=?, pageCode=?, pageType=?, displayOrder=?, updatedAt=? WHERE id=?`,
           [data.title, data.description || '', data.price, data.originalPrice || null, data.category,
           JSON.stringify(data.tags || []), imageUrl, JSON.stringify(images), videoUrl, JSON.stringify(proofImages), slug,
-          data.downloadUrl || '', data.isActive ? 1 : 0, data.pageCode || null, data.pageType || 'shop', displayOrder, now, params.id]
+          data.downloadUrl || '', data.isActive ? 1 : 0, nextPageCode, data.pageType || 'shop', displayOrder, now, params.id]
         ).catch(async () => {
           await executeQuery(
             `UPDATE products SET title=?, description=?, price=?, originalPrice=?, category=?, tags=?, imageUrl=?, images=?, slug=?, downloadUrl=?, isActive=?, pageCode=?, pageType=?, updatedAt=? WHERE id=?`,
             [data.title, data.description || '', data.price, data.originalPrice || null, data.category,
             JSON.stringify(data.tags || []), imageUrl, JSON.stringify(images), slug,
-            data.downloadUrl || '', data.isActive ? 1 : 0, data.pageCode || null, data.pageType || 'shop', now, params.id]
+            data.downloadUrl || '', data.isActive ? 1 : 0, nextPageCode, data.pageType || 'shop', now, params.id]
           )
         })
       })
@@ -231,6 +245,20 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
       const pageTypeVal = data.pageType === 'landing' ? 'landing' : 'shop'
       await executeQuery('UPDATE products SET pageType = ?, updatedAt = ? WHERE id = ?', [pageTypeVal, now, params.id])
       result.pageType = pageTypeVal
+    }
+
+    if (data.lpShowHeader !== undefined) {
+      await executeQuery('ALTER TABLE products ADD COLUMN lpShowHeader INTEGER DEFAULT 1').catch(() => {})
+      const val = data.lpShowHeader ? 1 : 0
+      await executeQuery('UPDATE products SET lpShowHeader = ?, updatedAt = ? WHERE id = ?', [val, now, params.id])
+      result.lpShowHeader = val
+    }
+
+    if (data.lpShowFooter !== undefined) {
+      await executeQuery('ALTER TABLE products ADD COLUMN lpShowFooter INTEGER DEFAULT 1').catch(() => {})
+      const val = data.lpShowFooter ? 1 : 0
+      await executeQuery('UPDATE products SET lpShowFooter = ?, updatedAt = ? WHERE id = ?', [val, now, params.id])
+      result.lpShowFooter = val
     }
 
     await Promise.all([invalidateHomeCache(), invalidateEdgeCache([CACHE_KEYS.ADMIN_STATS])])

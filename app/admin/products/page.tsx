@@ -716,6 +716,14 @@ export default function ProductsPage() {
                       }`}>
                         {product.pageType === "landing" ? "Landing" : "Shop"}
                       </span>
+                      {product.pageType === "landing" && (
+                        <Link
+                          href={`/admin/products/${product.id}/landing-page`}
+                          className="text-[11px] font-semibold text-indigo-600 hover:text-indigo-800 underline"
+                        >
+                          Edit LP
+                        </Link>
+                      )}
                     </div>
                   </TableCell>
                   <TableCell>

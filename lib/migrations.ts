@@ -114,6 +114,8 @@ export async function runMigrations() {
   await safeAddColumn('products', 'discountPopupHeadline', 'TEXT')
   await safeAddColumn('products', 'metaPixelId', 'TEXT')
   await safeAddColumn('products', 'setupNote', 'TEXT')
+  await safeAddColumn('products', 'lpShowHeader', 'INTEGER DEFAULT 1')
+  await safeAddColumn('products', 'lpShowFooter', 'INTEGER DEFAULT 1')
 
   await executeQuery(`
     CREATE TABLE IF NOT EXISTS product_slug_redirects (

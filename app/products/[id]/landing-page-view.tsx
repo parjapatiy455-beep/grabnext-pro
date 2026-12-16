@@ -12,6 +12,8 @@ import { LandingSection, FloatingNode } from "@/lib/types"
 import type { Product } from "@/lib/types"
 import { trackViewContent } from "@/lib/pixel"
 import { normalizeImageUrl } from "@/lib/image-url"
+import { LandingHtmlRenderer, interpolateLandingText } from "@/components/landing-html-renderer"
+import { parseLandingContent } from "@/lib/landing-pages-db"
 
 // ─── CSS animations (injected once) ─────────────────────────────────────────
 const ANIM_CSS = `
@@ -439,18 +441,7 @@ export function RenderSection({ section, product, isBuilder, onChange }: { secti
 
 function interpolateProductData(value: any, product: Product): any {
     if (typeof value === 'string') {
-        const fmt = (p: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(p);
-        const priceStr = fmt(product.price);
-        const origPriceVal = (product as any).originalPrice || product.price * 2;
-        const origPriceStr = fmt(origPriceVal);
-        
-        return value
-            .replace(/\{\{price\}\}/g, priceStr)
-            .replace(/\{price\}/g, priceStr)
-            .replace(/\{\{originalPrice\}\}/g, origPriceStr)
-            .replace(/\{originalPrice\}/g, origPriceStr)
-            .replace(/\{\{title\}\}/g, product.title)
-            .replace(/\{title\}/g, product.title);
+        return interpolateLandingText(value, product)
     }
     if (Array.isArray(value)) {
         return value.map(item => interpolateProductData(item, product));
@@ -466,38 +457,28 @@ function interpolateProductData(value: any, product: Product): any {
 }
 
 export function LandingPageView({ product }: { product: Product }) {
-    let sections: LandingSection[] = []
-    let htmlContent: string | null = null
+    const { htmlContent, sections } = parseLandingContent(product.pageCode)
+    const trackedViewRef = useRef<string | null>(null)
+    const showHeader = product.lpShowHeader !== false
+    const showFooter = product.lpShowFooter !== false
 
-    try {
-        if (product.pageCode) {
-            let parsed = JSON.parse(product.pageCode)
-            if (typeof parsed === 'string') {
-                parsed = JSON.parse(parsed)
-            }
-            if (parsed && parsed.format === 'html') {
-                htmlContent = parsed.html || ""
-            } else {
-                sections = Array.isArray(parsed) ? parsed : []
-            }
-        }
-    } catch { 
-        // If it's pure string HTML
-        if (product.pageCode && typeof product.pageCode === 'string' && product.pageCode.includes('<')) {
-            htmlContent = product.pageCode
-        }
-    }
-
-    // Track page view & Meta Pixel ViewContent
+    // Track page view & Meta Pixel ViewContent once with strict pixel isolation
     useEffect(() => {
+        if (trackedViewRef.current === product.id) return
+        trackedViewRef.current = product.id
+
         try {
-            trackViewContent({
-                content_name: product.title,
-                content_ids: [product.id],
-                contents: [{ id: product.id, quantity: 1, item_price: product.price }],
-                value: product.price,
-                currency: 'INR',
-            })
+            trackViewContent(
+                {
+                    content_name: product.title,
+                    content_ids: [product.id],
+                    contents: [{ id: product.id, quantity: 1, item_price: Number(product.price) || 0 }],
+                    value: Number(product.price) || 0,
+                    currency: 'INR',
+                },
+                undefined,
+                product.metaPixelId || null
+            )
         } catch { }
 
         fetch('/api/lp/analytics', {
@@ -505,18 +486,19 @@ export function LandingPageView({ product }: { product: Product }) {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ productId: product.id, productSlug: (product as any).slug, event: 'view' }),
         }).catch(() => { })
-    }, [product.id, product.title, product.price])
+    }, [product.id, product.title, product.price, product.metaPixelId, product])
+
     if (!htmlContent && sections.length === 0) {
         return (
             <div className="min-h-screen bg-gray-50 flex flex-col">
-                <StoreHeader />
+                {showHeader && <StoreHeader />}
                 <div className="flex-1 flex items-center justify-center">
                     <div className="text-center py-20 text-gray-400">
                         <p className="text-lg font-medium">Landing page has no sections yet.</p>
                         <Link href={`/products/${(product as any).slug || product.id}?type=shop`} className="text-blue-500 underline text-sm mt-2 inline-block">View shop page</Link>
                     </div>
                 </div>
-                <Footer />
+                {showFooter && <Footer />}
             </div>
         )
     }
@@ -525,10 +507,10 @@ export function LandingPageView({ product }: { product: Product }) {
         <div className="min-h-screen flex flex-col">
             <style dangerouslySetInnerHTML={{ __html: ANIM_CSS }} />
             <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Montserrat:wght@400;700;900&family=Anton&display=swap" rel="stylesheet" />
-            <StoreHeader />
+            {showHeader && <StoreHeader />}
             <main className="flex-1">
                 {htmlContent ? (
-                    <div className="w-full lp-preview-container" dangerouslySetInnerHTML={{ __html: interpolateProductData(htmlContent, product) }} />
+                    <LandingHtmlRenderer html={htmlContent} product={product} />
                 ) : (
                     sections.map(section => {
                         const processedSection = interpolateProductData(section, product);
@@ -536,7 +518,7 @@ export function LandingPageView({ product }: { product: Product }) {
                     })
                 )}
             </main>
-            <Footer />
+            {showFooter && <Footer />}
         </div>
     )
 }

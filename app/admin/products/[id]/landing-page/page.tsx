@@ -3,40 +3,34 @@
 export const runtime = 'edge'
 
 import { useState, useEffect } from "react"
-import Link from "next/link"
-import { Button } from "@/components/ui/button"
 import { LandingPageBuilder } from "@/components/landing-page-builder"
 import { toast } from "@/hooks/use-toast"
-import { ArrowLeft, Loader2, Eye, Save, LayoutTemplate } from "lucide-react"
-import { LandingSection } from "@/lib/types"
+import { Loader2 } from "lucide-react"
+import { parseLandingContent } from "@/lib/landing-pages-db"
 
 export default function LandingPageEditorPage({ params }: { params: { id: string } }) {
     const [htmlContent, setHtmlContent] = useState("")
     const [product, setProduct] = useState<any>(null)
     const [loading, setLoading] = useState(true)
     const [saving, setSaving] = useState(false)
+    const [showHeader, setShowHeader] = useState(true)
+    const [showFooter, setShowFooter] = useState(true)
 
     useEffect(() => {
         const load = async () => {
             try {
-                const res = await fetch(`/api/products/${params.id}`)
+                const res = await fetch(`/api/products/${params.id}`, { cache: 'no-store' })
                 if (!res.ok) throw new Error("Product not found")
                 const p = await res.json()
                 setProduct(p)
-                if (p.pageCode) {
-                    try { 
-                        let parsed = JSON.parse(p.pageCode)
-                        if (parsed && parsed.format === 'html') {
-                            setHtmlContent(parsed.html || "")
-                        } else if (Array.isArray(parsed)) {
-                            // Legacy sections format fallback
-                            setHtmlContent("<!-- Legacy Builder Content. Generate new HTML via AI to upgrade. -->")
-                        } else {
-                            setHtmlContent(typeof parsed === 'string' ? parsed : "")
-                        }
-                    } catch { 
-                        setHtmlContent(p.pageCode) // It might be raw HTML already
-                    }
+                setShowHeader(p.lpShowHeader !== false)
+                setShowFooter(p.lpShowFooter !== false)
+
+                const parsed = parseLandingContent(p.pageCode)
+                if (parsed.htmlContent !== null) {
+                    setHtmlContent(parsed.htmlContent)
+                } else if (parsed.sections.length > 0) {
+                    setHtmlContent("<!-- Legacy Builder Content. Generate new HTML via AI to upgrade. -->")
                 } else {
                     setHtmlContent("")
                 }
@@ -59,6 +53,8 @@ export default function LandingPageEditorPage({ params }: { params: { id: string
                     ...product,
                     pageCode: JSON.stringify({ format: "html", html: currentHtmlContent }),
                     pageType: "landing",
+                    lpShowHeader: showHeader,
+                    lpShowFooter: showFooter,
                 }),
             })
             const data = await res.json()
@@ -69,6 +65,30 @@ export default function LandingPageEditorPage({ params }: { params: { id: string
         } finally {
             setSaving(false)
         }
+    }
+
+    const handleToggleHeader = async (val: boolean) => {
+        setShowHeader(val)
+        try {
+            const res = await fetch(`/api/products/${params.id}`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ lpShowHeader: val }),
+            })
+            if (res.ok) toast({ title: val ? "✅ Website Header ON" : "Website Header OFF" })
+        } catch {}
+    }
+
+    const handleToggleFooter = async (val: boolean) => {
+        setShowFooter(val)
+        try {
+            const res = await fetch(`/api/products/${params.id}`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ lpShowFooter: val }),
+            })
+            if (res.ok) toast({ title: val ? "✅ Website Footer ON" : "Website Footer OFF" })
+        } catch {}
     }
 
     if (loading) return (
@@ -92,6 +112,10 @@ export default function LandingPageEditorPage({ params }: { params: { id: string
                 saving={saving}
                 exitLink={`/admin/products/${params.id}/edit`}
                 previewLink={`/products/${productSlug}`}
+                showHeader={showHeader}
+                onToggleHeader={handleToggleHeader}
+                showFooter={showFooter}
+                onToggleFooter={handleToggleFooter}
             />
         </div>
     )

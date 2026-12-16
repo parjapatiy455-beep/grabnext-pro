@@ -17,6 +17,7 @@ export function MobileBottomNav() {
     pathname.startsWith("/checkout") ||
     pathname.startsWith("/admin") ||
     pathname.startsWith("/products/") ||
+    pathname.startsWith("/lp/") ||
     pathname.startsWith("/capcut-pro") ||
     pathname.startsWith("/capcut-prp") ||
     pathname.startsWith("/pro")

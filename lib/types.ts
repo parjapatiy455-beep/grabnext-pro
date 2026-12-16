@@ -76,8 +76,10 @@ export interface Product {
   updatedAt: Date
   isActive: boolean
   salesCount: number
-  pageCode?: string   // JSON: LandingSection[]
+  pageCode?: string   // JSON: LandingSection[] or { format: "html", html: string }
   pageType?: "shop" | "landing"
+  lpShowHeader?: boolean
+  lpShowFooter?: boolean
   createdBy: string // Admin user ID who created this product
   displayOrder?: number
   enableDiscountPopup?: boolean | number

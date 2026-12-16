@@ -79,6 +79,8 @@ const getProduct = cache(async (id: string): Promise<Product | null> => {
             discountPopupTimerMinutes: Number(row.discountPopupTimerMinutes || 10),
             discountPopupDelaySeconds: Number(row.discountPopupDelaySeconds || 30),
             discountPopupHeadline: row.discountPopupHeadline || '',
+            lpShowHeader: row.lpShowHeader === undefined || row.lpShowHeader === null ? true : Boolean(Number(row.lpShowHeader)),
+            lpShowFooter: row.lpShowFooter === undefined || row.lpShowFooter === null ? true : Boolean(Number(row.lpShowFooter)),
         }) as Product
         // Never expose paid downloadUrl in public SSR product payload
         delete (normalized as any).downloadUrl
@@ -238,7 +240,7 @@ export async function generateMetadata(
     }
 }
 
-export default async function Page({ params }: Props) {
+export default async function Page({ params, searchParams }: Props) {
     const product = await getProduct(params.id)
 
     // ── CRITICAL NULL GUARD ─────────────────────────────────────────────────
@@ -248,8 +250,10 @@ export default async function Page({ params }: Props) {
         notFound()
     }
 
+    const forceShopView = searchParams?.type === 'shop'
+
     // If pageType is 'landing', render CapCut Pro custom funnel directly on /products/capcut-pro (0 redirect, 0 extra loading) or generic builder
-    if (product.pageType === 'landing') {
+    if (product.pageType === 'landing' && !forceShopView) {
         if (isCapcutProProduct(product)) {
             let bonusProducts: Product[] = CAPCUT_BONUS_FALLBACKS
             try {

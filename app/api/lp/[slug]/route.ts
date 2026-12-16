@@ -1,10 +1,12 @@
 export const runtime = 'edge'
 import { NextRequest, NextResponse } from 'next/server'
+import { ensureLandingPagesTable } from '@/lib/landing-pages-db'
 
 export async function GET(request: NextRequest, { params }: { params: { slug: string } }) {
     // Proxy to landing-pages API by slug lookup
     const { executeQuery } = await import('@/lib/db')
     try {
+        await ensureLandingPagesTable()
         const rows = await executeQuery(
             'SELECT * FROM landing_pages WHERE slug = ? AND isPublished = 1',
             [params.slug]

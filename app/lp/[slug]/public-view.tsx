@@ -1,89 +1,71 @@
 "use client"
 
-import { useEffect } from 'react'
-import { useCart, CartProvider } from '@/contexts/cart-context'
+import { useEffect, useRef } from 'react'
 import { RenderSection } from '@/app/products/[id]/landing-page-view'
-import { trackViewContent, trackAddToCart } from '@/lib/pixel'
+import { LandingHtmlRenderer, interpolateLandingText } from '@/components/landing-html-renderer'
+import { trackViewContent } from '@/lib/pixel'
 
 interface Props {
+    htmlContent?: string | null
     sections: any[]
     product: any
 }
 
 function interpolateProductData(value: any, product: any): any {
     if (typeof value === 'string') {
-        const fmt = (p: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(p);
-        const priceStr = fmt(product.price);
-        const origPriceVal = (product as any).originalPrice || product.price * 2;
-        const origPriceStr = fmt(origPriceVal);
-        
-        return value
-            .replace(/\{\{price\}\}/g, priceStr)
-            .replace(/\{price\}/g, priceStr)
-            .replace(/\{\{originalPrice\}\}/g, origPriceStr)
-            .replace(/\{originalPrice\}/g, origPriceStr)
-            .replace(/\{\{title\}\}/g, product.title)
-            .replace(/\{title\}/g, product.title);
+        return interpolateLandingText(value, product)
     }
     if (Array.isArray(value)) {
-        return value.map(item => interpolateProductData(item, product));
+        return value.map(item => interpolateProductData(item, product))
     }
     if (value && typeof value === 'object') {
-        const result: any = {};
+        const result: any = {}
         for (const key in value) {
-            result[key] = interpolateProductData(value[key], product);
+            result[key] = interpolateProductData(value[key], product)
         }
-        return result;
+        return result
     }
-    return value;
+    return value
 }
 
-export default function LandingPagePublicView({ sections, product }: Props) {
-    const { addToCart, setDrawerOpen } = useCart()
+export default function LandingPagePublicView({ htmlContent, sections, product }: Props) {
+    const trackedViewRef = useRef<string | null>(null)
 
-    // Track Meta Pixel ViewContent when landing page product is loaded
+    // Track Meta Pixel ViewContent once when landing page product is loaded (strict pixel isolation)
     useEffect(() => {
-        if (product && product.id && product.id !== 'lp-dummy') {
+        if (product && product.id && product.id !== 'lp-dummy' && trackedViewRef.current !== product.id) {
+            trackedViewRef.current = product.id
             try {
-                trackViewContent({
-                    content_name: product.title || "Landing Page Offer",
-                    content_ids: [product.id],
-                    contents: [{ id: product.id, quantity: 1, item_price: product.price || 0 }],
-                    value: product.price || 0,
-                    currency: "INR",
-                })
+                trackViewContent(
+                    {
+                        content_name: product.title || "Landing Page Offer",
+                        content_ids: [product.id],
+                        contents: [{ id: product.id, quantity: 1, item_price: Number(product.price) || 0 }],
+                        value: Number(product.price) || 0,
+                        currency: "INR",
+                    },
+                    undefined,
+                    product.metaPixelId || null
+                )
             } catch (e) {
                 console.error("ViewContent tracking error", e)
             }
+
+            fetch('/api/lp/analytics', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    productId: product.id,
+                    productSlug: product.slug || '',
+                    event: 'view',
+                }),
+            }).catch(() => {})
         }
     }, [product])
 
-    useEffect(() => {
-        if (typeof sections !== 'string') return
-
-        const handleBuyClick = (e: MouseEvent) => {
-            const target = e.target as HTMLElement
-            if (target && (target.id === 'lp-buy-button' || target.closest('#lp-buy-button'))) {
-                e.preventDefault()
-                try {
-                    trackAddToCart({
-                        content_name: product?.title || "Landing Page Offer",
-                        content_ids: [product?.id || "product"],
-                        contents: [{ id: product?.id || "product", quantity: 1, item_price: product?.price || 0 }],
-                        value: product?.price || 0,
-                        currency: "INR",
-                    })
-                } catch (e) {
-                    console.error("AddToCart tracking error", e)
-                }
-                addToCart(product)
-                setDrawerOpen(true)
-            }
-        }
-
-        document.addEventListener('click', handleBuyClick)
-        return () => document.removeEventListener('click', handleBuyClick)
-    }, [sections, addToCart, product, setDrawerOpen])
+    if (typeof htmlContent === 'string' && htmlContent.trim().length > 0) {
+        return <LandingHtmlRenderer html={htmlContent} product={product} />
+    }
 
     if (!sections || (Array.isArray(sections) && sections.length === 0)) {
         return (
@@ -94,26 +76,20 @@ export default function LandingPagePublicView({ sections, product }: Props) {
     }
 
     if (typeof sections === 'string') {
-        return (
-            <div className="w-full lp-preview-container" dangerouslySetInnerHTML={{ __html: interpolateProductData(sections, product) }} />
-        )
+        return <LandingHtmlRenderer html={sections} product={product} />
     }
 
     return (
         <>
             {sections.map((sec: any) => {
-                const processedSec = interpolateProductData(sec, product);
+                const processedSec = interpolateProductData(sec, product)
                 return <RenderSection key={sec.id} section={processedSec} product={product} />
             })}
         </>
     )
 }
 
-// Wrapper to provide Cart Context
+// Uses RootLayout's CartProvider directly so CartDrawer & checkout sync properly
 export function LandingPagePublicWrapper(props: Props) {
-    return (
-        <CartProvider>
-            <LandingPagePublicView {...props} />
-        </CartProvider>
-    )
+    return <LandingPagePublicView {...props} />
 }
