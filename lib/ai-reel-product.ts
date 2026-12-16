@@ -18,7 +18,7 @@ export const FALLBACK_AI_REEL_PRODUCT: Product = {
   tags: ['AI Reel System', 'Google Gemini', 'Gemini CLI', 'AI Reels', 'Motion Graphics'],
   imageUrl: 'https://motion.rohitautomates.com/wp-content/uploads/2026/12/how-to-use-poster-v2.webp',
   images: ['https://motion.rohitautomates.com/wp-content/uploads/2026/12/how-to-use-poster-v2.webp'],
-  videoUrl: 'https://motion.rohitautomates.com/wp-content/uploads/2026/12/ai-reels-system-hero-section-video-motion.rohitautomates.mp4',
+  videoUrl: '/videos/ai-reel-system/hero-demo.mp4',
   proofImages: [
     'https://motion.rohitautomates.com/wp-content/uploads/2026/12/Claude-Skills-Whatsapp-Reviews-05-1.webp',
     'https://motion.rohitautomates.com/wp-content/uploads/2026/12/Claude-Skills-Whatsapp-Reviews-06-1.webp',

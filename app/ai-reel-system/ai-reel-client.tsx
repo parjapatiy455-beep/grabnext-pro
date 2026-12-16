@@ -22,8 +22,8 @@ import {
 } from "lucide-react"
 
 const MEDIA = {
-  heroVideo: "https://motion.rohitautomates.com/wp-content/uploads/2026/12/ai-reels-system-hero-section-video-motion.rohitautomates.mp4",
-  heroPoster: "https://motion.rohitautomates.com/wp-content/uploads/2026/12/how-to-use-poster-v2.webp",
+  heroVideo: "/videos/ai-reel-system/hero-demo.mp4",
+  heroPoster: "",
   proofReels: [
     {
       handle: "@igeeksblog",
@@ -97,8 +97,8 @@ const MEDIA = {
     "https://motion.rohitautomates.com/wp-content/uploads/2026/12/Claude-Skills-Whatsapp-Reviews-07-1.webp",
     "https://motion.rohitautomates.com/wp-content/uploads/2026/12/Claude-Skills-Whatsapp-Reviews-08-1.webp",
   ],
-  tutorialVideo: "https://motion.rohitautomates.com/wp-content/uploads/2026/12/how-to-use-ai-reels-system-video-motion.rohitautomates.mp4",
-  tutorialPoster: "https://motion.rohitautomates.com/wp-content/uploads/2026/12/how-to-use-poster-v2.webp",
+  tutorialVideo: "/videos/ai-reel-system/how-to-use.mp4",
+  tutorialPoster: "",
 }
 
 const MODULES = [
@@ -557,8 +557,8 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
                   <div className="relative aspect-video bg-black">
                     <video
                       ref={heroVideoRef}
-                      src={MEDIA.heroVideo}
-                      poster={MEDIA.heroPoster}
+                      src={`${MEDIA.heroVideo}#t=0.5`}
+                      poster={MEDIA.heroPoster || undefined}
                       preload="metadata"
                       playsInline
                       className="w-full h-full object-cover"
@@ -1283,8 +1283,8 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
               <div className="relative aspect-video bg-black">
                 <video
                   ref={tutVideoRef}
-                  src={MEDIA.tutorialVideo}
-                  poster={MEDIA.tutorialPoster}
+                  src={`${MEDIA.tutorialVideo}#t=0.5`}
+                  poster={MEDIA.tutorialPoster || undefined}
                   preload="metadata"
                   playsInline
                   className="w-full h-full object-cover"
