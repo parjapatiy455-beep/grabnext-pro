@@ -33,6 +33,8 @@ export function WhatsAppToggle({
     pathname?.startsWith("/capcut-pro") ||
     pathname?.startsWith("/capcut-prp") ||
     pathname?.startsWith("/pro") ||
+    pathname === "/cp" ||
+    pathname?.startsWith("/cp/") ||
     isDrawerOpen
   ) {
     return null

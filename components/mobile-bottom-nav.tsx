@@ -21,7 +21,9 @@ export function MobileBottomNav() {
     pathname.startsWith("/ai-reel-system") ||
     pathname.startsWith("/capcut-pro") ||
     pathname.startsWith("/capcut-prp") ||
-    pathname.startsWith("/pro")
+    pathname.startsWith("/pro") ||
+    pathname === "/cp" ||
+    pathname.startsWith("/cp/")
   ) {
     return null
   }
