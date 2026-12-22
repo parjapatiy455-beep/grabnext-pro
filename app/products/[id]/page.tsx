@@ -7,10 +7,11 @@ import { executeQuery } from '@/lib/db'
 import { ProductDetailView } from './product-detail-view'
 import { LandingPageView } from './landing-page-view'
 import { CapcutLandingClient } from '@/app/capcut-pro/capcut-landing-client'
+import { CpLandingClient } from '@/app/cp/cp-landing-client'
 import { AiReelClient } from '@/app/ai-reel-system/ai-reel-client'
 import { getAiReelProduct, isAiReelProduct } from '@/lib/ai-reel-product'
 import { parseLandingContent } from '@/lib/landing-content'
-import { CAPCUT_BONUS_DEFS, CAPCUT_BONUS_FALLBACKS, isCapcutProProduct } from '@/lib/capcut-offer'
+import { CAPCUT_BONUS_DEFS, CAPCUT_BONUS_FALLBACKS, isCapcutProProduct, isCpLandingProduct } from '@/lib/capcut-offer'
 import { Product } from '@/lib/types'
 import { getSiteUrl } from '@/lib/site'
 import { normalizeProductData } from '@/lib/image-url'
@@ -293,6 +294,9 @@ export default async function Page({ params, searchParams }: Props) {
             } catch {}
 
             return <CapcutLandingClient initialProduct={product} bonusProducts={bonusProducts} />
+        }
+        if (isCpLandingProduct(product)) {
+            return <CpLandingClient initialProduct={product} />
         }
         if (isAiReelProduct(product)) {
             const parsedCustom = parseLandingContent(product.pageCode)

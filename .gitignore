@@ -15,3 +15,9 @@ node_modules/
 data/
 .vercel
 *.tsbuildinfo
+grabnext-backup.sql
+*-backup.sql
+*.dump.sql
+insert_products_d1.sql
+migrated_prompt_history/
+wedding-bundle-access.html

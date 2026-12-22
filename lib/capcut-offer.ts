@@ -3,6 +3,10 @@ import type { Product } from './types'
 export const CAPCUT_PRO_ID = '298faa46-857d-429a-b01e-a2a50fa0877a'
 export const CAPCUT_PRO_SLUG = 'capcut-pro'
 
+// Standalone /cp landing page product (https://grabnext.pages.dev/products/capcut)
+export const CP_LANDING_ID = 'c5c2cd16-7706-4ead-9d11-88d4cd131b80'
+export const CP_LANDING_SLUGS = ['capcut', 'capcut-pro-for-android-windows-c5c2cd'] as const
+
 export const CAPCUT_BONUS_DEFS = [
   {
     id: 'cf1b233a-e2c9-4ae7-afb8-fabf5889d8e7',
@@ -43,6 +47,14 @@ export function isCapcutProProduct(prod?: { id?: string | null; slug?: string | 
   const id = String(prod.id || '').trim().toLowerCase()
   const slug = String(prod.slug || '').trim().toLowerCase()
   return id === CAPCUT_PRO_ID || slug === CAPCUT_PRO_SLUG
+}
+
+export function isCpLandingProduct(prod?: { id?: string | null; slug?: string | null } | null): boolean {
+  if (!prod) return false
+  const id = String(prod.id || '').trim().toLowerCase()
+  const slug = String(prod.slug || '').trim().toLowerCase()
+  if (id === CAPCUT_PRO_ID || slug === CAPCUT_PRO_SLUG) return false
+  return id === CP_LANDING_ID || CP_LANDING_SLUGS.includes(slug as (typeof CP_LANDING_SLUGS)[number])
 }
 
 export function isAllowedCapcutBonusProduct(prod?: { id?: string | null; slug?: string | null } | null): boolean {

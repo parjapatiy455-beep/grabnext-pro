@@ -18,6 +18,11 @@ export async function POST(request: NextRequest) {
             return NextResponse.json({ error: 'No file provided' }, { status: 400 })
         }
 
+        const tDriveApiKey = process.env.TDRIVE_API_KEY
+        if (!tDriveApiKey) {
+            return NextResponse.json({ error: 'T-Drive API key is not configured on the server' }, { status: 500 })
+        }
+
         // Forward to T-Drive API
         const tDriveFormData = new FormData();
         tDriveFormData.append('file', file);
@@ -26,7 +31,7 @@ export async function POST(request: NextRequest) {
         const tDriveResponse = await fetch('https://t-drive.pages.dev/api/v1/upload', {
             method: 'POST',
             headers: {
-                'x-api-key': 'sk_live_d30c93cf44df595667d291d198b90d958c2817a1132960e8',
+                'x-api-key': tDriveApiKey,
             },
             body: tDriveFormData
         });

@@ -7,12 +7,13 @@ import { executeQuery } from "@/lib/db"
 import { Product } from "@/lib/types"
 import { getSiteUrl } from "@/lib/site"
 import { normalizeProductData } from "@/lib/image-url"
+import { CP_LANDING_ID, CP_LANDING_SLUGS } from "@/lib/capcut-offer"
 import { CpLandingClient } from "./cp-landing-client"
 
 const CAPCUT_PRODUCT_SLUG = "capcut"
 
 const FALLBACK_CAPCUT_PRODUCT: Product = {
-  id: "capcut",
+  id: CP_LANDING_ID,
   slug: CAPCUT_PRODUCT_SLUG,
   title: "Capcut Pro for Android Windows",
   description:
@@ -63,7 +64,20 @@ const getLinkedCapcutProduct = cache(async (): Promise<Product> => {
     ])
     if (!results || results.length === 0) {
       results = await executeQuery("SELECT * FROM products WHERE id = ? LIMIT 1", [
-        CAPCUT_PRODUCT_SLUG,
+        CP_LANDING_ID,
+      ])
+    }
+    if (!results || results.length === 0) {
+      try {
+        results = await executeQuery(
+          "SELECT p.* FROM products p INNER JOIN product_slug_redirects r ON r.productId = p.id WHERE r.oldSlug = ? LIMIT 1",
+          [CAPCUT_PRODUCT_SLUG]
+        )
+      } catch {}
+    }
+    if (!results || results.length === 0) {
+      results = await executeQuery("SELECT * FROM products WHERE slug = ? LIMIT 1", [
+        CP_LANDING_SLUGS[1],
       ])
     }
     if (!results || results.length === 0) {
