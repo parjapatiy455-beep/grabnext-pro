@@ -32,6 +32,56 @@ import {
 const MEDIA = {
   heroVideo: "/videos/ai-reel-system/hero-demo.mp4",
   heroPoster: "",
+  grabnextReels: [
+    {
+      title: "SIP vs FD Debate",
+      views: "1,631 views",
+      tag: "Top Performing",
+      prompt: "/reel sip vs fd --hinglish",
+      video: "/videos/ai-reel-system/ig-top-1-sip-vs-fd.mp4",
+      igUrl: "https://www.instagram.com/grabnextofficial/reel/DhQcR73u1bL/",
+    },
+    {
+      title: "Dark Motion UI",
+      views: "1,518 views",
+      tag: "UI Animation",
+      prompt: "/reel viral dark ui motion",
+      video: "/videos/ai-reel-system/ig-top-2-dark-ui.mp4",
+      igUrl: "https://www.instagram.com/grabnextofficial/reel/DgXceSNul_6/",
+    },
+    {
+      title: "Feed Poll Skit",
+      views: "1,438 views",
+      tag: "2D Character",
+      prompt: "/reel cartoon buddy skit",
+      video: "/videos/ai-reel-system/ig-top-4-feed-poll.mp4",
+      igUrl: "https://www.instagram.com/grabnextofficial/reel/DhQdyGkuCRR/",
+    },
+    {
+      title: "₹0 Production Cost",
+      views: "1,415 views",
+      tag: "Motion Card",
+      prompt: "/reel zero production cost",
+      video: "/videos/ai-reel-system/ig-top-3-zero-cost.mp4",
+      igUrl: "https://www.instagram.com/grabnextofficial/reel/DgfP8_KORN0/",
+    },
+    {
+      title: "Raat Bhar Edit Mat Karo",
+      views: "1,199 views",
+      tag: "Creator Hook",
+      prompt: "/reel stop editing all night",
+      video: "/videos/ai-reel-system/ig-top-5-edit-mat-karo.mp4",
+      igUrl: "https://www.instagram.com/grabnextofficial/reel/DhQocOJOB3C/",
+    },
+    {
+      title: "02:30 AM Export 47%",
+      views: "908 views",
+      tag: "3D Story",
+      prompt: "/reel 3d late night editor",
+      video: "/videos/ai-reel-system/ig-top-6-0230am.mp4",
+      igUrl: "https://www.instagram.com/grabnextofficial/reel/DhQpoMFO6Zz/",
+    },
+  ],
   proofReels: [
     {
       handle: "@igeeksblog",
@@ -178,6 +228,8 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
   const [proofUnmutedIdx, setProofUnmutedIdx] = useState<number | null>(null)
   const nicheVideoRefs = useRef<Array<HTMLVideoElement | null>>([])
   const [nicheUnmutedIdx, setNicheUnmutedIdx] = useState<number | null>(null)
+  const igVideoRefs = useRef<Array<HTMLVideoElement | null>>([])
+  const [igUnmutedIdx, setIgUnmutedIdx] = useState<number | null>(null)
 
   const [copiedCode, setCopiedCode] = useState(false)
   const [couponSeconds, setCouponSeconds] = useState(4 * 60 + 51)
@@ -284,6 +336,16 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
     const next = nicheUnmutedIdx === idx ? null : idx
     setNicheUnmutedIdx(next)
     nicheVideoRefs.current.forEach((v, i) => {
+      if (!v) return
+      v.muted = next !== i
+      if (next === i) v.play().catch(() => {})
+    })
+  }
+
+  const toggleIgAudio = (idx: number) => {
+    const next = igUnmutedIdx === idx ? null : idx
+    setIgUnmutedIdx(next)
+    igVideoRefs.current.forEach((v, i) => {
       if (!v) return
       v.muted = next !== i
       if (next === i) v.play().catch(() => {})
@@ -744,28 +806,91 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
           </div>
         </section>
 
-        {/* 4. SHORT DEMO CLIPS (#proof) */}
+        {/* 4. REAL @GRABNEXTOFFICIAL AI REELS + 9:16 DEMO CLIPS (#proof) */}
         <section id="proof" className="w-full border-b border-white/10 py-12 sm:py-16">
           <div className="max-w-[1260px] mx-auto px-4 sm:px-[30px]">
             <div className="text-center max-w-2xl mx-auto space-y-2 mb-10">
               <p className="text-xs uppercase tracking-[2.5px] gn-text-grad font-bold" style={{ fontFamily: "var(--gn-fh)" }}>
-                Short Demo Cuts
+                Made With This System · @grabnextofficial
               </p>
               <h2 className="text-2xl sm:text-[38px] font-semibold text-white" style={{ fontFamily: "var(--gn-fh)" }}>
-                Viral formats made with 1 prompt.
+                Real 9:16 AI reels from our Instagram.
               </h2>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {/* Best-Performing @grabnextofficial Reels (True 9:16) */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {MEDIA.grabnextReels.map((reel, idx) => {
+                const isUnmuted = igUnmutedIdx === idx
+                return (
+                  <div key={reel.igUrl} className="rounded-2xl bg-[#101223] border border-purple-400/25 overflow-hidden flex flex-col max-w-[290px] w-full mx-auto">
+                    <div className="px-3.5 py-2 bg-[#161930] border-b border-white/10 flex items-center justify-between text-[11px]">
+                      <span className="text-pink-300 font-semibold">{reel.tag}</span>
+                      <span className="text-slate-300" style={{ fontFamily: "var(--gn-m)" }}>{reel.views}</span>
+                    </div>
+                    <div className="relative aspect-[9/16] bg-black">
+                      <video
+                        ref={(el) => { igVideoRefs.current[idx] = el }}
+                        src={`${reel.video}#t=0.3`}
+                        autoPlay
+                        loop
+                        muted={igUnmutedIdx !== idx}
+                        playsInline
+                        preload="metadata"
+                        className="w-full h-full object-cover"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => toggleIgAudio(idx)}
+                        className={`absolute bottom-3 left-3 px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 border backdrop-blur-md cursor-pointer ${
+                          isUnmuted ? "gn-brand-grad border-white/40 text-white" : "bg-black/75 border-white/25 text-white"
+                        }`}
+                      >
+                        {isUnmuted ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
+                        <span>{isUnmuted ? "Sound on" : "Tap for sound"}</span>
+                      </button>
+                    </div>
+                    <div className="p-3.5 space-y-1.5">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-semibold text-white">{reel.title}</span>
+                        <a
+                          href={reel.igUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-[11px] text-pink-300 hover:underline"
+                        >
+                          Instagram ↗
+                        </a>
+                      </div>
+                      <code className="block text-[11px] text-slate-400 truncate" style={{ fontFamily: "var(--gn-m)" }}>
+                        {reel.prompt}
+                      </code>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+
+            {/* Viral Format Proof Reels (Fixed back to True 9:16) */}
+            <div className="text-center max-w-2xl mx-auto space-y-2 mt-14 mb-8">
+              <p className="text-xs uppercase tracking-[2.5px] gn-text-grad font-bold" style={{ fontFamily: "var(--gn-fh)" }}>
+                More 9:16 Formats
+              </p>
+              <h3 className="text-xl sm:text-3xl font-semibold text-white" style={{ fontFamily: "var(--gn-fh)" }}>
+                3D Explainers &amp; Niche Demos
+              </h3>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {MEDIA.proofReels.map((reel, idx) => {
                 const isUnmuted = proofUnmutedIdx === idx
                 return (
-                  <div key={reel.handle} className="rounded-2xl bg-[#101223] border border-purple-400/20 overflow-hidden flex flex-col">
+                  <div key={reel.handle} className="rounded-2xl bg-[#101223] border border-purple-400/20 overflow-hidden flex flex-col max-w-[290px] w-full mx-auto">
                     <div className="px-3.5 py-2 bg-[#161930] border-b border-white/10 flex items-center justify-between text-[11px] text-slate-300" style={{ fontFamily: "var(--gn-m)" }}>
                       <span>{reel.cutLabel}</span>
                       <span className="text-pink-300">{reel.views}</span>
                     </div>
-                    <div className="relative aspect-[4/5] max-h-[320px] bg-black">
+                    <div className="relative aspect-[9/16] bg-black">
                       <video
                         ref={(el) => { proofVideoRefs.current[idx] = el }}
                         src={reel.video}
@@ -797,17 +922,17 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
               })}
             </div>
 
-            {/* 3 Compact Niche Clips */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
+            {/* 3 Niche Clips (Fixed back to True 9:16) */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-8">
               {MEDIA.nicheReels.map((item, idx) => {
                 const isUnmuted = nicheUnmutedIdx === idx
                 return (
-                  <div key={item.prompt} className="rounded-2xl bg-[#101223] border border-purple-400/20 overflow-hidden flex flex-col">
+                  <div key={item.prompt} className="rounded-2xl bg-[#101223] border border-purple-400/20 overflow-hidden flex flex-col max-w-[290px] w-full mx-auto">
                     <div className="px-3.5 py-2 bg-[#161930] border-b border-white/10 flex items-center justify-between text-[11px]">
                       <span className="text-pink-300 font-semibold">{item.tag}</span>
-                      <span className="text-slate-400 truncate max-w-[170px]" style={{ fontFamily: "var(--gn-m)" }}>{item.prompt}</span>
+                      <span className="text-slate-400 truncate max-w-[150px]" style={{ fontFamily: "var(--gn-m)" }}>{item.prompt}</span>
                     </div>
-                    <div className="relative aspect-[4/5] max-h-[300px] bg-black">
+                    <div className="relative aspect-[9/16] bg-black">
                       <video
                         ref={(el) => { nicheVideoRefs.current[idx] = el }}
                         src={item.video}
