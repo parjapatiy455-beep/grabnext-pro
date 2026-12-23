@@ -38,10 +38,10 @@ export async function generateMetadata(): Promise<Metadata> {
       type: 'website',
       images: [
         {
-          url: 'https://motion.rohitautomates.com/wp-content/uploads/2026/12/how-to-use-poster-v2.webp',
-          width: 1200,
-          height: 675,
-          alt: 'AI Reel System for Google Gemini - GrabNext',
+          url: `${siteUrl}/images/ai-reel-system/poster-hero-frame.webp`,
+          width: 960,
+          height: 540,
+          alt: 'AI Reel System for Google Gemini & Meta Muse - GrabNext',
         },
       ],
     },
@@ -49,7 +49,7 @@ export async function generateMetadata(): Promise<Metadata> {
       card: 'summary_large_image',
       title: `${title} | GrabNext`,
       description,
-      images: ['https://motion.rohitautomates.com/wp-content/uploads/2026/12/how-to-use-poster-v2.webp'],
+      images: [`${siteUrl}/images/ai-reel-system/poster-hero-frame.webp`],
     },
     robots: {
       index: true,
@@ -73,7 +73,7 @@ export default async function AiReelSystemPage() {
             '@type': 'Product',
             name: product.title,
             description: product.description,
-            image: ['https://motion.rohitautomates.com/wp-content/uploads/2026/12/how-to-use-poster-v2.webp'],
+            image: [`${siteUrl}/images/ai-reel-system/poster-hero-frame.webp`],
             sku: 'ai-reel-system',
             mpn: product.id,
             brand: { '@type': 'Brand', name: 'GrabNext' },
