@@ -615,8 +615,8 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
                       <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]" />
                       <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]" />
                     </div>
-                    <span style={{ fontFamily: "var(--gn-m)" }}>ai-reel-system · demo.mp4</span>
-                    <span className="text-pink-300 font-semibold">0:35</span>
+                    <span style={{ fontFamily: "var(--gn-m)" }}>ai-reel-system · how-it-works.mp4</span>
+                    <span className="text-pink-300 font-semibold">1:13</span>
                   </div>
 
                   <div className="relative aspect-video bg-black">
@@ -637,20 +637,23 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
                       <button
                         type="button"
                         onClick={toggleHeroPlay}
-                        aria-label="Play AI Reel System Demo"
-                        className="absolute inset-0 flex flex-col items-center justify-center bg-black/25 hover:bg-black/15 transition-colors cursor-pointer group"
+                        aria-label="Watch Intro & How It Works (1:13)"
+                        className="absolute inset-0 flex flex-col items-center justify-center cursor-pointer group overflow-hidden"
                       >
                         <img
                           src={MEDIA.heroPoster}
-                          alt="AI Reel System Demo Video Thumbnail"
-                          className="absolute inset-0 w-full h-full object-cover -z-10"
+                          alt="AI Reel System Official Intro & How It Works Thumbnail"
+                          className="absolute inset-0 w-full h-full object-cover"
                         />
-                        <div className="h-16 w-16 sm:h-18 sm:w-18 rounded-full gn-brand-grad group-hover:scale-110 transition-transform flex items-center justify-center shadow-[0_0_34px_rgba(236,72,153,0.75)]">
-                          <Play className="h-7 w-7 text-white fill-white ml-1" />
+                        <div className="absolute inset-0 bg-black/20 group-hover:bg-black/10 transition-colors" />
+                        <div className="relative z-10 flex flex-col items-center">
+                          <div className="h-16 w-16 rounded-full gn-brand-grad group-hover:scale-110 transition-transform flex items-center justify-center shadow-[0_0_34px_rgba(236,72,153,0.85)]">
+                            <Play className="h-7 w-7 text-white fill-white ml-1" />
+                          </div>
+                          <span className="mt-3 px-4 py-1.5 rounded-full bg-black/85 border border-white/25 text-xs font-semibold text-white shadow-lg">
+                            ▶ Watch Intro &amp; How It Works · 1:13
+                          </span>
                         </div>
-                        <span className="mt-3 px-4 py-1.5 rounded-full bg-black/80 border border-white/25 text-xs font-semibold text-white">
-                          ▶ Watch AI Reel System Demo · 0:35
-                        </span>
                       </button>
                     )}
                   </div>
