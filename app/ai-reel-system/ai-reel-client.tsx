@@ -30,7 +30,8 @@ const MEDIA = {
       views: "64M views",
       followers: "250K followers",
       mult: "256× their follower count",
-      note: "3D animation, all by Gemini",
+      cutLabel: "0:00 Hook · 0:08 3D Cut",
+      note: "3D product motion, built with Gemini",
       video: "https://motion.rohitautomates.com/wp-content/uploads/2026/12/3D-airpodes-reel.mp4",
       poster: "https://motion.rohitautomates.com/wp-content/uploads/2026/12/airpods-reel-v2-poster.webp",
     },
@@ -39,7 +40,8 @@ const MEDIA = {
       views: "12M views",
       followers: "1,448 followers",
       mult: "8,287× their follower count",
-      note: "Fully animated by Gemini",
+      cutLabel: "0:00 Hook · 0:12 Chart Cut",
+      note: "Finance explainer, built with Gemini",
       video: "https://motion.rohitautomates.com/wp-content/uploads/2026/12/3D-SIP-vs-FD-reel.mp4",
       poster: "https://motion.rohitautomates.com/wp-content/uploads/2026/12/sip-vs-fd-reel-v2-poster.webp",
     },
@@ -48,7 +50,8 @@ const MEDIA = {
       views: "114M views",
       followers: "11M followers",
       mult: "10× their follower count",
-      note: "Fully animated by Gemini",
+      cutLabel: "0:00 Hook · 0:15 Story Cut",
+      note: "1-min+ storytelling, built with Gemini",
       video: "https://motion.rohitautomates.com/wp-content/uploads/2026/12/3D-soldier-reel.mp4",
       poster: "https://motion.rohitautomates.com/wp-content/uploads/2026/12/soldier-reel-v2-poster.webp",
     },
@@ -59,7 +62,8 @@ const MEDIA = {
       shares: "1.3M",
       handle: "@yourbrand",
       caption: "Where your salary really goes",
-      prompt: "/reel where your salary goes",
+      cutSummary: "0:03 Hook → Animated Split → 0:60 CTA",
+      prompt: "/reel where your salary goes --60s",
       tags: ["English", "Finance"],
       video: "https://motion.rohitautomates.com/wp-content/uploads/2026/12/niche-reel-money-inr.mp4",
       poster: "https://motion.rohitautomates.com/wp-content/uploads/2026/12/niche-reel-money-inr.webp",
@@ -69,7 +73,8 @@ const MEDIA = {
       shares: "300K",
       handle: "@yourbrand",
       caption: "Why nobody's really watching you",
-      prompt: "/reel the spotlight effect",
+      cutSummary: "0:03 Hook → Kinetic Text → Scene Edit",
+      prompt: "/reel the spotlight effect --edit-ready",
       tags: ["English", "Psychology"],
       video: "https://motion.rohitautomates.com/wp-content/uploads/2026/12/niche-reel-mind.mp4",
       poster: "https://motion.rohitautomates.com/wp-content/uploads/2026/12/niche-reel-mind.webp",
@@ -79,6 +84,7 @@ const MEDIA = {
       shares: "846K",
       handle: "@yourbrand",
       caption: "Get 10 hours a week back with AI",
+      cutSummary: "0:03 Hook → List Cards → Voice Sync",
       prompt: "/reel save 10 hours a week with AI",
       tags: ["English", "Tech & AI"],
       video: "https://motion.rohitautomates.com/wp-content/uploads/2026/12/niche-reel-ai.mp4",
@@ -101,17 +107,101 @@ const MEDIA = {
   tutorialPoster: "",
 }
 
+const EDIT_DEMOS = [
+  {
+    label: "60s Extend",
+    prompt: '"Extend this reel to 60 seconds, punch up the hook, and add stats"',
+    result: "Gemini expands your script, re-syncs voiceover, extends motion to 1:00, and re-renders MP4.",
+  },
+  {
+    label: "Swap Hook",
+    prompt: '"Replace the first 3-second hook with a pattern-interrupt question + whoosh SFX"',
+    result: "Gemini rewrites opening scene, swaps animation & audio cue without touching the rest.",
+  },
+  {
+    label: "Edit Scene 3",
+    prompt: '"Edit Scene 3: replace chart with before/after card and adjust voice pacing"',
+    result: "Gemini regenerates Scene 3 motion component and updates timing across your full video.",
+  },
+  {
+    label: "Restyle Captions",
+    prompt: '"Switch captions across the entire 1-minute video to bold highlight style"',
+    result: "Gemini updates global caption styling across every frame and exports fresh 60FPS MP4.",
+  },
+]
+
+const DEVICE_GUIDES = {
+  laptop: [
+    {
+      num: "01",
+      title: "Download Instant Pack",
+      desc: "Checkout for ₹299 on GrabNext and download the complete AI Reel System folder to your Windows or Mac laptop.",
+      tag: "Instant",
+    },
+    {
+      num: "02",
+      title: "Connect Free Gemini Plan",
+      desc: "Follow the 10-minute setup video to load it in Google Gemini — zero ₹1,800/mo Claude subscription required.",
+      tag: "₹0 / month",
+    },
+    {
+      num: "03",
+      title: "Create 1-Min+ Reels & Edit",
+      desc: 'Type "/reel your topic --60s" for a full 1-minute MP4, then prompt Gemini to edit any hook, scene, voice, or caption.',
+      tag: "Full Video Edit",
+    },
+  ],
+  android: [
+    {
+      num: "01",
+      title: "Download on Your Phone",
+      desc: "Pay ₹299 once and get instant email & WhatsApp delivery right on your Android phone.",
+      tag: "Mobile Ready",
+    },
+    {
+      num: "02",
+      title: "Open in Google Gemini App",
+      desc: "Unlike desktop-only Claude, run this inside Google Gemini's free plan directly on your phone.",
+      tag: "No PC Needed",
+    },
+    {
+      num: "03",
+      title: "Edit & Post to Go Viral",
+      desc: "Generate 10s hooks or full 1-minute reels, edit any scene via chat, and upload directly to Reels & Shorts.",
+      tag: "Viral Ready",
+    },
+  ],
+}
+
+function GeminiLogo({ className = "h-4 w-4" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" aria-label="Google Gemini">
+      <defs>
+        <linearGradient id="gnGeminiSpark" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#c084fc" />
+          <stop offset="50%" stopColor="#ec4899" />
+          <stop offset="100%" stopColor="#f97316" />
+        </linearGradient>
+      </defs>
+      <path
+        d="M12 1.5C12.5 7.2 16.8 11.5 22.5 12C16.8 12.5 12.5 16.8 12 22.5C11.5 16.8 7.2 12.5 1.5 12C7.2 11.5 11.5 7.2 12 1.5Z"
+        fill="url(#gnGeminiSpark)"
+      />
+    </svg>
+  )
+}
+
 const MODULES = [
   { folder: "01_engines/", desc: "Motion graphics engine: spring physics, zoom kicks, whip pans and 3D depth.", tag: "Motion", isBonus: false },
-  { folder: "02_writing/", desc: "Hook formulas, curiosity loops and the pacing rules that keep people watching.", tag: "Hooks", isBonus: false },
+  { folder: "02_writing/", desc: "Hook formulas, curiosity loops and 1-minute+ script pacing rules.", tag: "1-Min+ Scripts", isBonus: false },
   { folder: "03_voice/", desc: "Natural AI voiceover in any language, or use your own voice.", tag: "Voice", isBonus: false },
   { folder: "04_sound/", desc: "Music and sound effects on every beat, mixed under the voice.", tag: "Audio", isBonus: false },
   { folder: "05_captions/", desc: "Word-timed kinetic captions, kept inside Instagram’s safe zones.", tag: "Text", isBonus: false },
   { folder: "06_scenes/", desc: "Ready scenes: hooks, lists, charts, comparisons and calls-to-action.", tag: "Library", isBonus: false },
-  { folder: "07_quality/", desc: "Gemini watches its own render and fixes flat moments before you see it.", tag: "QA", isBonus: false },
-  { folder: "08_setup/", desc: "Guided setup: Works in Google Gemini App (Mobile) & Desktop (Windows/Mac).", tag: "Mobile + PC", isBonus: false },
+  { folder: "07_full_editor/", desc: "Edit the entire video via Gemini prompts — swap hooks, scenes, or captions anytime.", tag: "Full Edit", isBonus: false },
+  { folder: "08_setup/", desc: "Guided setup: Works on Google Gemini Free Plan (Android Phone + Windows/Mac).", tag: "Phone + PC", isBonus: false },
   { folder: "09_licence/", desc: "Commercial licence: make reels for your own brand or for clients.", tag: "Commercial", isBonus: false },
-  { folder: "setup_video/", desc: "Step-by-step video guide for Mobile (Gemini App) & Desktop.", tag: "Included", isBonus: true },
+  { folder: "setup_video/", desc: "Step-by-step video guide for Android Phone (Gemini App) & Windows/Mac Laptop.", tag: "Included", isBonus: true },
 ]
 
 export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
@@ -119,23 +209,27 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
   const { replaceCart } = useCart()
   const [product] = useState<Product>(initialProduct)
 
-  const price = Number(product.price) || 499
-  const originalPrice = Number(product.originalPrice) || 2499
+  const price = Number(product.price) || 299
+  const originalPrice = Number(product.originalPrice) || 999
   const discountPercent =
-    originalPrice > price ? Math.round(((originalPrice - price) / originalPrice) * 100) : 80
+    originalPrice > price ? Math.round(((originalPrice - price) / originalPrice) * 100) : 70
 
   const faqs = [
     {
-      q: "What exactly will I receive after I pay?",
-      a: "You get an instant download link via email and WhatsApp containing the complete AI Reel System for Google Gemini (all 9 modules) and the Step-by-Step Setup Video Guide for both Mobile (Gemini App) & Desktop immediately after checkout.",
+      q: "Still paying for Claude? Can I run this on Gemini's FREE plan?",
+      a: "Yes! Claude subscriptions cost ₹1,800+/month and only work on desktop. This system runs on Google Gemini's FREE plan (₹0/mo) on both Android phones and Windows/Mac laptops.",
     },
     {
-      q: 'Will I also receive "Step by Step Setup Videos"?',
-      a: "YES. You receive complete step-by-step setup and reel generation videos showing everything clearly on Mobile (Google Gemini App) as well as Windows & Mac Desktop.",
+      q: "Is it only 10-second clips, or can I make 1-minute videos and edit the entire video?",
+      a: "You are NOT stuck at 10 seconds! You can generate complete 1-minute+ (60-second) reels and edit the entire video — swap hooks, change individual scenes, adjust voiceover, or restyle captions with simple Gemini prompts.",
     },
     {
-      q: "Do I need Claude Pro or any monthly paid subscription?",
-      a: "No! Zero Claude monthly subscription and zero paid AI plans required. This system runs on Google Gemini (free plan / Gemini App), which is much faster and way cheaper than paying ₹1,800+/month for Claude.",
+      q: "Will this work on both my Android phone and Windows laptop?",
+      a: "Yes! Step-by-step setup guides for both Android Phones (Google Gemini App) and Windows/Mac Laptops are included so you know exactly how to use it on your device with zero confusion.",
+    },
+    {
+      q: "What exactly will I receive after I pay ₹" + price + "?",
+      a: "You get an instant download link via email and WhatsApp containing the complete AI Reel System for Google Gemini (all 10 modules) plus step-by-step setup videos for Android Phone and Windows/Mac Laptop.",
     },
     {
       q: "Do I need coding or video editing skills to use these?",
@@ -186,6 +280,8 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
 
   // Review screenshot lightbox
   const [lightboxSrc, setLightboxSrc] = useState<string | null>(null)
+  const [activeEditIdx, setActiveEditIdx] = useState(0)
+  const [deviceTab, setDeviceTab] = useState<"laptop" | "android">("laptop")
 
   // Track Meta Pixel ViewContent once with strict multi-pixel isolation
   const hasTrackedViewRef = useRef(false)
@@ -360,19 +456,45 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
           -webkit-text-fill-color: transparent;
           background-clip: text;
         }
+        @keyframes gnFlash {
+          0%, 100% {
+            box-shadow: 0 0 0 0 rgba(236, 72, 153, 0.72), 0 8px 26px -4px rgba(236, 72, 153, 0.55);
+            transform: scale(1);
+          }
+          50% {
+            box-shadow: 0 0 0 10px rgba(236, 72, 153, 0), 0 12px 34px -2px rgba(249, 115, 22, 0.72);
+            transform: scale(1.018);
+          }
+        }
         .gn-btn-primary {
+          position: relative;
+          overflow: hidden;
           border-radius: 999px;
           background: linear-gradient(135deg, #9333ea 0%, #ec4899 52%, #f97316 100%);
           color: #ffffff;
           font-family: var(--gn-f);
           font-weight: 700;
           box-shadow: 0 8px 26px -4px rgba(236, 72, 153, 0.55), 0 4px 14px rgba(147, 51, 234, 0.45);
+          animation: gnFlash 2.3s ease-in-out infinite;
           transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
         }
+        .gn-btn-primary::after {
+          content: "";
+          position: absolute;
+          top: -40%;
+          left: -70%;
+          width: 42%;
+          height: 180%;
+          background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.38), transparent);
+          transform: rotate(22deg);
+          animation: gnShine 3s ease-in-out infinite;
+          pointer-events: none;
+        }
         .gn-btn-primary:hover {
-          transform: translateY(-2px);
+          animation-play-state: paused;
+          transform: translateY(-2px) scale(1.02);
           filter: brightness(1.06);
-          box-shadow: 0 12px 32px -4px rgba(236, 72, 153, 0.7), 0 6px 18px rgba(147, 51, 234, 0.55);
+          box-shadow: 0 12px 32px -4px rgba(236, 72, 153, 0.75), 0 6px 18px rgba(147, 51, 234, 0.55);
         }
         .gn-btn-secondary {
           border-radius: 999px;
@@ -394,7 +516,7 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
       <div className="gn-ai-reel min-h-screen w-full overflow-x-hidden pb-28 sm:pb-24">
         {/* 1. Top Announcement Strip (GrabNext Brand Gradient) */}
         <div className="w-full gn-brand-grad text-white text-center py-2 px-3 text-[11px] sm:text-[13px] font-bold tracking-wide uppercase">
-          🔥 BUILD YOUR ENTIRE REEL USING GOOGLE GEMINI
+          🔥 GEMINI FREE PLAN · WORKS ON ANDROID &amp; WINDOWS · 1-MIN+ REELS &amp; FULL EDITING · ₹{price} ONLY
         </div>
 
         {/* 2. HERO SECTION (Clean Funnel Brand Logo + No Sticky Website Header) */}
@@ -433,21 +555,22 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
                 {/* Pill */}
                 <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#161930] border border-purple-400/25 text-xs sm:text-[13px] text-slate-200 font-medium">
                   <span className="h-2.5 w-2.5 rounded-full bg-[#22c55e] gn-dot-pulse inline-block shrink-0" />
-                  <span>For creators, coaches &amp; businesses</span>
+                  <GeminiLogo className="h-4 w-4 shrink-0" />
+                  <span>Google Gemini Free Plan · Android Phone &amp; Windows Laptop</span>
                 </div>
 
                 {/* H1 Headline */}
                 <h1
-                  className="text-[31px] sm:text-[46px] lg:text-[56px] font-semibold leading-[1.1] tracking-[-1.2px] text-white"
+                  className="text-[31px] sm:text-[46px] lg:text-[54px] font-semibold leading-[1.1] tracking-[-1.2px] text-white"
                   style={{ fontFamily: "var(--gn-fh)" }}
                 >
                   <span className="block">
-                    Type one line.<span className="text-[#ec4899] gn-caret ml-0.5">|</span>
+                    Still paying for Claude?<span className="text-[#ec4899] gn-caret ml-0.5">|</span>
                   </span>
                   <span className="block mt-1">
-                    Gemini makes the{" "}
+                    Gemini builds your{" "}
                     <span className="relative inline-block gn-text-grad">
-                      entire reel.
+                      1-min+ entire reel.
                       <svg
                         viewBox="0 0 280 18"
                         fill="none"
@@ -474,23 +597,22 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
 
                 {/* Subheadline */}
                 <p className="text-base sm:text-[21px] text-slate-200 font-medium leading-snug">
-                  …and you never pay a video editor{" "}
-                  <span className="gn-text-grad font-bold">₹1,000 per reel</span> again.
+                  Not just 10-second clips — create{" "}
+                  <span className="gn-text-grad font-bold">full 1-minute videos &amp; edit the entire reel</span> on phone or laptop.
                 </p>
 
                 {/* Lead Copy */}
                 <p className="text-sm sm:text-[17px] text-[#cbd5e1] leading-relaxed max-w-[600px]">
-                  Add it to Google Gemini once (on Mobile App or Desktop). Type{" "}
+                  Claude subscriptions cost ₹1,800+/month and only run on desktop. Run our system on{" "}
+                  <strong className="text-white">Google Gemini&apos;s FREE plan</strong> on{" "}
+                  <strong className="text-white">Android Phone or Windows/Mac</strong> — type{" "}
                   <code
                     className="inline-block px-2 py-0.5 rounded-md bg-[#161930] border border-purple-400/30 text-fuchsia-300 text-xs sm:text-[14px] break-all sm:break-normal"
                     style={{ fontFamily: "var(--gn-m)" }}
                   >
-                    make me a reel about (your topic)
+                    /reel your topic --60s
                   </code>{" "}
-                  and get a ready-to-post reel with script, voiceover, motion, captions and music, in any language.{" "}
-                  <span className="text-emerald-300 font-semibold">
-                    No Claude monthly subscription — faster, cheaper &amp; works on Mobile + Desktop.
-                  </span>
+                  and get script, voiceover, motion graphics, captions &amp; full scene-editing power.
                 </p>
 
                 {/* Pricing Line */}
@@ -567,15 +689,45 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
                       <button
                         type="button"
                         onClick={toggleHeroPlay}
-                        aria-label="Play the 35-second demo video with sound"
-                        className="absolute inset-0 flex flex-col items-center justify-center bg-black/35 hover:bg-black/25 transition-colors cursor-pointer group px-3"
+                        aria-label="Play the AI Reel System demo video with sound"
+                        className="absolute inset-0 flex flex-col justify-between p-4 sm:p-5 text-left bg-gradient-to-br from-[#161930]/95 via-[#0b0d1b]/90 to-[#070811]/95 hover:brightness-110 transition-all cursor-pointer group"
                       >
-                        <div className="h-14 w-14 sm:h-16 sm:w-16 rounded-full gn-brand-grad group-hover:scale-110 transition-transform flex items-center justify-center shadow-[0_0_30px_rgba(236,72,153,0.65)]">
-                          <Play className="h-6 w-6 sm:h-7 sm:w-7 text-white fill-white ml-1" />
+                        <div className="flex items-center justify-between gap-2 w-full">
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full gn-brand-grad text-[10px] font-bold tracking-wider uppercase text-white shadow">
+                            <GeminiLogo className="h-3 w-3" />
+                            AI REEL SYSTEM · DEMO
+                          </span>
+                          <span className="px-2 py-0.5 rounded bg-black/60 border border-white/15 text-[10px] text-slate-200" style={{ fontFamily: "var(--gn-m)" }}>
+                            0:35 · HD
+                          </span>
                         </div>
-                        <span className="mt-3 sm:mt-4 px-3.5 py-1.5 rounded-full bg-black/75 border border-white/20 text-[11px] sm:text-xs font-medium text-white">
-                          Watch with sound · 0:35
-                        </span>
+
+                        <div className="flex items-center gap-3.5 sm:gap-4 my-auto">
+                          <div className="h-14 w-14 sm:h-16 sm:w-16 rounded-2xl bg-[#101223] border border-purple-400/40 flex items-center justify-center shrink-0 shadow-lg">
+                            <GeminiLogo className="h-8 w-8 sm:h-9 sm:w-9" />
+                          </div>
+                          <div className="min-w-0 space-y-1">
+                            <p className="text-[10px] sm:text-[11px] uppercase tracking-wider text-pink-300 font-bold" style={{ fontFamily: "var(--gn-m)" }}>
+                              Google Gemini Free Plan
+                            </p>
+                            <p className="text-sm sm:text-lg font-bold text-white leading-tight" style={{ fontFamily: "var(--gn-fh)" }}>
+                              1 Line → Full 1-Min+ Reel &amp; Complete Video Editor
+                            </p>
+                            <p className="text-[11px] text-slate-300">
+                              Runs on Android Phone &amp; Windows/Mac Laptop
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center justify-between w-full">
+                          <span className="text-[11px] text-slate-400" style={{ fontFamily: "var(--gn-m)" }}>
+                            Tap to play with sound
+                          </span>
+                          <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full gn-brand-grad text-white text-xs font-bold shadow-[0_0_24px_rgba(236,72,153,0.6)] group-hover:scale-105 transition-transform">
+                            <Play className="h-3.5 w-3.5 fill-white" />
+                            Watch Demo
+                          </span>
+                        </div>
                       </button>
                     )}
                   </div>
@@ -641,19 +793,118 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
         <section className="w-full bg-[#0d1020] border-b border-white/10 py-4">
           <div className="max-w-[1260px] mx-auto px-4 sm:px-[30px] grid grid-cols-2 sm:flex sm:flex-wrap items-center justify-center sm:justify-between gap-3 sm:gap-4 text-xs sm:text-sm text-slate-200 font-medium">
             {[
-              "No Claude monthly fees",
-              "Mobile (Gemini App) & PC",
-              "Faster & cheaper than Claude",
+              "Gemini Free Plan (₹0/mo)",
+              "Android Phone & Windows/Mac",
+              "Full 1-Min+ Reels & Editing",
               "Step-by-step video",
               "Lifetime access",
             ].map((item) => (
               <div key={item} className="flex items-center gap-2">
-                <span className="h-5 w-5 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+                <span className="h-5 w-5 rounded-full bg-purple-500/20 text-pink-300 flex items-center justify-center shrink-0">
                   <Check className="h-3 w-3 stroke-[3]" />
                 </span>
                 <span>{item}</span>
               </div>
             ))}
+          </div>
+        </section>
+
+        {/* 3B. HOW GOOGLE GEMINI BUILDS & EDITS FULL 1-MINUTE VIDEOS */}
+        <section className="w-full border-b border-white/10 py-14 sm:py-[72px]">
+          <div className="max-w-[1260px] mx-auto px-4 sm:px-[30px]">
+            <div className="rounded-3xl bg-[#101223] border border-purple-400/25 p-5 sm:p-10 space-y-8 shadow-2xl">
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 pb-6 border-b border-white/10">
+                <div className="flex items-start sm:items-center gap-4">
+                  <div className="h-14 w-14 rounded-2xl bg-[#161930] border border-purple-400/35 flex items-center justify-center shrink-0">
+                    <GeminiLogo className="h-8 w-8" />
+                  </div>
+                  <div>
+                    <p className="text-xs uppercase tracking-[2.4px] gn-text-grad font-bold" style={{ fontFamily: "var(--gn-fh)" }}>
+                      Still Paying for Claude? Switch to Google Gemini
+                    </p>
+                    <h2 className="text-2xl sm:text-[36px] font-semibold leading-tight text-white mt-1" style={{ fontFamily: "var(--gn-fh)" }}>
+                      Build <span className="gn-text-grad">1-minute+ reels</span> &amp; edit the entire video — even on your phone.
+                    </h2>
+                  </div>
+                </div>
+                <span className="px-4 py-2 rounded-xl bg-[#161930] border border-purple-400/25 text-xs text-slate-100 font-semibold shrink-0 self-start lg:self-auto" style={{ fontFamily: "var(--gn-m)" }}>
+                  ✓ Gemini Free Plan · Phone + PC
+                </span>
+              </div>
+
+              {/* Claude vs Gemini Contrast */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="rounded-2xl bg-[#0b0d1a] border border-white/10 p-5 space-y-2">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400" style={{ fontFamily: "var(--gn-m)" }}>
+                    ✕ Expensive Claude Systems
+                  </span>
+                  <h3 className="text-lg font-semibold text-slate-200">₹1,800+/month · Desktop Only</h3>
+                  <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                    Forces a costly monthly Claude subscription and only works on desktop computers — unusable on your phone.
+                  </p>
+                </div>
+
+                <div className="rounded-2xl bg-gradient-to-br from-purple-600/20 via-pink-500/10 to-[#161930] border border-purple-400/45 p-5 space-y-2">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-pink-300" style={{ fontFamily: "var(--gn-m)" }}>
+                    ✓ GrabNext Gemini System
+                  </span>
+                  <h3 className="text-lg font-semibold text-white">Gemini Free Plan · Phone &amp; Laptop · Go Viral</h3>
+                  <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                    Runs on Google Gemini&apos;s free plan on both Android phones &amp; Windows/Mac laptops. Generate 60s+ reels and edit every scene.
+                  </p>
+                </div>
+              </div>
+
+              {/* 4-Step Gemini Pipeline */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                {[
+                  { tag: "01 · GEMINI SCRIPT", title: "1-Min+ Story & Hook", desc: "Not stuck at 10-second clips — writes structured 60-second+ scripts with viral retention hooks." },
+                  { tag: "02 · VOICE + SFX", title: "Studio Audio Synced", desc: "Natural English, Hinglish, or Hindi voiceover locked with whooshes, risers, and background music." },
+                  { tag: "03 · 60FPS MOTION", title: "Graphics & Captions", desc: "Compiles animated charts, kinetic text, real visuals, and beat-synced captions at 1080×1920." },
+                  { tag: "04 · FULL EDITOR", title: "Edit the Entire Video", desc: "Change Scene 3, swap the hook, extend to 1 minute, or restyle captions with a single prompt." },
+                ].map((s) => (
+                  <div key={s.tag} className="rounded-2xl bg-[#161930] border border-white/10 p-4 space-y-2">
+                    <div className="text-[11px] font-bold text-pink-400" style={{ fontFamily: "var(--gn-m)" }}>{s.tag}</div>
+                    <h3 className="text-base font-semibold text-white">{s.title}</h3>
+                    <p className="text-xs text-slate-300 leading-relaxed">{s.desc}</p>
+                  </div>
+                ))}
+              </div>
+
+              {/* Interactive Entire-Video Editing Prompt Preview */}
+              <div className="rounded-2xl bg-[#0b0d1a] border border-purple-400/25 p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div className="space-y-1 min-w-0">
+                  <div className="text-[11px] font-bold uppercase text-pink-300" style={{ fontFamily: "var(--gn-m)" }}>
+                    Click to Preview Full-Video Editing Prompts
+                  </div>
+                  <p className="text-xs sm:text-sm text-white truncate" style={{ fontFamily: "var(--gn-m)" }}>
+                    {EDIT_DEMOS[activeEditIdx].prompt}
+                  </p>
+                  <p className="text-xs text-slate-300">→ {EDIT_DEMOS[activeEditIdx].result}</p>
+                </div>
+                <div className="flex flex-wrap gap-2 shrink-0">
+                  {EDIT_DEMOS.map((d, i) => (
+                    <button
+                      key={d.label}
+                      type="button"
+                      onClick={() => setActiveEditIdx(i)}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
+                        activeEditIdx === i ? "gn-brand-grad text-white" : "bg-[#161930] text-slate-300 hover:text-white"
+                      }`}
+                      style={{ fontFamily: "var(--gn-m)" }}
+                    >
+                      {d.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="text-center pt-1">
+                <button type="button" onClick={handleBuy} className="gn-btn-primary w-full sm:w-auto px-8 py-4 text-base sm:text-[17px] cursor-pointer">
+                  Switch to Gemini Free Plan — ₹{price}
+                </button>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -700,7 +951,11 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
                     key={reel.handle}
                     className="rounded-2xl bg-[#101223] border border-purple-400/20 overflow-hidden flex flex-col max-w-[360px] w-full mx-auto"
                   >
-                    <div className="relative aspect-[9/16] bg-black">
+                    <div className="px-3.5 py-2 bg-[#161930] border-b border-white/10 flex items-center justify-between text-[11px] text-slate-300" style={{ fontFamily: "var(--gn-m)" }}>
+                      <span>{reel.cutLabel}</span>
+                      <span className="text-pink-300 font-semibold">Short Demo Cut</span>
+                    </div>
+                    <div className="relative aspect-[4/5] max-h-[340px] bg-black">
                       <video
                         ref={(el) => { proofVideoRefs.current[idx] = el }}
                         src={reel.video}
@@ -717,7 +972,7 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
                         onClick={() => toggleProofAudio(idx)}
                         className={`absolute bottom-3 left-3 px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 border backdrop-blur-md transition-colors cursor-pointer ${
                           isUnmuted
-                            ? "bg-[#22c55e] border-[#22c55e] text-black"
+                            ? "gn-brand-grad border-white/40 text-white"
                             : "bg-black/75 border-white/25 text-white hover:bg-black/90"
                         }`}
                       >
@@ -732,7 +987,7 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
                         </span>
                         <span className="text-xs text-[#94a3b8]">{reel.followers}</span>
                       </div>
-                      <div className="inline-block px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[11px] font-semibold">
+                      <div className="inline-block px-2.5 py-0.5 rounded-full bg-purple-500/20 text-pink-300 text-[11px] font-semibold">
                         {reel.mult}
                       </div>
                       <div className="pt-1.5 flex items-center justify-between text-xs text-[#cbd5e1] border-t border-white/10">
@@ -849,14 +1104,14 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-10 sm:mt-12">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-10 sm:mt-12">
               {MEDIA.nicheReels.map((item, idx) => {
                 const isUnmuted = nicheUnmutedIdx === idx
                 return (
-                  <div key={item.prompt} className="flex flex-col items-center space-y-4">
-                    {/* iPhone Mockup Frame */}
-                    <div className="w-full max-w-[290px] rounded-[36px] p-2.5 bg-[#161930] border-2 border-purple-400/30 shadow-2xl">
-                      <div className="relative aspect-[9/16] rounded-[28px] overflow-hidden bg-black">
+                  <div key={item.prompt} className="flex flex-col items-center space-y-3">
+                    {/* Compact Open Clip Cut Frame */}
+                    <div className="w-full max-w-[340px] rounded-2xl p-2 bg-[#161930] border border-purple-400/30 shadow-2xl">
+                      <div className="relative aspect-[4/5] max-h-[320px] rounded-xl overflow-hidden bg-black">
                         <video
                           ref={(el) => { nicheVideoRefs.current[idx] = el }}
                           src={item.video}
@@ -870,13 +1125,13 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
                         />
 
                         {/* Simulated Instagram Reels UI Overlay */}
-                        <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/85 via-black/35 to-transparent pointer-events-none">
+                        <div className="absolute inset-x-0 bottom-0 p-3.5 bg-gradient-to-t from-black/90 via-black/45 to-transparent pointer-events-none">
                           <div className="flex items-end justify-between gap-2">
-                            <div className="space-y-1 text-left">
+                            <div className="space-y-0.5 text-left">
                               <p className="text-xs font-bold text-white">{item.handle}</p>
-                              <p className="text-[11px] text-white/85">{item.caption}</p>
+                              <p className="text-[11px] text-white/90">{item.caption}</p>
                             </div>
-                            <div className="flex flex-col items-center gap-2 text-[10px] font-semibold text-white">
+                            <div className="flex flex-col items-center gap-1 text-[10px] font-semibold text-white">
                               <span>♥ {item.likes}</span>
                               <span>↗ {item.shares}</span>
                             </div>
@@ -888,7 +1143,7 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
                           onClick={() => toggleNicheAudio(idx)}
                           className={`absolute top-3 right-3 px-2.5 py-1 rounded-full text-[11px] font-semibold flex items-center gap-1 border backdrop-blur-md cursor-pointer ${
                             isUnmuted
-                              ? "bg-[#22c55e] border-[#22c55e] text-black"
+                              ? "gn-brand-grad border-white/40 text-white"
                               : "bg-black/75 border-white/25 text-white"
                           }`}
                         >
@@ -898,14 +1153,15 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
                       </div>
                     </div>
 
-                    {/* Prompt Card */}
-                    <div className="w-full max-w-[310px] rounded-xl bg-[#101223] border border-purple-400/20 p-3.5 space-y-2">
+                    {/* Prompt + Open Cut Breakdown Card */}
+                    <div className="w-full max-w-[340px] rounded-xl bg-[#101223] border border-purple-400/20 p-3.5 space-y-2">
                       <code
                         className="block text-xs text-fuchsia-300 font-semibold truncate"
                         style={{ fontFamily: "var(--gn-m)" }}
                       >
                         {item.prompt}
                       </code>
+                      <p className="text-[11px] text-slate-300">{item.cutSummary}</p>
                       <div className="flex items-center gap-1.5 flex-wrap">
                         {item.tags.map((t) => (
                           <span
@@ -1307,43 +1563,59 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
               </div>
             </div>
 
-            {/* 3-Step Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mt-8 sm:mt-10">
-              {[
-                {
-                  num: "01",
-                  title: "Download the system",
-                  desc: "After purchase, you get an instant email and WhatsApp message with the download link for the AI Reel System and setup video guide.",
-                  tag: "Instant",
-                },
-                {
-                  num: "02",
-                  title: "Open in Google Gemini (Mobile or PC)",
-                  desc: 'Open the Google Gemini App on Mobile or Gemini on Desktop (Windows/Mac), load the system and type "set up" — zero paid subscription needed.',
-                  tag: "Fast & Free Gemini",
-                },
-                {
-                  num: "03",
-                  title: "Type one line, get a reel",
-                  desc: 'Type /reel and your topic, like "/reel 5 money habits, Hinglish". Gemini writes, voices, animates and renders it faster than Claude.',
-                  tag: "Minutes per reel",
-                },
-              ].map((step) => (
-                <div key={step.num} className="rounded-2xl bg-[#101223] border border-purple-400/20 p-5 sm:p-6 flex flex-col justify-between space-y-4">
-                  <div className="space-y-2.5">
-                    <span className="text-xs font-bold text-pink-400" style={{ fontFamily: "var(--gn-m)" }}>
-                      {step.num}
-                    </span>
-                    <h3 className="text-lg sm:text-xl font-semibold text-white" style={{ fontFamily: "var(--gn-fh)" }}>
-                      {step.title}
-                    </h3>
-                    <p className="text-sm text-[#cbd5e1] leading-relaxed">{step.desc}</p>
-                  </div>
-                  <span className="self-start px-2.5 py-0.5 rounded-full bg-[#161930] border border-purple-400/20 text-[11px] font-semibold text-purple-200">
-                    {step.tag}
-                  </span>
+            {/* Zero-Confusion Device Setup Switcher (Phone vs Laptop) */}
+            <div className="mt-10 rounded-2xl bg-[#101223] border border-purple-400/25 p-5 sm:p-7 space-y-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-4">
+                <div>
+                  <p className="text-[11px] font-bold uppercase text-pink-300" style={{ fontFamily: "var(--gn-m)" }}>
+                    Zero Confusion · Choose Your Device
+                  </p>
+                  <h3 className="text-lg sm:text-2xl font-semibold text-white mt-0.5" style={{ fontFamily: "var(--gn-fh)" }}>
+                    Works on Android Phone &amp; Windows Laptop — No Paid Subscription
+                  </h3>
                 </div>
-              ))}
+                <div className="inline-flex p-1 rounded-full bg-[#161930] border border-white/15 self-start shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setDeviceTab("laptop")}
+                    className={`px-4 py-2 rounded-full text-xs font-bold cursor-pointer transition-colors ${
+                      deviceTab === "laptop" ? "gn-brand-grad text-white" : "text-slate-300 hover:text-white"
+                    }`}
+                    style={{ fontFamily: "var(--gn-m)" }}
+                  >
+                    Windows / Mac
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDeviceTab("android")}
+                    className={`px-4 py-2 rounded-full text-xs font-bold cursor-pointer transition-colors ${
+                      deviceTab === "android" ? "gn-brand-grad text-white" : "text-slate-300 hover:text-white"
+                    }`}
+                    style={{ fontFamily: "var(--gn-m)" }}
+                  >
+                    Android Phone
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                {DEVICE_GUIDES[deviceTab].map((step) => (
+                  <div key={step.num} className="rounded-2xl bg-[#161930] border border-purple-400/20 p-5 flex flex-col justify-between space-y-4">
+                    <div className="space-y-2.5">
+                      <span className="text-xs font-bold text-pink-400" style={{ fontFamily: "var(--gn-m)" }}>
+                        {step.num}
+                      </span>
+                      <h4 className="text-lg font-semibold text-white" style={{ fontFamily: "var(--gn-fh)" }}>
+                        {step.title}
+                      </h4>
+                      <p className="text-sm text-[#cbd5e1] leading-relaxed">{step.desc}</p>
+                    </div>
+                    <span className="self-start px-2.5 py-0.5 rounded-full bg-[#101223] border border-purple-400/20 text-[11px] font-semibold text-purple-200">
+                      {step.tag}
+                    </span>
+                  </div>
+                ))}
+              </div>
             </div>
 
             {/* Compatibility Strip */}
