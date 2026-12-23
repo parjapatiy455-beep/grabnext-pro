@@ -11,8 +11,7 @@ import {
   Check,
   Copy,
   Play,
-  Volume2,
-  VolumeX,
+  Pause,
   X,
   Zap,
   ShieldCheck,
@@ -31,7 +30,7 @@ import {
 
 const MEDIA = {
   heroVideo: "/videos/ai-reel-system/hero-demo.mp4",
-  heroPoster: "",
+  heroPoster: "/images/ai-reel-system/poster-hero-frame.png",
   grabnextReels: [
     {
       title: "SIP vs FD Debate",
@@ -39,6 +38,7 @@ const MEDIA = {
       tag: "Top Performing",
       prompt: "/reel sip vs fd --hinglish",
       video: "/videos/ai-reel-system/ig-top-1-sip-vs-fd.mp4",
+      poster: "/images/ai-reel-system/poster-ig-1.png",
       igUrl: "https://www.instagram.com/grabnextofficial/reel/DhQcR73u1bL/",
     },
     {
@@ -47,6 +47,7 @@ const MEDIA = {
       tag: "UI Animation",
       prompt: "/reel viral dark ui motion",
       video: "/videos/ai-reel-system/ig-top-2-dark-ui.mp4",
+      poster: "/images/ai-reel-system/poster-ig-2.png",
       igUrl: "https://www.instagram.com/grabnextofficial/reel/DgXceSNul_6/",
     },
     {
@@ -55,6 +56,7 @@ const MEDIA = {
       tag: "2D Character",
       prompt: "/reel cartoon buddy skit",
       video: "/videos/ai-reel-system/ig-top-4-feed-poll.mp4",
+      poster: "/images/ai-reel-system/poster-ig-4.png",
       igUrl: "https://www.instagram.com/grabnextofficial/reel/DhQdyGkuCRR/",
     },
     {
@@ -63,6 +65,7 @@ const MEDIA = {
       tag: "Motion Card",
       prompt: "/reel zero production cost",
       video: "/videos/ai-reel-system/ig-top-3-zero-cost.mp4",
+      poster: "/images/ai-reel-system/poster-ig-3.png",
       igUrl: "https://www.instagram.com/grabnextofficial/reel/DgfP8_KORN0/",
     },
     {
@@ -71,6 +74,7 @@ const MEDIA = {
       tag: "Creator Hook",
       prompt: "/reel stop editing all night",
       video: "/videos/ai-reel-system/ig-top-5-edit-mat-karo.mp4",
+      poster: "/images/ai-reel-system/poster-ig-5.png",
       igUrl: "https://www.instagram.com/grabnextofficial/reel/DhQocOJOB3C/",
     },
     {
@@ -79,6 +83,7 @@ const MEDIA = {
       tag: "3D Story",
       prompt: "/reel 3d late night editor",
       video: "/videos/ai-reel-system/ig-top-6-0230am.mp4",
+      poster: "/images/ai-reel-system/poster-ig-6.png",
       igUrl: "https://www.instagram.com/grabnextofficial/reel/DhQpoMFO6Zz/",
     },
   ],
@@ -147,7 +152,7 @@ const MEDIA = {
     "https://motion.rohitautomates.com/wp-content/uploads/2026/12/Claude-Skills-Whatsapp-Reviews-08-1.webp",
   ],
   tutorialVideo: "/videos/ai-reel-system/how-to-use.mp4",
-  tutorialPoster: "",
+  tutorialPoster: "/images/claude-skill/poster-tutorial.webp",
 }
 
 const INSIDE_CARDS = [
@@ -220,16 +225,11 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
   ]
 
   const heroVideoRef = useRef<HTMLVideoElement>(null)
-  const [heroPlaying, setHeroPlaying] = useState(false)
   const tutVideoRef = useRef<HTMLVideoElement>(null)
-  const [tutPlaying, setTutPlaying] = useState(false)
-
   const proofVideoRefs = useRef<Array<HTMLVideoElement | null>>([])
-  const [proofUnmutedIdx, setProofUnmutedIdx] = useState<number | null>(null)
   const nicheVideoRefs = useRef<Array<HTMLVideoElement | null>>([])
-  const [nicheUnmutedIdx, setNicheUnmutedIdx] = useState<number | null>(null)
   const igVideoRefs = useRef<Array<HTMLVideoElement | null>>([])
-  const [igUnmutedIdx, setIgUnmutedIdx] = useState<number | null>(null)
+  const [activeVideoKey, setActiveVideoKey] = useState<string | null>(null)
 
   const [copiedCode, setCopiedCode] = useState(false)
   const [couponSeconds, setCouponSeconds] = useState(4 * 60 + 51)
@@ -304,53 +304,54 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
     } catch {}
   }
 
-  const toggleHeroPlay = () => {
-    const vid = heroVideoRef.current
+  const pauseAllVideos = (exceptEl?: HTMLVideoElement | null) => {
+    const allRefs: Array<HTMLVideoElement | null> = [
+      heroVideoRef.current,
+      tutVideoRef.current,
+      ...igVideoRefs.current,
+      ...proofVideoRefs.current,
+      ...nicheVideoRefs.current,
+    ]
+    allRefs.forEach((v) => {
+      if (v && v !== exceptEl && !v.paused) {
+        v.pause()
+      }
+    })
+  }
+
+  useEffect(() => {
+    const onVisibility = () => {
+      if (document.hidden) {
+        pauseAllVideos()
+        setActiveVideoKey(null)
+      }
+    }
+    document.addEventListener("visibilitychange", onVisibility)
+    return () => document.removeEventListener("visibilitychange", onVisibility)
+  }, [])
+
+  const toggleSingleVideo = (key: string, vid: HTMLVideoElement | null) => {
     if (!vid) return
-    setHeroPlaying(true)
+    if (activeVideoKey === key && !vid.paused) {
+      vid.pause()
+      setActiveVideoKey(null)
+      return
+    }
+    pauseAllVideos(vid)
     vid.muted = false
-    vid.controls = true
-    vid.play().catch(() => {})
+    vid.play()
+      .then(() => setActiveVideoKey(key))
+      .catch(() => {
+        vid.muted = true
+        vid.play().then(() => setActiveVideoKey(key)).catch(() => {})
+      })
   }
 
-  const toggleTutorialPlay = () => {
-    const vid = tutVideoRef.current
-    if (!vid) return
-    setTutPlaying(true)
-    vid.muted = false
-    vid.controls = true
-    vid.play().catch(() => {})
-  }
-
-  const toggleProofAudio = (idx: number) => {
-    const next = proofUnmutedIdx === idx ? null : idx
-    setProofUnmutedIdx(next)
-    proofVideoRefs.current.forEach((v, i) => {
-      if (!v) return
-      v.muted = next !== i
-      if (next === i) v.play().catch(() => {})
-    })
-  }
-
-  const toggleNicheAudio = (idx: number) => {
-    const next = nicheUnmutedIdx === idx ? null : idx
-    setNicheUnmutedIdx(next)
-    nicheVideoRefs.current.forEach((v, i) => {
-      if (!v) return
-      v.muted = next !== i
-      if (next === i) v.play().catch(() => {})
-    })
-  }
-
-  const toggleIgAudio = (idx: number) => {
-    const next = igUnmutedIdx === idx ? null : idx
-    setIgUnmutedIdx(next)
-    igVideoRefs.current.forEach((v, i) => {
-      if (!v) return
-      v.muted = next !== i
-      if (next === i) v.play().catch(() => {})
-    })
-  }
+  const toggleHeroPlay = () => toggleSingleVideo("hero", heroVideoRef.current)
+  const toggleTutorialPlay = () => toggleSingleVideo("tut", tutVideoRef.current)
+  const toggleIgPlay = (idx: number) => toggleSingleVideo(`ig-${idx}`, igVideoRefs.current[idx])
+  const toggleProofPlay = (idx: number) => toggleSingleVideo(`proof-${idx}`, proofVideoRefs.current[idx])
+  const toggleNichePlay = (idx: number) => toggleSingleVideo(`niche-${idx}`, nicheVideoRefs.current[idx])
 
   const cMin = String(Math.floor(couponSeconds / 60)).padStart(2, "0")
   const cSec = String(couponSeconds % 60).padStart(2, "0")
@@ -621,56 +622,35 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
                   <div className="relative aspect-video bg-black">
                     <video
                       ref={heroVideoRef}
-                      src={`${MEDIA.heroVideo}#t=0.5`}
-                      poster={MEDIA.heroPoster || undefined}
-                      preload="metadata"
+                      src={MEDIA.heroVideo}
+                      poster={MEDIA.heroPoster}
+                      preload="none"
                       playsInline
+                      controls={activeVideoKey === "hero"}
+                      onEnded={() => setActiveVideoKey(null)}
+                      onPause={() => {
+                        if (activeVideoKey === "hero") setActiveVideoKey(null)
+                      }}
                       className="w-full h-full object-cover"
                     />
-                    {!heroPlaying && (
+                    {activeVideoKey !== "hero" && (
                       <button
                         type="button"
                         onClick={toggleHeroPlay}
                         aria-label="Play AI Reel System Demo"
-                        className="absolute inset-0 flex flex-col justify-between p-4 sm:p-6 text-left bg-gradient-to-br from-[#1b1438]/95 via-[#0e1022]/92 to-[#070811]/95 hover:brightness-110 transition-all cursor-pointer group"
+                        className="absolute inset-0 flex flex-col items-center justify-center bg-black/25 hover:bg-black/15 transition-colors cursor-pointer group"
                       >
-                        <div className="flex items-center justify-between w-full">
-                          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full gn-brand-grad text-[10px] font-bold uppercase tracking-wider text-white">
-                            <GeminiLogo className="h-3.5 w-3.5" />
-                            AI REEL SYSTEM
-                          </span>
-                          <span className="px-2.5 py-0.5 rounded-full bg-white/10 text-[10px] text-white" style={{ fontFamily: "var(--gn-m)" }}>
-                            1-MIN+ READY
-                          </span>
+                        <img
+                          src={MEDIA.heroPoster}
+                          alt="AI Reel System Demo Video Thumbnail"
+                          className="absolute inset-0 w-full h-full object-cover -z-10"
+                        />
+                        <div className="h-16 w-16 sm:h-18 sm:w-18 rounded-full gn-brand-grad group-hover:scale-110 transition-transform flex items-center justify-center shadow-[0_0_34px_rgba(236,72,153,0.75)]">
+                          <Play className="h-7 w-7 text-white fill-white ml-1" />
                         </div>
-
-                        <div className="grid grid-cols-12 gap-2 items-center my-auto">
-                          <div className="col-span-7 space-y-2">
-                            <div className="text-base sm:text-xl font-bold text-white leading-tight" style={{ fontFamily: "var(--gn-fh)" }}>
-                              1 Line → Full <span className="gn-text-grad">1-Min Reel</span> &amp; Video Editor
-                            </div>
-                            <div className="flex flex-wrap gap-1.5 text-[10px] sm:text-xs text-slate-200">
-                              <span className="px-2 py-0.5 rounded bg-white/10">📱 Android</span>
-                              <span className="px-2 py-0.5 rounded bg-white/10">💻 Windows/Mac</span>
-                              <span className="px-2 py-0.5 rounded bg-white/10">₹0/mo Gemini</span>
-                            </div>
-                          </div>
-                          <div className="col-span-5 relative flex items-center justify-center">
-                            <img
-                              src="/images/ai-reel-system/3d-studio-pack.png"
-                              alt="AI Reel System 3D Studio Pack"
-                              className="w-full max-w-[180px] h-auto object-contain gn-3d-float"
-                            />
-                            <div className="absolute h-12 w-12 rounded-full gn-brand-grad group-hover:scale-110 transition-transform flex items-center justify-center shadow-[0_0_28px_rgba(236,72,153,0.85)]">
-                              <Play className="h-5 w-5 text-white fill-white ml-0.5" />
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="flex items-center justify-between text-[11px] text-slate-300" style={{ fontFamily: "var(--gn-m)" }}>
-                          <span>Prompt → Voice → 60FPS Motion → Edit</span>
-                          <span className="text-pink-300 font-bold">▶ Watch Demo</span>
-                        </div>
+                        <span className="mt-3 px-4 py-1.5 rounded-full bg-black/80 border border-white/25 text-xs font-semibold text-white">
+                          ▶ Watch AI Reel System Demo · 0:35
+                        </span>
                       </button>
                     )}
                   </div>
@@ -818,10 +798,10 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
               </h2>
             </div>
 
-            {/* Best-Performing @grabnextofficial Reels (True 9:16) */}
+            {/* Best-Performing @grabnextofficial Reels (True 9:16, Click-to-Play/Pause, Zero Preload Lag) */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {MEDIA.grabnextReels.map((reel, idx) => {
-                const isUnmuted = igUnmutedIdx === idx
+                const isPlaying = activeVideoKey === `ig-${idx}`
                 return (
                   <div key={reel.igUrl} className="rounded-2xl bg-[#101223] border border-purple-400/25 overflow-hidden flex flex-col max-w-[290px] w-full mx-auto">
                     <div className="px-3.5 py-2 bg-[#161930] border-b border-white/10 flex items-center justify-between text-[11px]">
@@ -831,23 +811,39 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
                     <div className="relative aspect-[9/16] bg-black">
                       <video
                         ref={(el) => { igVideoRefs.current[idx] = el }}
-                        src={`${reel.video}#t=0.3`}
-                        autoPlay
+                        src={reel.video}
+                        poster={reel.poster}
                         loop
-                        muted={igUnmutedIdx !== idx}
                         playsInline
-                        preload="metadata"
-                        className="w-full h-full object-cover"
+                        preload="none"
+                        onClick={() => toggleIgPlay(idx)}
+                        className="w-full h-full object-cover cursor-pointer"
                       />
                       <button
                         type="button"
-                        onClick={() => toggleIgAudio(idx)}
-                        className={`absolute bottom-3 left-3 px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 border backdrop-blur-md cursor-pointer ${
-                          isUnmuted ? "gn-brand-grad border-white/40 text-white" : "bg-black/75 border-white/25 text-white"
+                        onClick={() => toggleIgPlay(idx)}
+                        aria-label={isPlaying ? `Pause ${reel.title}` : `Play ${reel.title}`}
+                        className={`cursor-pointer transition-all ${
+                          isPlaying
+                            ? "absolute bottom-3 left-3 px-3 py-1.5 rounded-full bg-black/80 border border-white/30 text-white text-xs font-semibold flex items-center gap-1.5"
+                            : "absolute inset-0 flex flex-col items-center justify-center bg-black/25 hover:bg-black/15"
                         }`}
                       >
-                        {isUnmuted ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
-                        <span>{isUnmuted ? "Sound on" : "Tap for sound"}</span>
+                        {isPlaying ? (
+                          <>
+                            <Pause className="h-3.5 w-3.5" />
+                            <span>Pause</span>
+                          </>
+                        ) : (
+                          <>
+                            <span className="h-14 w-14 rounded-full gn-brand-grad flex items-center justify-center shadow-[0_0_26px_rgba(236,72,153,0.7)]">
+                              <Play className="h-6 w-6 text-white fill-white ml-0.5" />
+                            </span>
+                            <span className="mt-2.5 px-3 py-1 rounded-full bg-black/80 border border-white/20 text-[11px] font-semibold text-white">
+                              Tap to play
+                            </span>
+                          </>
+                        )}
                       </button>
                     </div>
                     <div className="p-3.5 space-y-1.5">
@@ -871,7 +867,7 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
               })}
             </div>
 
-            {/* Viral Format Proof Reels (Fixed back to True 9:16) */}
+            {/* Viral Format Proof Reels (True 9:16, Click-to-Play/Pause, Zero Preload Lag) */}
             <div className="text-center max-w-2xl mx-auto space-y-2 mt-14 mb-8">
               <p className="text-xs uppercase tracking-[2.5px] gn-text-grad font-bold" style={{ fontFamily: "var(--gn-fh)" }}>
                 More 9:16 Formats
@@ -883,7 +879,7 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {MEDIA.proofReels.map((reel, idx) => {
-                const isUnmuted = proofUnmutedIdx === idx
+                const isPlaying = activeVideoKey === `proof-${idx}`
                 return (
                   <div key={reel.handle} className="rounded-2xl bg-[#101223] border border-purple-400/20 overflow-hidden flex flex-col max-w-[290px] w-full mx-auto">
                     <div className="px-3.5 py-2 bg-[#161930] border-b border-white/10 flex items-center justify-between text-[11px] text-slate-300" style={{ fontFamily: "var(--gn-m)" }}>
@@ -895,22 +891,37 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
                         ref={(el) => { proofVideoRefs.current[idx] = el }}
                         src={reel.video}
                         poster={reel.poster}
-                        autoPlay
                         loop
-                        muted={proofUnmutedIdx !== idx}
                         playsInline
-                        preload="metadata"
-                        className="w-full h-full object-cover"
+                        preload="none"
+                        onClick={() => toggleProofPlay(idx)}
+                        className="w-full h-full object-cover cursor-pointer"
                       />
                       <button
                         type="button"
-                        onClick={() => toggleProofAudio(idx)}
-                        className={`absolute bottom-3 left-3 px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 border backdrop-blur-md cursor-pointer ${
-                          isUnmuted ? "gn-brand-grad border-white/40 text-white" : "bg-black/75 border-white/25 text-white"
+                        onClick={() => toggleProofPlay(idx)}
+                        aria-label={isPlaying ? `Pause ${reel.handle}` : `Play ${reel.handle}`}
+                        className={`cursor-pointer transition-all ${
+                          isPlaying
+                            ? "absolute bottom-3 left-3 px-3 py-1.5 rounded-full bg-black/80 border border-white/30 text-white text-xs font-semibold flex items-center gap-1.5"
+                            : "absolute inset-0 flex flex-col items-center justify-center bg-black/25 hover:bg-black/15"
                         }`}
                       >
-                        {isUnmuted ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
-                        <span>{isUnmuted ? "Sound on" : "Sound"}</span>
+                        {isPlaying ? (
+                          <>
+                            <Pause className="h-3.5 w-3.5" />
+                            <span>Pause</span>
+                          </>
+                        ) : (
+                          <>
+                            <span className="h-14 w-14 rounded-full gn-brand-grad flex items-center justify-center shadow-[0_0_26px_rgba(236,72,153,0.7)]">
+                              <Play className="h-6 w-6 text-white fill-white ml-0.5" />
+                            </span>
+                            <span className="mt-2.5 px-3 py-1 rounded-full bg-black/80 border border-white/20 text-[11px] font-semibold text-white">
+                              Tap to play
+                            </span>
+                          </>
+                        )}
                       </button>
                     </div>
                     <div className="p-3.5 flex items-center justify-between text-xs">
@@ -922,10 +933,10 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
               })}
             </div>
 
-            {/* 3 Niche Clips (Fixed back to True 9:16) */}
+            {/* 3 Niche Clips (True 9:16, Click-to-Play/Pause, Zero Preload Lag) */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-8">
               {MEDIA.nicheReels.map((item, idx) => {
-                const isUnmuted = nicheUnmutedIdx === idx
+                const isPlaying = activeVideoKey === `niche-${idx}`
                 return (
                   <div key={item.prompt} className="rounded-2xl bg-[#101223] border border-purple-400/20 overflow-hidden flex flex-col max-w-[290px] w-full mx-auto">
                     <div className="px-3.5 py-2 bg-[#161930] border-b border-white/10 flex items-center justify-between text-[11px]">
@@ -937,22 +948,37 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
                         ref={(el) => { nicheVideoRefs.current[idx] = el }}
                         src={item.video}
                         poster={item.poster}
-                        autoPlay
                         loop
-                        muted={nicheUnmutedIdx !== idx}
                         playsInline
-                        preload="metadata"
-                        className="w-full h-full object-cover"
+                        preload="none"
+                        onClick={() => toggleNichePlay(idx)}
+                        className="w-full h-full object-cover cursor-pointer"
                       />
                       <button
                         type="button"
-                        onClick={() => toggleNicheAudio(idx)}
-                        className={`absolute bottom-3 left-3 px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 border backdrop-blur-md cursor-pointer ${
-                          isUnmuted ? "gn-brand-grad border-white/40 text-white" : "bg-black/75 border-white/25 text-white"
+                        onClick={() => toggleNichePlay(idx)}
+                        aria-label={isPlaying ? `Pause ${item.caption}` : `Play ${item.caption}`}
+                        className={`cursor-pointer transition-all ${
+                          isPlaying
+                            ? "absolute bottom-3 left-3 px-3 py-1.5 rounded-full bg-black/80 border border-white/30 text-white text-xs font-semibold flex items-center gap-1.5"
+                            : "absolute inset-0 flex flex-col items-center justify-center bg-black/25 hover:bg-black/15"
                         }`}
                       >
-                        {isUnmuted ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
-                        <span>{isUnmuted ? "On" : "Sound"}</span>
+                        {isPlaying ? (
+                          <>
+                            <Pause className="h-3.5 w-3.5" />
+                            <span>Pause</span>
+                          </>
+                        ) : (
+                          <>
+                            <span className="h-14 w-14 rounded-full gn-brand-grad flex items-center justify-center shadow-[0_0_26px_rgba(236,72,153,0.7)]">
+                              <Play className="h-6 w-6 text-white fill-white ml-0.5" />
+                            </span>
+                            <span className="mt-2.5 px-3 py-1 rounded-full bg-black/80 border border-white/20 text-[11px] font-semibold text-white">
+                              Tap to play
+                            </span>
+                          </>
+                        )}
                       </button>
                     </div>
                   </div>
@@ -1127,22 +1153,27 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
               <div className="rounded-2xl border border-purple-400/25 overflow-hidden bg-black aspect-video relative shadow-2xl">
                 <video
                   ref={tutVideoRef}
-                  src={`${MEDIA.tutorialVideo}#t=0.5`}
-                  poster={MEDIA.tutorialPoster || undefined}
-                  preload="metadata"
+                  src={MEDIA.tutorialVideo}
+                  poster={MEDIA.tutorialPoster}
+                  preload="none"
                   playsInline
+                  controls={activeVideoKey === "tut"}
+                  onEnded={() => setActiveVideoKey(null)}
+                  onPause={() => {
+                    if (activeVideoKey === "tut") setActiveVideoKey(null)
+                  }}
                   className="w-full h-full object-cover"
                 />
-                {!tutPlaying && (
+                {activeVideoKey !== "tut" && (
                   <button
                     type="button"
                     onClick={toggleTutorialPlay}
-                    className="absolute inset-0 flex flex-col items-center justify-center bg-black/45 hover:bg-black/30 transition-colors cursor-pointer group"
+                    className="absolute inset-0 flex flex-col items-center justify-center bg-black/35 hover:bg-black/20 transition-colors cursor-pointer group"
                   >
                     <div className="h-14 w-14 rounded-full gn-brand-grad group-hover:scale-110 transition-transform flex items-center justify-center shadow-[0_0_28px_rgba(236,72,153,0.65)]">
                       <Play className="h-6 w-6 text-white fill-white ml-0.5" />
                     </div>
-                    <span className="mt-3 px-3.5 py-1 rounded-full bg-black/75 border border-white/20 text-xs text-white">
+                    <span className="mt-3 px-3.5 py-1 rounded-full bg-black/80 border border-white/20 text-xs text-white">
                       Play 33-second setup guide
                     </span>
                   </button>
