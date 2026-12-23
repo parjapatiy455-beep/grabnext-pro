@@ -35,6 +35,8 @@ export function WhatsAppToggle({
     pathname?.startsWith("/pro") ||
     pathname === "/cp" ||
     pathname?.startsWith("/cp/") ||
+    pathname === "/claude-skill" ||
+    pathname?.startsWith("/claude-skill/") ||
     isDrawerOpen
   ) {
     return null

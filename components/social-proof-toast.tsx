@@ -74,7 +74,9 @@ export function SocialProofToast() {
     pathname.startsWith("/capcut-prp") ||
     pathname.startsWith("/pro") ||
     pathname === "/cp" ||
-    pathname.startsWith("/cp/")
+    pathname.startsWith("/cp/") ||
+    pathname === "/claude-skill" ||
+    pathname.startsWith("/claude-skill/")
 
   useEffect(() => {
     if (isHiddenRoute || isDismissed) return

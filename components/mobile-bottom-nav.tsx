@@ -23,7 +23,9 @@ export function MobileBottomNav() {
     pathname.startsWith("/capcut-prp") ||
     pathname.startsWith("/pro") ||
     pathname === "/cp" ||
-    pathname.startsWith("/cp/")
+    pathname.startsWith("/cp/") ||
+    pathname === "/claude-skill" ||
+    pathname.startsWith("/claude-skill/")
   ) {
     return null
   }
