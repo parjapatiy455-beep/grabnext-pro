@@ -12,7 +12,7 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
-import { fetchProducts, createD1Product, updateD1Product, deleteD1Product, fetchCategories, reorderD1Products, toggleProductDiscountPopup, toggleProductPageType } from "@/lib/d1-client"
+import { fetchAdminProducts, createD1Product, updateD1Product, deleteD1Product, fetchCategories, reorderD1Products, toggleProductDiscountPopup, toggleProductPageType, toggleProductStatus } from "@/lib/d1-client"
 import { Plus, Search, Trash2, Edit, Loader2, Upload, ImageIcon, FileText, Video, Link as LinkIcon, File as FileIcon, X, ArrowUp, ArrowDown, ArrowUpDown, Save, Check, Zap } from "lucide-react"
 import { toast } from "@/hooks/use-toast"
 import type { Product, DigitalAsset } from "@/lib/types"
@@ -352,7 +352,7 @@ export default function ProductsPage() {
   const loadData = async () => {
     setLoading(true)
     try {
-      const [prods, cats] = await Promise.all([fetchProducts(), fetchCategories()])
+      const [prods, cats] = await Promise.all([fetchAdminProducts(), fetchCategories()])
       setProducts(prods)
       setCategories(cats)
       setIsOrderChanged(false)
@@ -528,7 +528,7 @@ export default function ProductsPage() {
         <div>
           <h1 className="text-3xl font-bold">Products Arrangement</h1>
           <p className="text-sm text-muted-foreground mt-1">
-            {products.length} total products. Rearrange products using ▲ ▼ or position inputs to set which appear first on website.
+            {products.length} total products ({products.filter((p) => p.isActive).length} active, {products.filter((p) => !p.isActive).length} hidden). Rearrange products using ▲ ▼ or position inputs to set which appear first on website.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -727,9 +727,27 @@ export default function ProductsPage() {
                     </div>
                   </TableCell>
                   <TableCell>
-                    <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${product.isActive ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-500"}`}>
-                      {product.isActive ? "Active" : "Hidden"}
-                    </span>
+                    <div className="flex items-center gap-2">
+                      <Switch
+                        checked={Boolean(product.isActive)}
+                        onCheckedChange={async (checked) => {
+                          setProducts(prev => prev.map(p => p.id === product.id ? { ...p, isActive: checked } : p))
+                          try {
+                            await toggleProductStatus(product.id, checked)
+                            toast({
+                              title: checked ? "✅ Product Activated" : "Product Hidden",
+                              description: `${product.title.substring(0, 35)}${product.title.length > 35 ? "..." : ""} is now ${checked ? "Active on website" : "Hidden from website listings"}.`,
+                            })
+                          } catch (err: any) {
+                            setProducts(prev => prev.map(p => p.id === product.id ? { ...p, isActive: !checked } : p))
+                            toast({ title: "Failed to update status", description: err.message, variant: "destructive" })
+                          }
+                        }}
+                      />
+                      <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${product.isActive ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-500"}`}>
+                        {product.isActive ? "Active" : "Hidden"}
+                      </span>
+                    </div>
                   </TableCell>
                   <TableCell className="text-right">
                     <div className="flex items-center justify-end gap-1">

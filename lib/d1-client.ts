@@ -79,6 +79,25 @@ async function fetchProductsFromAPI() {
   }
 }
 
+// Admin-only fetch: includes active & inactive/hidden products without polluting storefront cache
+export async function fetchAdminProducts() {
+  try {
+    const res = await fetch(`/api/products?all=1`, {
+      headers: { 'Accept': 'application/json' },
+      cache: 'no-store',
+    })
+    if (!res.ok) {
+      console.error("[v0] Admin Products API responded with status:", res.status)
+      throw new Error(`Failed to fetch products (status ${res.status})`)
+    }
+    const data = await res.json()
+    return Array.isArray(data) ? data.map(normalizeProductData) : []
+  } catch (error) {
+    console.error("[v0] Failed to fetch admin products:", error)
+    throw error
+  }
+}
+
 export async function fetchProductById(id: string) {
   try {
     const res = await fetch(`/api/products/${id}`);
@@ -162,6 +181,25 @@ export async function toggleProductPageType(id: string, pageType: "shop" | "land
     return res.json();
   } catch (error) {
     console.error("[v0] Toggle Page Type Error:", error);
+    throw error;
+  }
+}
+
+export async function toggleProductStatus(id: string, isActive: boolean) {
+  try {
+    clearProductsCache()
+    const res = await fetch(`/api/products/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ isActive: isActive ? 1 : 0 }),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error || "Failed to update product status");
+    }
+    return res.json();
+  } catch (error) {
+    console.error("[v0] Toggle Product Status Error:", error);
     throw error;
   }
 }

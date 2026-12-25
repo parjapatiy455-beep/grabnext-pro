@@ -261,6 +261,12 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
       result.lpShowFooter = val
     }
 
+    if (data.isActive !== undefined) {
+      const val = data.isActive ? 1 : 0
+      await executeQuery('UPDATE products SET isActive = ?, updatedAt = ? WHERE id = ?', [val, now, params.id])
+      result.isActive = Boolean(val)
+    }
+
     await Promise.all([invalidateHomeCache(), invalidateEdgeCache([CACHE_KEYS.ADMIN_STATS])])
 
     return NextResponse.json(result)
