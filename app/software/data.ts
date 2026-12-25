@@ -33,7 +33,7 @@ export const TESTIMONIALS = [
 ];
 
 export const FAQS = [
-  { q: "Is this software 100% genuine and pre-activated?", a: "Yes! All software comes fully pre-activated. Just install and start using immediately — no activation code needed." },
+  { q: "How do I get started with this bundle?", a: "Everything comes with a simple step-by-step setup guide. Download, follow the instructions, and start creating right away with full WhatsApp support." },
   { q: "Which operating systems are supported?", a: "Windows 10/11 (64-bit) and macOS 10.15+ (Intel & Apple Silicon M1/M2/M3/M4). All platforms fully supported." },
   { q: "How will I receive the software?", a: "You will receive an instant download link via email and your Grabnext dashboard immediately after payment. Available 24/7." },
   { q: "Is there a money-back guarantee?", a: "Yes, we offer full support for installation issues. If the software doesn't work as described, we will resolve it or refund you." },
@@ -43,7 +43,7 @@ export const FAQS = [
 
 export const FEATURES = [
   { icon: "⚡", title: "Instant Delivery", desc: "Get your download link within seconds of payment" },
-  { icon: "🔓", title: "Pre-Activated", desc: "No activation code needed. Just install and use" },
+  { icon: "🚀", title: "Ready to Use", desc: "Easy guided setup so you can start creating fast" },
   { icon: "♾️", title: "Lifetime Access", desc: "One-time purchase, use forever without any subscription" },
   { icon: "🪟", title: "Windows & Mac", desc: "Fully compatible with Windows 10/11 and all macOS versions" },
   { icon: "🍎", title: "Apple Silicon", desc: "Optimized for M1, M2, M3, and M4 chip Macs" },

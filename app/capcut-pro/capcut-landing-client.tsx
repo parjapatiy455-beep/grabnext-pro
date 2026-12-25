@@ -910,7 +910,7 @@ export function CapcutLandingClient({
                   />
 
                   <div className="w-full grid grid-cols-2 gap-1.5">
-                    {["Windows + Android", "AI Smart Cutout", "4K Export", "Pre-Activated"].map((feat) => (
+                    {["Windows + Android", "AI Smart Cutout", "4K Export", "Ready to Use"].map((feat) => (
                       <span
                         key={feat}
                         className="bg-emerald-50 border border-emerald-200 text-emerald-900 text-[10px] sm:text-[11px] font-extrabold text-center py-1.5 rounded-lg"

@@ -7,12 +7,12 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return {
     title: "Adobe All Software Bundle 2026 ₹249",
-    description: "Get lifetime access to 20+ Adobe CC apps including Photoshop, Premiere Pro, Illustrator, After Effects, and Lightroom. Pre-activated for Windows & Mac with instant download.",
+    description: "Get lifetime access to 20+ Adobe CC apps including Photoshop, Premiere Pro, Illustrator, After Effects, and Lightroom. Easy setup guide for Windows & Mac with instant download.",
     keywords: [
       "adobe software bundle cheap india",
       "buy adobe photoshop premiere pro online",
       "adobe creative cloud lifetime access india",
-      "preactivated software bundle windows mac",
+      "creative software bundle windows mac",
       "cheap software buy online upi",
       "grabnext software bundle"
     ],
@@ -21,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     openGraph: {
       title: "Adobe All Premium Software Bundle 2026 ₹249 | Grabnext",
-      description: "Get lifetime access to 20+ Adobe CC apps, pre-activated for Windows & Mac. One-time payment of ₹249, no monthly subscriptions!",
+      description: "Get lifetime access to 20+ Adobe CC apps for Windows & Mac. One-time payment of ₹249, no monthly subscriptions!",
       url: pageUrl,
       type: "website",
       siteName: "Grabnext",
@@ -29,7 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
     twitter: {
       card: "summary_large_image",
       title: "Adobe All Premium Software Bundle 2026 ₹249 | Grabnext",
-      description: "Get lifetime access to 20+ Adobe CC apps, pre-activated for Windows & Mac. One-time payment of ₹249, no monthly subscriptions!",
+      description: "Get lifetime access to 20+ Adobe CC apps for Windows & Mac. One-time payment of ₹249, no monthly subscriptions!",
     }
   }
 }

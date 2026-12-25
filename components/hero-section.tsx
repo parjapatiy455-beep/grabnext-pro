@@ -33,14 +33,15 @@ export function HeroSection({ customBanner }: HeroSectionProps) {
 
   const pad = (n: number) => n.toString().padStart(2, "0")
 
-  // Dynamic values: can be overridden via Admin Banners or fallback to top bundle
-  const heroTitle = customBanner?.title || "MEGA CREATOR BUNDLE 2026"
+  // Dynamic values: can be overridden via Admin Banners or fallback to AI Reel System
+  const heroTitle = customBanner?.title || "AI REEL SYSTEM FOR CLAUDE CODE"
   const heroSubtitle =
     customBanner?.subtitle ||
-    "BUY 1, GET 15+ PRO PACKS FREE! Get 900+ Canva Ad Templates, Premiere Pro & After Effects VFX, Cinematic LUTs, Sound FX Presets, Reels Growth Kit & Extra Marketing Tools."
-  const heroLink = customBanner?.linkUrl || "/products"
-  const heroButton = customBanner?.buttonText || "Grab the Deal →"
-  const heroImg = customBanner?.imageUrl || "/images/hero-3d-bundle.png"
+    "Add it to Claude Code once. Type one line and get a ready-to-post animated reel with script, voiceover, motion graphics, captions & music in any language. Works with Claude, Gemini & Muse."
+  const heroLink = customBanner?.linkUrl || "/claude-skill"
+  const heroButton = (customBanner?.buttonText || "Get AI Reel System").replace(/\s*→\s*$/, "")
+  const isCustomImage = Boolean(customBanner?.imageUrl)
+  const heroImg = customBanner?.imageUrl || "/images/ai-reel-system-hero-640.webp"
 
   return (
     <section className="relative overflow-hidden bg-gradient-to-b from-[#fdfaf6] via-[#faf6f0] to-slate-100 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 border-b border-orange-150/70 dark:border-slate-800 py-4 sm:py-6 px-3 sm:px-6">
@@ -84,7 +85,7 @@ export function HeroSection({ customBanner }: HeroSectionProps) {
             
             {/* Tag Badge */}
             <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-violet-700 dark:text-violet-300 bg-violet-100/80 dark:bg-violet-950/60 px-3 py-1 rounded-full border border-violet-200 dark:border-violet-800 shadow-xs">
-              <span>⚡ All-In-One Power Bundle</span>
+              <span>⚡ AI Automation for Creators</span>
             </div>
 
             {/* Primary SEO H1 Heading */}
@@ -94,7 +95,7 @@ export function HeroSection({ customBanner }: HeroSectionProps) {
 
             {/* Sub-Headline Hook */}
             <div className="text-base sm:text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-red-600 via-orange-500 to-amber-500 tracking-tight">
-              BUY 1, GET 15+ PRO PACKS FREE!
+              TYPE ONE LINE. GET READY-TO-POST REELS!
             </div>
 
             {/* Detailed Description */}
@@ -105,13 +106,13 @@ export function HeroSection({ customBanner }: HeroSectionProps) {
             {/* Trust Badges - Modern Pill Row */}
             <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 font-semibold text-[11px]">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" /> Instant Drive Access
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" /> Instant Setup Guide
               </span>
               <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 font-semibold text-[11px]">
-                💻 Windows &amp; Mac Supported
+                ✨ Claude • Gemini • Muse
               </span>
               <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 font-semibold text-[11px]">
-                🔒 Lifetime Validity
+                🔒 Lifetime Access
               </span>
             </div>
 
@@ -155,12 +156,18 @@ export function HeroSection({ customBanner }: HeroSectionProps) {
               <div className="relative transition-transform duration-500 group-hover:scale-[1.03]">
                 <img
                   src={heroImg}
+                  srcSet={
+                    isCustomImage
+                      ? undefined
+                      : "/images/ai-reel-system-hero-420.webp 420w, /images/ai-reel-system-hero-640.webp 640w, /images/ai-reel-system-hero.webp 840w"
+                  }
+                  sizes={isCustomImage ? undefined : "(max-width: 640px) 340px, 420px"}
                   alt={heroTitle}
-                  width={650}
-                  height={650}
+                  width={640}
+                  height={637}
                   fetchPriority="high"
                   loading="eager"
-                  decoding="async"
+                  decoding="sync"
                   className="w-full h-auto object-contain block drop-shadow-2xl animate-hero-float"
                 />
               </div>

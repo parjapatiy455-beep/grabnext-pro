@@ -917,7 +917,7 @@ export default function CheckoutPage() {
           </div>
           <h2 className="text-xl sm:text-2xl font-black mb-2 text-slate-900 dark:text-white">Your Cart is Empty</h2>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mb-6">
-            Explore our curated digital assets, pre-activated software, and masterclasses.
+            Explore our curated digital assets, creator tools, and masterclasses.
           </p>
           <button
             onClick={() => router.push("/products")}
@@ -1499,7 +1499,7 @@ export default function CheckoutPage() {
                   </div>
                   <div className="flex items-center gap-1.5">
                     <Check className="w-3 h-3 text-emerald-600 shrink-0" />
-                    <span>100% Pre-Activated Lifetime Access</span>
+                    <span>100% Verified Lifetime Access</span>
                   </div>
                 </div>
               </div>

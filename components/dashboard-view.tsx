@@ -364,7 +364,7 @@ function OrderCard({ order, onPay }: { order: any; onPay?: (order: any) => void 
                     {isFailed ? "Payment was incomplete or failed" : "Order is awaiting payment"}
                   </p>
                   <p className="text-xs font-bold text-amber-800 dark:text-amber-300 mt-0.5">
-                    Complete payment to instantly unlock your digital downloads &amp; license keys.
+                    Complete payment to instantly unlock your digital downloads &amp; setup guides.
                   </p>
                 </div>
               </div>
@@ -946,7 +946,7 @@ export function DashboardView({ initialTab = "orders" }: { initialTab?: string }
                                 </p>
                               )}
                               <span className="text-xs font-extrabold text-emerald-700 dark:text-emerald-400">
-                                ⚡ Lifetime Pre-Activated Access
+                                ⚡ Lifetime Digital Access
                               </span>
                             </div>
 

@@ -151,7 +151,7 @@ export async function generateMetadata(
     } else if (titleLower.includes('whatsapp')) {
         customKeywords.push('whatsapp bulk sender software', 'whatsapp crm automation tool', 'whatsapp marketing software india', 'unlimited whatsapp message sender')
     } else if (titleLower.includes('adobe')) {
-        customKeywords.push('adobe creative cloud collection', 'adobe software bundle lifetime access', 'photoshop premiere pro illustrator pack', 'preactivated adobe software india')
+        customKeywords.push('adobe creative cloud collection', 'adobe software bundle lifetime access', 'photoshop premiere pro illustrator pack', 'creative software bundle india')
     } else if (titleLower.includes('lightroom') || titleLower.includes('preset')) {
         customKeywords.push('lightroom presets bundle', 'cinematic dng presets download', 'wedding photo lightroom presets', 'instagram aesthetic presets')
     } else if (titleLower.includes('font')) {

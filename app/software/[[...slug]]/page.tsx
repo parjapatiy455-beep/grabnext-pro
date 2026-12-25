@@ -741,14 +741,14 @@ export default function SoftwareFunnelPage({ params }: { params?: { slug?: strin
           <div className="absolute" style={{ width: 500, height: 500, borderRadius: "50%", background: "radial-gradient(circle, rgba(5,255,0,0.15) 0%, rgba(255,255,255,0) 70%)", bottom: -200, right: -100, pointerEvents: "none" }} />
           <div className="relative z-10 max-w-5xl mx-auto">
             <span className="bg-green-600 text-white text-xs sm:text-sm font-black px-4.5 py-2 rounded-full uppercase tracking-wider shadow-md mb-5 inline-block">
-              ⚡ Pre-Activated (Lifetime Access) Included
+              ⚡ Lifetime Access & Setup Guide Included
             </span>
             <h1 className="leading-tight text-white mb-6 font-black" style={{ fontSize: "clamp(28px,4.8vw,48px)" }}>
               Stop Paying Expensive Monthly Subscriptions! Get The <span className="text-[#FFA800]">Ultimate Creative Software Bundle</span> With{" "}
               <span className="bg-white text-black shadow-[6px_6px_0_0_#05FF00] px-2.5 rounded-sm inline-block">&nbsp;Adobe All Premium 2026!&nbsp;</span>
             </h1>
             <p className="font-extrabold underline mb-8" style={{ fontSize: "clamp(15px,2.4vw,26px)", color: "#00FFFF" }}>
-              All 20+ Premium Creative Apps — Windows & Mac — Pre-Activated for Lifetime!
+              All 20+ Premium Creative Apps — Windows & Mac — Lifetime Access!
             </p>
             {/* Adobe Bundle Image */}
             <div className="mx-auto mb-10 rounded-2xl overflow-hidden shadow-2xl" style={{ maxWidth: 1000 }}>
@@ -775,7 +775,7 @@ export default function SoftwareFunnelPage({ params }: { params?: { slug?: strin
             <p className="text-white/70 text-xs sm:text-sm mt-5 font-bold flex items-center justify-center flex-wrap gap-x-4 gap-y-1.5">
               <span>✅ Instant Email Delivery</span>
               <span>•</span>
-              <span>✅ Pre-Activated (Pre-patched)</span>
+              <span>✅ Easy Setup Guide Included</span>
               <span>•</span>
               <span>✅ Windows & Mac Support</span>
               <span>•</span>
@@ -1229,7 +1229,7 @@ export default function SoftwareFunnelPage({ params }: { params?: { slug?: strin
                   {[
                     ["Price", `₹${currentPrice} Once`, "₹5,500/mo"],
                     ["All 20+ Apps & Packs", "✅ Yes", "✅ Yes"],
-                    ["Pre-Activated", "✅ Instant", "❌ Sub Required"],
+                    ["Guided Setup", "✅ Instant", "⏳ Complex"],
                     ["Lifetime Access", "✅ Lifetime", "❌ Monthly Fee"],
                     ["Windows & Mac", "✅ Both", "✅ Both"],
                     ["M1/M2/M3/M4 Support", "✅ Yes", "✅ Yes"],
@@ -1288,7 +1288,7 @@ export default function SoftwareFunnelPage({ params }: { params?: { slug?: strin
             <button onClick={(e) => handleBuyClick(e, !isDiscountClaimed)} className="inline-block animate-[animatedgradient_3s_ease_infinite_alternate] hover:-translate-y-0.5 hover:shadow-[0px_8px_15px_rgba(255,200,0,0.5)] transition-all duration-200" style={{ ...BTN_STYLE, fontSize: "clamp(16px,3vw,30px)", padding: "14px 44px" }}>
               🚀 GET INSTANT ACCESS — ONLY ₹{currentPrice}/- {isDiscountClaimed ? "(50% OFF)" : ""} 🚀
             </button>
-            <p className="text-white/60 text-xs sm:text-sm mt-4 font-bold">⚡ Instant Access &nbsp;|&nbsp; ✅ Pre-Activated &nbsp;|&nbsp; 🍎 Mac & 🪟 Windows</p>
+            <p className="text-white/60 text-xs sm:text-sm mt-4 font-bold">⚡ Instant Access &nbsp;|&nbsp; ✅ Easy Setup &nbsp;|&nbsp; 🍎 Mac & 🪟 Windows</p>
           </div>
         </section>
 
@@ -1446,7 +1446,7 @@ export default function SoftwareFunnelPage({ params }: { params?: { slug?: strin
                     <div className="mt-4 pt-3 border-t border-slate-800 flex flex-col gap-1 text-[11px] text-slate-400 font-semibold">
                       <div className="flex justify-between">
                         <span>Status:</span>
-                        <span className="text-green-500 font-extrabold">Pre-Activated</span>
+                        <span className="text-green-500 font-extrabold">Ready to Use</span>
                       </div>
                       <div className="flex justify-between">
                         <span>License:</span>
