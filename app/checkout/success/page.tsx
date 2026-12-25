@@ -175,48 +175,6 @@ export default function CheckoutSuccessPage() {
                 </div>
               )}
 
-              {!loading && order && (
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl border border-emerald-200 bg-emerald-50/70">
-                  <div className="flex items-start gap-2.5">
-                    <MessageCircle className="h-5 w-5 text-[#25D366] shrink-0 mt-0.5" />
-                    <div className="text-xs">
-                      {order.whatsappStatus === "sent" ? (
-                        <>
-                          <p className="font-bold text-emerald-900">Download link sent to your WhatsApp</p>
-                          <p className="text-emerald-700 mt-0.5">
-                            Order {order.id} ke download links aapke WhatsApp par bhej diye gaye hain.
-                          </p>
-                        </>
-                      ) : order.whatsappDeliveryEnabled && (order.whatsappStatus === "pending" || order.whatsappStatus === "processing") ? (
-                        <>
-                          <p className="font-bold text-emerald-900">Sending download link to your WhatsApp...</p>
-                          <p className="text-emerald-700 mt-0.5">
-                            Order {order.id} ka backup link kuch hi seconds me WhatsApp par aa jayega.
-                          </p>
-                        </>
-                      ) : (
-                        <>
-                          <p className="font-bold text-emerald-900">Need Backup Link on WhatsApp?</p>
-                          <p className="text-emerald-700 mt-0.5">
-                            Number galat tha ya WhatsApp par link chahiye to neeche button par click karein.
-                          </p>
-                        </>
-                      )}
-                    </div>
-                  </div>
-                  <Button
-                    asChild
-                    size="sm"
-                    className="bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold text-xs shrink-0 rounded-lg"
-                  >
-                    <a href={waSupportUrl} target="_blank" rel="noopener noreferrer">
-                      <MessageCircle className="h-3.5 w-3.5 mr-1.5" />
-                      Get Backup Link / Support on WhatsApp
-                    </a>
-                  </Button>
-                </div>
-              )}
-
               {loading ? (
                 <div className="flex flex-col items-center justify-center py-8 gap-3">
                   <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -322,6 +280,48 @@ export default function CheckoutSuccessPage() {
                   </Link>
                 </Button>
               </div>
+
+              {!loading && order && (
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl border border-emerald-200 bg-emerald-50/70">
+                  <div className="flex items-start gap-2.5">
+                    <MessageCircle className="h-5 w-5 text-[#25D366] shrink-0 mt-0.5" />
+                    <div className="text-xs">
+                      {order.whatsappStatus === "sent" ? (
+                        <>
+                          <p className="font-bold text-emerald-900">Download link sent to your WhatsApp</p>
+                          <p className="text-emerald-700 mt-0.5">
+                            Order {order.id} ke download links aapke WhatsApp par bhej diye gaye hain.
+                          </p>
+                        </>
+                      ) : order.whatsappDeliveryEnabled && (order.whatsappStatus === "pending" || order.whatsappStatus === "processing") ? (
+                        <>
+                          <p className="font-bold text-emerald-900">Sending download link to your WhatsApp...</p>
+                          <p className="text-emerald-700 mt-0.5">
+                            Order {order.id} ka backup link kuch hi seconds me WhatsApp par aa jayega.
+                          </p>
+                        </>
+                      ) : (
+                        <>
+                          <p className="font-bold text-emerald-900">Need Backup Link on WhatsApp?</p>
+                          <p className="text-emerald-700 mt-0.5">
+                            Number galat tha ya WhatsApp par link chahiye to neeche button par click karein.
+                          </p>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                  <Button
+                    asChild
+                    size="sm"
+                    className="bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold text-xs shrink-0 rounded-lg"
+                  >
+                    <a href={waSupportUrl} target="_blank" rel="noopener noreferrer">
+                      <MessageCircle className="h-3.5 w-3.5 mr-1.5" />
+                      Get Backup Link / Support on WhatsApp
+                    </a>
+                  </Button>
+                </div>
+              )}
 
               <div className="text-center text-sm text-muted-foreground pt-4 border-t">
                 <p>
