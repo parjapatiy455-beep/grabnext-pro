@@ -565,7 +565,7 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
         }
       `}</style>
 
-      <div className="gn-ai-reel min-h-screen w-full overflow-x-hidden pb-20 sm:pb-24">
+      <div className="gn-ai-reel min-h-screen w-full overflow-x-hidden pb-24 sm:pb-24">
         {/* 1. TOP PROMO BAR */}
         <div className="w-full gn-brand-grad text-white text-center py-2 px-3 text-[11px] sm:text-[13px] font-bold tracking-wide uppercase leading-snug">
           🔥 LIMITED TIME OFFER · WORKS ON CLAUDE, GEMINI &amp; ANTIGRAVITY · ₹{price} ONE-TIME
@@ -765,23 +765,26 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
                   </a>
                 </div>
 
-                {/* Unified Coupon & Offer Strip */}
-                <div className="rounded-2xl bg-[#101223] border border-purple-400/25 p-3 sm:p-4 flex items-center justify-between gap-2.5">
-                  <div className="flex items-center gap-2">
-                    <span className="px-2.5 py-1 rounded-lg bg-white text-[#070811] font-bold text-xs tracking-wider" style={{ fontFamily: "var(--gn-m)" }}>
+                {/* Unified Coupon & Offer Strip (Mobile-Friendly Stack + Clear Copy Button) */}
+                <div className="rounded-2xl bg-[#101223] border border-dashed border-purple-400/45 p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                  <div className="flex items-center justify-between sm:justify-start gap-2.5 w-full sm:w-auto">
+                    <span
+                      className="px-3.5 py-2 rounded-xl bg-white text-[#070811] font-extrabold text-xs sm:text-sm tracking-wider select-all shrink-0"
+                      style={{ fontFamily: "var(--gn-m)" }}
+                    >
                       LIMITED10
                     </span>
                     <button
                       type="button"
                       onClick={handleCopyCoupon}
-                      className="px-3 py-1.5 rounded-lg gn-brand-grad text-white text-xs font-bold flex items-center gap-1 cursor-pointer"
+                      className="min-h-[40px] px-4 py-2 rounded-xl gn-brand-grad text-white text-xs sm:text-sm font-bold flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 cursor-pointer touch-manipulation active:scale-95"
                     >
-                      {copiedCode ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
-                      {copiedCode ? "Copied" : "Copy 10% Off"}
+                      {copiedCode ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                      <span>{copiedCode ? "Code Copied ✓" : "Copy 10% Off"}</span>
                     </button>
                   </div>
-                  <div className="text-[11px] sm:text-xs text-pink-300 font-semibold shrink-0" style={{ fontFamily: "var(--gn-m)" }}>
-                    Limited Time Offer · {discountPercent}% OFF
+                  <div className="text-[11px] sm:text-xs text-pink-300 font-semibold text-center sm:text-right shrink-0" style={{ fontFamily: "var(--gn-m)" }}>
+                    Extra {discountPercent}% Deal + 10% Coupon
                   </div>
                 </div>
               </div>
@@ -1496,29 +1499,29 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
           </div>
         </footer>
 
-        {/* STICKY BOTTOM BAR (MOBILE-COMPACT 1-ROW) */}
-        <div className="fixed bottom-0 inset-x-0 z-50 bg-[#070811]/95 backdrop-blur-md border-t border-purple-400/25 px-3 sm:px-4 py-2 sm:py-2.5 shadow-[0_-10px_30px_rgba(0,0,0,0.85)]">
-          <div className="max-w-[1260px] mx-auto flex flex-row items-center justify-between gap-2.5 sm:gap-3">
-            <div className="flex items-center gap-2 text-xs shrink-0">
+        {/* STICKY BOTTOM BAR (TALL MOBILE-FRIENDLY TAP TARGET) */}
+        <div className="fixed bottom-0 inset-x-0 z-[100] bg-[#070811]/98 backdrop-blur-md border-t border-purple-400/35 px-3.5 sm:px-5 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-10px_30px_rgba(0,0,0,0.9)]">
+          <div className="max-w-[1260px] mx-auto flex flex-row items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 shrink-0">
               <div className="flex flex-col sm:flex-row sm:items-center sm:gap-2 leading-tight">
-                <span className="text-[#94a3b8] line-through font-semibold text-[11px] sm:text-xs">₹{originalPrice}</span>
-                <span className="px-2 py-0.5 rounded gn-brand-grad text-white font-bold text-xs">₹{price} Only</span>
+                <span className="text-[#94a3b8] line-through font-semibold text-xs">₹{originalPrice}</span>
+                <span className="px-2.5 py-1 rounded-md gn-brand-grad text-white font-extrabold text-sm sm:text-base">₹{price}</span>
               </div>
-              <span className="hidden md:inline-flex items-center gap-1 text-emerald-400">
+              <span className="hidden md:inline-flex items-center gap-1 text-xs text-emerald-400">
                 <Zap className="h-3.5 w-3.5" /> Claude · Gemini · Antigravity
               </span>
-              <span className="hidden md:inline-flex items-center gap-1 text-emerald-400">
+              <span className="hidden md:inline-flex items-center gap-1 text-xs text-emerald-400">
                 <InfinityIcon className="h-3.5 w-3.5" /> Lifetime Access
               </span>
             </div>
             <button
               type="button"
               onClick={handleBuy}
-              className="gn-btn-primary flex-1 sm:flex-initial sm:min-w-[260px] px-4 sm:px-5 py-2.5 sm:py-3 text-xs sm:text-sm uppercase cursor-pointer"
+              className="gn-btn-primary flex-1 sm:flex-initial sm:min-w-[270px] min-h-[48px] sm:min-h-[52px] px-5 sm:px-6 py-3 sm:py-3.5 text-sm sm:text-base font-extrabold uppercase cursor-pointer touch-manipulation active:scale-[0.98]"
             >
-              <span className="relative z-10 flex items-center justify-center gap-1.5 sm:gap-2">
-                <ShieldCheck className="h-4 w-4 shrink-0" />
-                <span className="truncate">GET INSTANT ACCESS</span>
+              <span className="relative z-10 flex items-center justify-center gap-2">
+                <ShieldCheck className="h-4 w-4 sm:h-5 sm:w-5 shrink-0" />
+                <span>GET INSTANT ACCESS</span>
               </span>
             </button>
           </div>

@@ -30,6 +30,7 @@ export function WhatsAppToggle({
   if (
     pathname?.startsWith("/admin") ||
     pathname?.startsWith("/software") ||
+    pathname?.startsWith("/ai-reel-system") ||
     pathname?.startsWith("/capcut-pro") ||
     pathname?.startsWith("/capcut-prp") ||
     pathname?.startsWith("/pro") ||
