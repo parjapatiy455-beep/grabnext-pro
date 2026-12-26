@@ -9,21 +9,21 @@ export const AI_REEL_PRODUCT_SLUG = 'ai-reel-system'
 export const FALLBACK_AI_REEL_PRODUCT: Product = {
   id: AI_REEL_PRODUCT_ID,
   slug: AI_REEL_PRODUCT_SLUG,
-  title: 'AI Reel System for Google Gemini',
+  title: 'GrabNext AI Reel System (Claude, Gemini & Antigravity)',
   description:
-    'Still paying for expensive desktop-only Claude? Run on Google Gemini Free Plan (Android Phone & Windows/Mac Laptop), generate 1-minute+ reels and edit your entire video for ₹299 one-time.',
+    'Create viral 60fps 3D & motion reels in 1 prompt without hiring a ₹30,000/mo video editor. Works on Claude, Google Gemini (Free Plan), Antigravity & Meta Muse — ₹299 one-time with lifetime access.',
   price: 299,
   originalPrice: 999,
   category: 'digital',
-  tags: ['AI Reel System', 'Google Gemini', 'Gemini CLI', 'AI Reels', 'Motion Graphics'],
-  imageUrl: 'https://motion.rohitautomates.com/wp-content/uploads/2026/12/how-to-use-poster-v2.webp',
-  images: ['https://motion.rohitautomates.com/wp-content/uploads/2026/12/how-to-use-poster-v2.webp'],
+  tags: ['AI Reel System', 'Claude', 'Google Gemini', 'Antigravity', 'Meta Muse', 'AI Reels', 'Motion Graphics'],
+  imageUrl: '/images/ai-reel-system/poster-hero-frame.webp',
+  images: ['/images/ai-reel-system/poster-hero-frame.webp'],
   videoUrl: '/videos/ai-reel-system/hero-demo.mp4',
   proofImages: [
-    'https://motion.rohitautomates.com/wp-content/uploads/2026/12/Claude-Skills-Whatsapp-Reviews-05-1.webp',
-    'https://motion.rohitautomates.com/wp-content/uploads/2026/12/Claude-Skills-Whatsapp-Reviews-06-1.webp',
-    'https://motion.rohitautomates.com/wp-content/uploads/2026/12/Claude-Skills-Whatsapp-Reviews-07-1.webp',
-    'https://motion.rohitautomates.com/wp-content/uploads/2026/12/Claude-Skills-Whatsapp-Reviews-08-1.webp',
+    '/images/ai-reel-system/wa-review-1.webp',
+    '/images/ai-reel-system/wa-review-2.webp',
+    '/images/ai-reel-system/wa-review-3.webp',
+    '/images/ai-reel-system/wa-review-4.webp',
   ],
   downloadUrl: '',
   createdAt: new Date(),
@@ -109,10 +109,14 @@ export const getAiReelProduct = cache(async (): Promise<Product> => {
 
     const row = results[0]
 
-    // Migrate auto-seeded Claude copy in D1 to Google Gemini if still present
+    // Keep auto-seeded D1 record aligned to universal Claude, Gemini & Antigravity positioning
+    const currentTitle = String(row.title || '')
+    const currentDesc = String(row.description || '')
     if (
       row.id === AI_REEL_PRODUCT_ID &&
-      (String(row.title || '').includes('Claude') || String(row.description || '').includes('Claude'))
+      (currentTitle === 'AI Reel System for Google Gemini' ||
+        currentDesc.includes('Still paying for') ||
+        !currentTitle.includes('Antigravity'))
     ) {
       row.title = FALLBACK_AI_REEL_PRODUCT.title
       row.description = FALLBACK_AI_REEL_PRODUCT.description

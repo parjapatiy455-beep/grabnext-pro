@@ -11,17 +11,18 @@ export async function generateMetadata(): Promise<Metadata> {
   const siteUrl = getSiteUrl()
   const canonicalUrl = `${siteUrl}/ai-reel-system`
   const priceStr = `₹${product.price}`
-  const title = `AI Reel System for Google Gemini - ${priceStr}`
+  const title = `AI Reel System — Claude, Gemini & Antigravity (${priceStr})`
   const description =
-    'Type one line in Google Gemini (Mobile App or Desktop) and generate the entire reel: script, AI voiceover, motion graphics, kinetic captions, and music. Zero Claude monthly subscription — faster, cheaper, one-time payment with lifetime access.'
+    'Create viral 60fps 3D & motion reels without hiring a ₹30,000/month editor. Type 1 prompt in Claude, Google Gemini (Free Plan), Antigravity or Meta Muse — script, voiceover, 60fps scenes & SFX in minutes.'
 
   return {
     title,
     description,
     keywords: [
       'ai reel system',
+      'claude ai reels',
+      'antigravity ai reels',
       'google gemini reels',
-      'gemini cli reels',
       'ai animated reels',
       'faceless reel automation',
       'grabnext ai reel system',
