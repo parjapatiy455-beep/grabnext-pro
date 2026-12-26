@@ -205,18 +205,22 @@ const ENGINE_STEPS = [
 
 const LANGUAGE_PILLS = ["Hinglish", "हिंदी", "English", "ગુજરાતી", "தமிழ்"]
 
-function AntigravityIcon({ className = "h-4 w-4" }: { className?: string }) {
+function AntigravityIcon({ className = "h-10 w-10" }: { className?: string }) {
   return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" aria-label="Antigravity">
+    <svg className={className} viewBox="0 0 36 36" fill="none" aria-label="Antigravity">
       <defs>
-        <linearGradient id="gnAgGrad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#60a5fa" />
-          <stop offset="50%" stopColor="#c084fc" />
-          <stop offset="100%" stopColor="#f472b6" />
+        <linearGradient id="gnAgGrad" x1="4" y1="4" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#38bdf8" />
+          <stop offset="45%" stopColor="#818cf8" />
+          <stop offset="80%" stopColor="#ec4899" />
+          <stop offset="100%" stopColor="#fb923c" />
         </linearGradient>
       </defs>
-      <path d="M12 2.5L4.5 20.5H8.8L12 12.2L15.2 20.5H19.5L12 2.5Z" fill="url(#gnAgGrad)" />
-      <circle cx="12" cy="17.5" r="2.1" fill="#f97316" />
+      <path
+        d="M18 4.5C19.2 4.5 20.1 5.2 20.6 6.4L30.2 28.4C30.8 29.8 29.8 31.3 28.3 31.3H23.8C22.9 31.3 22.1 30.7 21.8 29.9L19.9 24.8H16.1L14.2 29.9C13.9 30.7 13.1 31.3 12.2 31.3H7.7C6.2 31.3 5.2 29.8 5.8 28.4L15.4 6.4C15.9 5.2 16.8 4.5 18 4.5ZM18 12.6L16.3 18.6H19.7L18 12.6Z"
+        fill="url(#gnAgGrad)"
+      />
+      <circle cx="18" cy="24.5" r="2.6" fill="#22c55e" />
     </svg>
   )
 }
@@ -593,16 +597,16 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
               </button>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-center">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
               {/* Left Column — Ad-Matched Value Proposition */}
               <div className="lg:col-span-6 space-y-4 sm:space-y-5">
                 <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#161930] border border-purple-400/25 text-[11px] sm:text-xs text-slate-200 font-medium max-w-full">
                   <span className="h-2 w-2 rounded-full bg-[#22c55e] gn-dot-pulse shrink-0" />
-                  <span className="truncate">1-Prompt System · Claude, Gemini &amp; Antigravity</span>
+                  <span className="truncate">Works With Any AI Tool · Free Gemini ₹0/mo Supported</span>
                 </div>
 
                 <h1
-                  className="text-[28px] sm:text-[44px] lg:text-[50px] font-semibold leading-[1.09] tracking-[-1px] sm:tracking-[-1.2px] text-white"
+                  className="text-[27px] sm:text-[44px] lg:text-[50px] font-semibold leading-[1.09] tracking-[-0.8px] sm:tracking-[-1.2px] text-white"
                   style={{ fontFamily: "var(--gn-fh)" }}
                 >
                   Create Viral 60fps AI Reels Without Hiring a{" "}
@@ -624,31 +628,6 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
                 <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-xl">
                   Bina editor hire kiye viral 3D &amp; motion reels banao — sirf 1 prompt mein script, AI voiceover, 60fps scenes, captions aur SFX ready.
                 </p>
-
-                {/* 4-Tool Compatibility Strip */}
-                <div className="space-y-2">
-                  <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-medium">
-                    <span className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-[#101223] border border-purple-400/30 text-white flex items-center gap-1.5">
-                      <img src="/images/ai-reel-system/claude-logo.webp" alt="Claude" width={14} height={14} decoding="sync" className="h-3.5 w-3.5 object-contain" />
-                      Claude
-                    </span>
-                    <span className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-[#101223] border border-purple-400/30 text-white flex items-center gap-1.5">
-                      <img src="/images/ai-reel-system/gemini-logo.webp" alt="Google Gemini" width={14} height={14} decoding="sync" className="h-3.5 w-3.5 object-contain" />
-                      Google Gemini (Free)
-                    </span>
-                    <span className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-[#101223] border border-purple-400/30 text-white flex items-center gap-1.5">
-                      <AntigravityIcon className="h-3.5 w-3.5 shrink-0" />
-                      Antigravity
-                    </span>
-                    <span className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-[#101223] border border-purple-400/30 text-white flex items-center gap-1.5">
-                      <img src="/images/ai-reel-system/muse-mascot.webp" alt="Meta Muse" width={16} height={16} decoding="sync" className="h-4 w-4 object-contain" />
-                      Meta Muse
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-emerald-300 font-medium">
-                    ✓ No paid AI subscription required (runs smoothly on Free Gemini ₹0/mo too)
-                  </p>
-                </div>
 
                 {/* Pricing Line */}
                 <div className="flex flex-wrap items-center gap-3 pt-0.5">
@@ -673,19 +652,20 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
                     Get AI Reel System — ₹{price}
                   </button>
                   <a
-                    href="#proof"
-                    className="gn-btn-secondary w-full sm:w-auto px-6 py-3.5 sm:py-4 text-sm sm:text-base inline-flex items-center justify-center min-h-[46px]"
+                    href="#walkthrough"
+                    className="gn-btn-secondary w-full sm:w-auto px-6 py-3.5 sm:py-4 text-sm sm:text-base inline-flex items-center justify-center gap-2 min-h-[46px]"
                   >
-                    Watch Viral 3D Reels
+                    <Play className="h-4 w-4 text-pink-300 fill-pink-300" />
+                    Watch How It Works (1:13)
                   </a>
                 </div>
 
                 {/* Social Proof Pill */}
                 <div className="inline-flex items-center gap-3 pt-1">
                   <div className="flex -space-x-2 shrink-0">
-                    <img src={MEDIA.avatars.anjali} alt="Creator" className="h-8 w-8 rounded-full object-cover border-2 border-[#070811]" />
-                    <img src={MEDIA.avatars.abhinav} alt="Creator" className="h-8 w-8 rounded-full object-cover border-2 border-[#070811]" />
-                    <img src={MEDIA.avatars.aditya} alt="Creator" className="h-8 w-8 rounded-full object-cover border-2 border-[#070811]" />
+                    <img src={MEDIA.avatars.anjali} alt="Creator" width={32} height={32} className="h-8 w-8 rounded-full object-cover border-2 border-[#070811]" />
+                    <img src={MEDIA.avatars.abhinav} alt="Creator" width={32} height={32} className="h-8 w-8 rounded-full object-cover border-2 border-[#070811]" />
+                    <img src={MEDIA.avatars.aditya} alt="Creator" width={32} height={32} className="h-8 w-8 rounded-full object-cover border-2 border-[#070811]" />
                   </div>
                   <div className="text-xs sm:text-sm text-slate-200">
                     <strong className="text-white">4.92/5</strong>{" "}
@@ -694,65 +674,77 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
                 </div>
               </div>
 
-              {/* Right Column — Hero Video + 4 Ad-Match 9:16 Visual Strip + AI Strip + Unified Offer */}
+              {/* Right Column — "MAKE WITH ANY AI TOOL" Clear 4-Logo Visual Showcase + What You Get */}
               <div className="lg:col-span-6 space-y-3 sm:space-y-3.5 w-full">
-                <div className="rounded-2xl border border-purple-400/30 overflow-hidden shadow-2xl bg-[#101223]">
-                  <div className="px-3.5 sm:px-4 py-2 sm:py-2.5 border-b border-white/10 bg-[#161930] flex items-center justify-between text-[11px] text-slate-300">
-                    <div className="flex items-center gap-1.5">
-                      <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]" />
-                      <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]" />
-                      <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]" />
-                    </div>
-                    <span className="truncate mx-2" style={{ fontFamily: "var(--gn-m)" }}>ai-reel-system · how-it-works.mp4</span>
-                    <span className="text-pink-300 font-semibold shrink-0">1:13</span>
+                <div className="rounded-2xl border border-purple-400/35 overflow-hidden shadow-2xl bg-[#101223]">
+                  <div className="px-3.5 sm:px-4 py-2.5 border-b border-white/10 bg-[#161930] flex items-center justify-between gap-2">
+                    <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-white" style={{ fontFamily: "var(--gn-m)" }}>
+                      Make With Any AI Tool
+                    </span>
+                    <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-[10px] sm:text-[11px] font-bold shrink-0">
+                      ₹0/MO FREE PLAN READY
+                    </span>
                   </div>
 
-                  <div className="relative aspect-video bg-black">
-                    {activeVideoKey === "hero" ? (
-                      <video
-                        src={MEDIA.heroVideo}
-                        poster={MEDIA.heroPoster}
-                        autoPlay
-                        playsInline
-                        controls
-                        onEnded={() => setActiveVideoKey(null)}
-                        onPause={() => setActiveVideoKey(null)}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => toggleVideoKey("hero")}
-                        aria-label="Watch Intro & How It Works (1:13)"
-                        className="absolute inset-0 flex flex-col items-center justify-center cursor-pointer group overflow-hidden"
-                      >
-                        <img
-                          src={MEDIA.heroPoster}
-                          alt="AI Reel System Official Intro & How It Works Thumbnail"
-                          width={960}
-                          height={540}
-                          loading="eager"
-                          fetchPriority="high"
-                          decoding="sync"
-                          className="absolute inset-0 w-full h-full object-cover"
-                        />
-                        <div className="absolute inset-0 bg-black/20 group-hover:bg-black/10 transition-colors" />
-                        <div className="relative z-10 flex flex-col items-center px-3">
-                          <div className="h-14 w-14 sm:h-16 sm:w-16 rounded-full gn-brand-grad group-hover:scale-110 transition-transform flex items-center justify-center shadow-[0_0_34px_rgba(236,72,153,0.85)]">
-                            <Play className="h-6 w-6 sm:h-7 sm:w-7 text-white fill-white ml-1" />
-                          </div>
-                          <span className="mt-2.5 sm:mt-3 px-3.5 sm:px-4 py-1 sm:py-1.5 rounded-full bg-black/85 border border-white/25 text-[11px] sm:text-xs font-semibold text-white shadow-lg">
-                            ▶ Watch Intro &amp; How It Works · 1:13
-                          </span>
+                  {/* 2x2 Big Clear Logos for Claude, Gemini, Antigravity & Meta Muse */}
+                  <div className="p-3.5 sm:p-5 space-y-3.5">
+                    <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+                      <div className="rounded-xl bg-[#090b16] border border-purple-400/25 p-3 sm:p-3.5 flex items-center gap-2.5 sm:gap-3">
+                        <div className="h-11 w-11 sm:h-12 sm:w-12 rounded-xl bg-[#151830] border border-white/10 flex items-center justify-center shrink-0">
+                          <img src="/images/ai-reel-system/claude-logo.webp" alt="Claude Logo" width={36} height={36} decoding="sync" className="h-7 w-7 sm:h-8 sm:w-8 object-contain" />
                         </div>
-                      </button>
-                    )}
+                        <div className="min-w-0">
+                          <div className="text-xs sm:text-sm font-bold text-white truncate">Claude</div>
+                          <div className="text-[10px] sm:text-[11px] text-slate-400 truncate">Desktop &amp; Web</div>
+                        </div>
+                      </div>
+
+                      <div className="rounded-xl bg-[#090b16] border border-emerald-400/30 p-3 sm:p-3.5 flex items-center gap-2.5 sm:gap-3">
+                        <div className="h-11 w-11 sm:h-12 sm:w-12 rounded-xl bg-[#151830] border border-white/10 flex items-center justify-center shrink-0">
+                          <img src="/images/ai-reel-system/gemini-logo.webp" alt="Google Gemini Logo" width={36} height={36} decoding="sync" className="h-8 w-8 sm:h-9 sm:w-9 object-contain" />
+                        </div>
+                        <div className="min-w-0">
+                          <div className="text-xs sm:text-sm font-bold text-white truncate">Google Gemini</div>
+                          <div className="text-[10px] sm:text-[11px] font-semibold text-emerald-300 truncate">Free Plan (₹0)</div>
+                        </div>
+                      </div>
+
+                      <div className="rounded-xl bg-[#090b16] border border-purple-400/25 p-3 sm:p-3.5 flex items-center gap-2.5 sm:gap-3">
+                        <div className="h-11 w-11 sm:h-12 sm:w-12 rounded-xl bg-[#151830] border border-white/10 flex items-center justify-center shrink-0">
+                          <AntigravityIcon className="h-8 w-8 sm:h-9 sm:w-9" />
+                        </div>
+                        <div className="min-w-0">
+                          <div className="text-xs sm:text-sm font-bold text-white truncate">Antigravity</div>
+                          <div className="text-[10px] sm:text-[11px] text-purple-200 truncate">AI Studio IDE</div>
+                        </div>
+                      </div>
+
+                      <div className="rounded-xl bg-[#090b16] border border-pink-400/30 p-3 sm:p-3.5 flex items-center gap-2.5 sm:gap-3">
+                        <div className="h-11 w-11 sm:h-12 sm:w-12 rounded-xl bg-[#151830] border border-white/10 flex items-center justify-center shrink-0">
+                          <img src="/images/ai-reel-system/muse-mascot.webp" alt="Meta Muse Logo" width={40} height={46} decoding="sync" className="h-9 w-9 sm:h-10 sm:w-10 object-contain gn-3d-float" />
+                        </div>
+                        <div className="min-w-0">
+                          <div className="text-xs sm:text-sm font-bold text-white truncate">Meta Muse</div>
+                          <div className="text-[10px] sm:text-[11px] text-pink-200 truncate">Trending Free AI</div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Zero-Confusion Deliverables Summary */}
+                    <div className="rounded-xl bg-[#090b16] border border-white/10 p-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-200">
+                      <span className="font-semibold text-white">What you get (₹{price}):</span>
+                      <div className="flex flex-wrap items-center gap-1.5 text-[10px] sm:text-[11px]">
+                        <span className="px-2 py-0.5 rounded-md bg-[#161930] border border-purple-400/25 text-pink-200">AI Skill Pack</span>
+                        <span className="px-2 py-0.5 rounded-md bg-[#161930] border border-purple-400/25 text-pink-200">Phone + PC Guides</span>
+                        <span className="px-2 py-0.5 rounded-md bg-[#161930] border border-purple-400/25 text-pink-200">5 Languages</span>
+                      </div>
+                    </div>
                   </div>
 
-                  {/* Ad Visual Continuity Strip — 4 Reel Style Thumbnails Below Hero Frame */}
+                  {/* Ad Visual Continuity Strip — 4 Reel Style Previews */}
                   <a
                     href="#proof"
-                    className="grid grid-cols-4 gap-1.5 p-2 bg-[#0b0d1b] border-t border-white/10 hover:bg-[#12152b] transition-colors"
+                    className="grid grid-cols-4 gap-1.5 p-2 bg-[#070914] border-t border-white/10 hover:bg-[#12152b] transition-colors"
                   >
                     {HERO_STYLE_THUMBS.map((thumb) => (
                       <div key={thumb.label} className="relative rounded-lg overflow-hidden aspect-[16/10] bg-black border border-white/10">
@@ -765,7 +757,7 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
                           decoding="async"
                           className="w-full h-full object-cover opacity-90"
                         />
-                        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/45 to-transparent px-1.5 py-1 text-[9px] sm:text-[10px] font-semibold text-white text-center truncate">
+                        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/45 to-transparent px-1 py-1 text-[9px] sm:text-[10px] font-semibold text-white text-center truncate">
                           {thumb.label}
                         </div>
                       </div>
@@ -773,30 +765,7 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
                   </a>
                 </div>
 
-                {/* Universal 4-Engine Banner (Claude + Gemini + Antigravity + Meta Muse) */}
-                <div className="rounded-2xl bg-gradient-to-r from-[#12142a] via-[#181736] to-[#12142a] border border-purple-400/30 p-3 sm:p-3.5 flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                    <div className="flex items-center gap-1.5 shrink-0 bg-[#070811]/70 px-2.5 py-1.5 rounded-xl border border-white/10">
-                      <img src="/images/ai-reel-system/claude-logo.webp" alt="Claude Logo" width={24} height={24} className="h-5 w-5 sm:h-6 sm:w-6 object-contain" />
-                      <img src="/images/ai-reel-system/gemini-logo.webp" alt="Google Gemini Logo" width={24} height={24} className="h-5 w-5 sm:h-6 sm:w-6 object-contain" />
-                      <AntigravityIcon className="h-5 w-5 sm:h-6 sm:w-6 shrink-0" />
-                      <img src="/images/ai-reel-system/muse-mascot.webp" alt="Meta Muse Mascot" width={28} height={28} className="h-6 w-6 sm:h-7 sm:w-7 object-contain gn-3d-float" />
-                    </div>
-                    <div className="min-w-0">
-                      <div className="text-xs sm:text-sm font-semibold text-white truncate">
-                        Claude · Gemini · Antigravity · Muse
-                      </div>
-                      <div className="text-[11px] text-slate-300 truncate">
-                        Free Gemini tier supported · ₹0/mo AI
-                      </div>
-                    </div>
-                  </div>
-                  <span className="shrink-0 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-[10px] sm:text-[11px] font-bold">
-                    ALL 4 ENGINES
-                  </span>
-                </div>
-
-                {/* Unified Coupon & Offer Strip (No Conflicting Timers) */}
+                {/* Unified Coupon & Offer Strip */}
                 <div className="rounded-2xl bg-[#101223] border border-purple-400/25 p-3 sm:p-4 flex items-center justify-between gap-2.5">
                   <div className="flex items-center gap-2">
                     <span className="px-2.5 py-1 rounded-lg bg-white text-[#070811] font-bold text-xs tracking-wider" style={{ fontFamily: "var(--gn-m)" }}>
@@ -842,24 +811,24 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
                   </span>
                   <span className="text-lg sm:text-xl font-bold text-rose-400 line-through">₹30,000/mo</span>
                 </div>
-                <div className="grid grid-cols-3 gap-2 text-center text-[11px] sm:text-xs">
-                  <div className="p-2.5 sm:p-3 rounded-xl bg-[#070811] border border-white/10">
-                    <div className="text-sm font-bold text-white mb-0.5">₹1,000/reel</div>
+                <div className="grid grid-cols-3 gap-1.5 sm:gap-2 text-center text-[10px] sm:text-xs">
+                  <div className="p-2 sm:p-3 rounded-xl bg-[#070811] border border-white/10">
+                    <div className="text-xs sm:text-sm font-bold text-white mb-0.5">₹1,000/reel</div>
                     <div className="text-slate-400">Base Cost</div>
                   </div>
-                  <div className="p-2.5 sm:p-3 rounded-xl bg-[#070811] border border-white/10">
-                    <div className="text-sm font-bold text-white mb-0.5">+₹400 / +₹600</div>
+                  <div className="p-2 sm:p-3 rounded-xl bg-[#070811] border border-white/10">
+                    <div className="text-xs sm:text-sm font-bold text-white mb-0.5">+₹400 / ₹600</div>
                     <div className="text-slate-400">Revisions &amp; Rush</div>
                   </div>
-                  <div className="p-2.5 sm:p-3 rounded-xl bg-[#070811] border border-white/10">
-                    <div className="text-sm font-bold text-white mb-0.5">3–4 Days</div>
+                  <div className="p-2 sm:p-3 rounded-xl bg-[#070811] border border-white/10">
+                    <div className="text-xs sm:text-sm font-bold text-white mb-0.5">3–4 Days</div>
                     <div className="text-slate-400">Delivery Wait</div>
                   </div>
                 </div>
               </div>
 
               {/* GrabNext AI Reel System Card */}
-              <div className="rounded-2xl bg-gradient-to-br from-purple-600/20 via-pink-500/10 to-[#161930] border border-purple-400/50 p-5 sm:p-6 flex flex-col justify-between space-y-4 sm:space-y-5 shadow-xl relative overflow-hidden">
+              <div className="rounded-2xl bg-gradient-to-br from-purple-600/20 via-pink-500/10 to-[#161930] border border-purple-400/50 p-4 sm:p-6 flex flex-col justify-between space-y-4 sm:space-y-5 shadow-xl relative overflow-hidden">
                 <div className="flex items-center justify-between gap-2">
                   <div className="inline-flex items-center gap-1.5">
                     <img src="/images/ai-reel-system/claude-logo.webp" alt="Claude" width={16} height={16} loading="lazy" decoding="async" className="h-4 w-4 object-contain" />
@@ -870,19 +839,19 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
                       AI REEL SYSTEM
                     </span>
                   </div>
-                  <span className="text-lg sm:text-xl font-bold text-emerald-400">₹{price} One-Time</span>
+                  <span className="text-base sm:text-xl font-bold text-emerald-400">₹{price} One-Time</span>
                 </div>
-                <div className="grid grid-cols-3 gap-2 text-center text-[11px] sm:text-xs font-medium">
-                  <div className="p-2.5 sm:p-3 rounded-xl bg-[#070811]/80 border border-purple-400/30">
-                    <div className="text-sm font-bold text-emerald-300 mb-0.5">4 Engines</div>
-                    <div className="text-white">Claude · Gemini · AG</div>
+                <div className="grid grid-cols-3 gap-1.5 sm:gap-2 text-center text-[10px] sm:text-xs font-medium">
+                  <div className="p-2 sm:p-3 rounded-xl bg-[#070811]/80 border border-purple-400/30">
+                    <div className="text-xs sm:text-sm font-bold text-emerald-300 mb-0.5">4 Engines</div>
+                    <div className="text-white">Any AI Tool</div>
                   </div>
-                  <div className="p-2.5 sm:p-3 rounded-xl bg-[#070811]/80 border border-purple-400/30">
-                    <div className="text-sm font-bold text-emerald-300 mb-0.5">Minutes</div>
+                  <div className="p-2 sm:p-3 rounded-xl bg-[#070811]/80 border border-purple-400/30">
+                    <div className="text-xs sm:text-sm font-bold text-emerald-300 mb-0.5">Minutes</div>
                     <div className="text-white">Instant 60fps</div>
                   </div>
-                  <div className="p-2.5 sm:p-3 rounded-xl bg-[#070811]/80 border border-purple-400/30">
-                    <div className="text-sm font-bold text-emerald-300 mb-0.5">Unlimited</div>
+                  <div className="p-2 sm:p-3 rounded-xl bg-[#070811]/80 border border-purple-400/30">
+                    <div className="text-xs sm:text-sm font-bold text-emerald-300 mb-0.5">Unlimited</div>
                     <div className="text-white">1-Prompt Edits</div>
                   </div>
                 </div>
@@ -973,6 +942,73 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
               <button type="button" onClick={handleBuy} className="gn-btn-primary w-full sm:w-auto px-8 py-4 text-sm sm:text-base cursor-pointer">
                 Start Saving ₹30,000/mo Now — ₹{price}
               </button>
+            </div>
+          </div>
+        </section>
+
+        {/* 3.5 FULL SYSTEM WALKTHROUGH VIDEO (SHIFTED FROM HERO FOR ZERO CONFUSION) */}
+        <section id="walkthrough" className="gn-cv-section w-full border-b border-white/10 py-10 sm:py-14">
+          <div className="max-w-[920px] mx-auto px-4 sm:px-[30px] space-y-5">
+            <div className="text-center space-y-1.5">
+              <p className="text-xs uppercase tracking-[2.5px] gn-text-grad font-bold" style={{ fontFamily: "var(--gn-fh)" }}>
+                Official Walkthrough · 1:13
+              </p>
+              <h2 className="text-2xl sm:text-[34px] font-semibold text-white" style={{ fontFamily: "var(--gn-fh)" }}>
+                See how 1 prompt builds your full reel
+              </h2>
+            </div>
+
+            <div className="rounded-2xl border border-purple-400/30 overflow-hidden shadow-2xl bg-[#101223]">
+              <div className="px-3.5 sm:px-4 py-2 sm:py-2.5 border-b border-white/10 bg-[#161930] flex items-center justify-between text-[11px] text-slate-300">
+                <div className="flex items-center gap-1.5">
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]" />
+                </div>
+                <span className="truncate mx-2" style={{ fontFamily: "var(--gn-m)" }}>ai-reel-system · how-it-works.mp4</span>
+                <span className="text-pink-300 font-semibold shrink-0">1:13</span>
+              </div>
+
+              <div className="relative aspect-video bg-black">
+                {activeVideoKey === "hero" ? (
+                  <video
+                    src={MEDIA.heroVideo}
+                    poster={MEDIA.heroPoster}
+                    autoPlay
+                    playsInline
+                    controls
+                    onEnded={() => setActiveVideoKey(null)}
+                    onPause={() => setActiveVideoKey(null)}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => toggleVideoKey("hero")}
+                    aria-label="Watch Intro & How It Works (1:13)"
+                    className="absolute inset-0 flex flex-col items-center justify-center cursor-pointer group overflow-hidden"
+                  >
+                    <img
+                      src={MEDIA.heroPoster}
+                      alt="AI Reel System Official Intro & How It Works Thumbnail"
+                      width={960}
+                      height={540}
+                      loading="lazy"
+                      decoding="async"
+                      className="absolute inset-0 w-full h-full object-cover"
+                    />
+                    <div className="absolute inset-0 bg-black/20 group-hover:bg-black/10 transition-colors" />
+                    <div className="relative z-10 flex flex-col items-center px-3">
+                      <div className="h-14 w-14 sm:h-16 sm:w-16 rounded-full gn-brand-grad group-hover:scale-110 transition-transform flex items-center justify-center shadow-[0_0_34px_rgba(236,72,153,0.85)]">
+                        <Play className="h-6 w-6 sm:h-7 sm:w-7 text-white fill-white ml-1" />
+                      </div>
+                      <span className="mt-2.5 sm:mt-3 px-3.5 sm:px-4 py-1 sm:py-1.5 rounded-full bg-black/85 border border-white/25 text-[11px] sm:text-xs font-semibold text-white shadow-lg">
+                        ▶ Watch Full System Demo · 1:13
+                      </span>
+                    </div>
+                  </button>
+                )}
+              </div>
             </div>
           </div>
         </section>
@@ -1104,29 +1140,30 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
               </h2>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
               {WHO_FOR_CARDS.map((card) => (
                 <div
                   key={card.title}
                   className="group rounded-2xl bg-[#101223] border border-purple-400/25 overflow-hidden flex flex-col shadow-lg hover:border-pink-400/50 transition-colors"
                 >
-                  <div className="relative h-44 sm:h-48 w-full overflow-hidden bg-[#0b0d19]">
+                  <div className="relative h-28 sm:h-48 w-full overflow-hidden bg-[#0b0d19]">
                     <img
                       src={card.img}
                       alt={card.title}
                       loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#101223] via-transparent to-transparent opacity-90" />
-                    <span className="absolute bottom-2.5 left-3 px-2.5 py-1 rounded-full bg-black/75 border border-purple-400/35 text-[11px] font-semibold text-pink-200 backdrop-blur-sm">
+                    <span className="absolute bottom-2 left-2 sm:bottom-2.5 sm:left-3 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-black/75 border border-purple-400/35 text-[9px] sm:text-[11px] font-semibold text-pink-200 backdrop-blur-sm max-w-[90%] truncate">
                       {card.badge}
                     </span>
                   </div>
-                  <div className="p-4 sm:p-5 space-y-1.5 flex-1 flex flex-col justify-between">
-                    <h3 className="text-base font-semibold text-white leading-snug" style={{ fontFamily: "var(--gn-fh)" }}>
+                  <div className="p-3 sm:p-5 space-y-1 sm:space-y-1.5 flex-1 flex flex-col justify-between">
+                    <h3 className="text-xs sm:text-base font-semibold text-white leading-snug" style={{ fontFamily: "var(--gn-fh)" }}>
                       {card.title}
                     </h3>
-                    <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">{card.desc}</p>
+                    <p className="text-[11px] sm:text-sm text-slate-300 leading-relaxed">{card.desc}</p>
                   </div>
                 </div>
               ))}
@@ -1365,9 +1402,9 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
                   What creators &amp; editors say after setup
                 </h3>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="flex overflow-x-auto snap-x snap-mandatory gap-3 pb-2 -mx-4 px-4 gn-no-scrollbar md:mx-0 md:px-0 md:grid md:grid-cols-3 md:gap-4 md:overflow-visible">
                 {WRITTEN_REVIEWS.map((rev) => (
-                  <div key={rev.name} className="rounded-2xl bg-[#101223] border border-purple-400/25 p-5 flex flex-col justify-between space-y-4">
+                  <div key={rev.name} className="shrink-0 w-[82vw] max-w-[320px] md:w-full md:max-w-none snap-center rounded-2xl bg-[#101223] border border-purple-400/25 p-4 sm:p-5 flex flex-col justify-between space-y-4">
                     <div className="space-y-2.5">
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-[#facc15] text-xs tracking-wide">★★★★★</span>
