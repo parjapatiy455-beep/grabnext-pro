@@ -21,6 +21,7 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
   const { addToCart } = useCart()
   const [added, setAdded] = useState(false)
   const [imgIdx, setImgIdx] = useState(0)
+  const [failedAll, setFailedAll] = useState(false)
   const [fade, setFade] = useState(true)
   const [isOpening, setIsOpening] = useState(false)
   const timerRef = useRef<NodeJS.Timeout | null>(null)
@@ -46,9 +47,16 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
   })()
 
   const isValidUrl = (url: string) => url && (url.startsWith("http") || url.startsWith("/"))
-  const currentImg = images[imgIdx] && isValidUrl(images[imgIdx])
+  const placeholderUrl = `/placeholder.svg?height=200&width=300&query=${encodeURIComponent(product?.category || "product")}`
+  const candidateImg = !failedAll && images[imgIdx] && isValidUrl(images[imgIdx])
     ? normalizeImageUrl(images[imgIdx])
-    : `/placeholder.svg?height=200&width=300&query=${encodeURIComponent(product?.category || "product")}`
+    : placeholderUrl
+  const currentImg = candidateImg
+
+  useEffect(() => {
+    setImgIdx(0)
+    setFailedAll(false)
+  }, [product.id, p.imageUrl])
 
   // Smooth crossfade: set fade=false before switching, then switch and back to true
   const switchTo = (newIdx: number) => {
@@ -141,7 +149,15 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
             loading={priority ? "eager" : "lazy"}
             fetchPriority={priority ? "high" : "auto"}
             onError={(e) => {
-              e.currentTarget.src = `/placeholder.svg?height=200&width=300&query=${encodeURIComponent(product?.category || "product")}`
+              if (imgIdx + 1 < images.length) {
+                setImgIdx((i) => i + 1)
+                return
+              }
+              if (!failedAll) {
+                setFailedAll(true)
+              } else {
+                e.currentTarget.onerror = null
+              }
             }}
             className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-105"
             style={{

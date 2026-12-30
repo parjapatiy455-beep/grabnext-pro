@@ -4,18 +4,68 @@
  * to local Cloudflare CDN static assets under `/products/...`.
  */
 
-const VERCEL_BLOB_REGEX = /https?:\/\/[a-zA-Z0-9_\-\.]+\.public\.blob\.vercel-storage\.com\/products\/([a-zA-Z0-9_\-\.]+)/g
+const VERCEL_BLOB_PRODUCTS_REGEX = /^https?:\/\/[a-zA-Z0-9_\-\.]+\.public\.blob\.vercel-storage\.com\/products\/(.+)$/i
+
+const LEGACY_PUBLIC_PRODUCT_FILES = new Set([
+  '1789566826810-banner-bb83b99c-0003-4dd8-8793-b9f309a40aea.webp',
+  '1789566897885-product-420947b0.webp',
+  '1789566904882-product-8a006080.webp',
+  '1789566914587-product-e4c207e2.webp',
+  '1789566919633-product-41acf0e8.webp',
+  '1789566923095-product-c5c2cd16.webp',
+  '1789566925323-product-f719c5da.webp',
+  '1789566931150-product-fa5149d2.webp',
+  '1789566940417-product-b62fe78c.webp',
+  '1789566947867-product-cf1b233a.webp',
+  '1789566953612-product-a592f166.png',
+  '1789566962818-product-56c27d2c.webp',
+  '1789566972322-product-6ae9d21d.webp',
+  '1791267752725-GrabNext_CorelDRAW_2026_Promo_Box.webp',
+  '1794300965363-starter-2026-16-10-08-10-6.webp',
+  '1794588010641-1000052509.webp',
+  '1794588147235-1000052509.webp',
+  '1794620987454-1000052550.webp',
+  '1794910408954-user_feedback_.webp',
+  '1794910433034-user_feedback_2.webp',
+  '1794910741174-capcut_pro_.webp',
+  'AI Reel System logo.webp',
+])
 
 export function normalizeImageUrl(url: string | null | undefined): string {
   if (!url || typeof url !== 'string') return ''
-  const trimmed = url.trim()
+  let trimmed = url.trim().replace(/^["']+|["']+$/g, '')
   if (!trimmed) return ''
-  
-  // Replace vercel blob domain with local /products path
-  return trimmed.replace(
-    /https?:\/\/[a-zA-Z0-9_\-\.]+\.public\.blob\.vercel-storage\.com\/products\//g,
-    '/products/'
-  )
+
+  // Only rewrite Vercel Blob URLs to local `/products/...` if that exact static asset exists in `public/products/`
+  const blobMatch = trimmed.match(VERCEL_BLOB_PRODUCTS_REGEX)
+  if (blobMatch && blobMatch[1]) {
+    const rawName = blobMatch[1].split('?')[0]
+    let decodedName = rawName
+    try {
+      decodedName = decodeURIComponent(rawName)
+    } catch {}
+    if (LEGACY_PUBLIC_PRODUCT_FILES.has(decodedName) || LEGACY_PUBLIC_PRODUCT_FILES.has(rawName)) {
+      return `/products/${encodeURIComponent(decodedName).replace(/%2F/gi, '/')}`
+    }
+    return trimmed
+  }
+
+  // Normalize same-origin production URLs to relative paths so assets work across prod, previews & localhost
+  if (/^https?:\/\/(www\.)?grabnext\.(pages\.dev|in|com)\//i.test(trimmed)) {
+    trimmed = trimmed.replace(/^https?:\/\/(www\.)?grabnext\.(pages\.dev|in|com)/i, '')
+  }
+
+  // Normalize bare local product paths missing leading slash
+  if (trimmed.startsWith('products/') || trimmed.startsWith('images/')) {
+    trimmed = `/${trimmed}`
+  }
+
+  // Encode raw spaces in local paths safely
+  if (trimmed.startsWith('/') && trimmed.includes(' ')) {
+    trimmed = trimmed.replace(/ /g, '%20')
+  }
+
+  return trimmed
 }
 
 export function normalizeImageArray(images: any): string[] {
@@ -37,8 +87,16 @@ export function normalizeImageArray(images: any): string[] {
 export function normalizeHtmlContent(html: string | null | undefined): string {
   if (!html || typeof html !== 'string') return ''
   let out = html.replace(
-    /https?:\/\/[a-zA-Z0-9_\-\.]+\.public\.blob\.vercel-storage\.com\/products\//g,
-    '/products/'
+    /https?:\/\/[a-zA-Z0-9_\-\.]+\.public\.blob\.vercel-storage\.com\/products\/([^\s"'<>]+)/gi,
+    (fullMatch, rawName) => {
+      const cleanName = String(rawName).split('?')[0]
+      let decoded = cleanName
+      try { decoded = decodeURIComponent(cleanName) } catch {}
+      if (LEGACY_PUBLIC_PRODUCT_FILES.has(decoded) || LEGACY_PUBLIC_PRODUCT_FILES.has(cleanName)) {
+        return `/products/${encodeURIComponent(decoded)}`
+      }
+      return fullMatch
+    }
   )
 
   // If admin pasted a complete HTML document (<!DOCTYPE html> / <html> / <body>),

@@ -267,6 +267,12 @@ export function AdminProductForm({ mode, productId }: ProductFormProps) {
     }
 
     const removeImage = (idx: number) => setForm(f => ({ ...f, images: f.images.filter((_, i) => i !== idx) }))
+    const makeMainImage = (idx: number) => setForm(f => {
+        if (idx <= 0 || idx >= f.images.length) return f
+        const next = [...f.images]
+        const [picked] = next.splice(idx, 1)
+        return { ...f, images: [picked, ...next] }
+    })
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
@@ -681,8 +687,16 @@ export function AdminProductForm({ mode, productId }: ProductFormProps) {
                                         <div key={i} className="relative group rounded-xl overflow-hidden border border-gray-100 aspect-square bg-slate-50 transition-all hover:ring-2 hover:ring-primary/20">
                                             <img src={url} alt={`Image ${i + 1}`} className="w-full h-full object-contain p-2" />
                                             <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-all" />
-                                            {i === 0 && (
+                                            {i === 0 ? (
                                                 <div className="absolute top-2 left-2 bg-primary text-white text-[9px] font-bold px-2 py-0.5 rounded shadow-sm uppercase tracking-wider">Main</div>
+                                            ) : (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => makeMainImage(i)}
+                                                    className="absolute top-2 left-2 bg-slate-900/85 hover:bg-primary text-white text-[9px] font-bold px-2 py-0.5 rounded shadow-sm uppercase tracking-wider opacity-0 group-hover:opacity-100 transition-all cursor-pointer"
+                                                >
+                                                    Set Main
+                                                </button>
                                             )}
                                             <button
                                                 type="button"

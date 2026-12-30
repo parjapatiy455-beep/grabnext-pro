@@ -162,7 +162,12 @@ function ProductForm({
         <div className="mt-1 border-2 border-dashed border-gray-200 rounded-xl p-4 flex flex-col items-center gap-3">
           {preview ? (
             <div className="relative w-32 h-32">
-              <Image src={preview} alt="preview" fill className="object-contain rounded-lg" />
+              <img
+                src={preview.startsWith("products/") || preview.startsWith("images/") ? `/${preview}` : preview}
+                alt="preview"
+                onError={(e) => { e.currentTarget.src = "/placeholder.svg" }}
+                className="w-full h-full object-contain rounded-lg"
+              />
             </div>
           ) : (
             <div className="w-32 h-32 bg-gray-100 rounded-lg flex items-center justify-center">
