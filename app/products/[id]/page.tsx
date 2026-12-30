@@ -2,7 +2,7 @@ export const runtime = 'edge'
 export const dynamic = 'force-dynamic'
 import { cache } from 'react'
 import { Metadata, ResolvingMetadata } from 'next'
-import { notFound } from 'next/navigation'
+import { notFound, redirect } from 'next/navigation'
 import { executeQuery } from '@/lib/db'
 import { ProductDetailView } from './product-detail-view'
 import { LandingPageView } from './landing-page-view'
@@ -245,6 +245,12 @@ export async function generateMetadata(
 }
 
 export default async function Page({ params, searchParams }: Props) {
+    let decodedId = params.id
+    try { decodedId = decodeURIComponent(params.id) } catch {}
+    if (decodedId.toLowerCase() === 'ai reel system logo.webp') {
+        redirect('/products/ai-reel-system-logo.webp')
+    }
+
     let product = await getProduct(params.id)
     if (!product && (params.id === 'ai-reel-system' || params.id === 'ai-reels-system' || params.id === 'ai-reel-system-bundle')) {
         product = await getAiReelProduct()

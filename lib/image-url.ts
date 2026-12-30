@@ -28,13 +28,18 @@ const LEGACY_PUBLIC_PRODUCT_FILES = new Set([
   '1794910408954-user_feedback_.webp',
   '1794910433034-user_feedback_2.webp',
   '1794910741174-capcut_pro_.webp',
-  'AI Reel System logo.webp',
+  'ai-reel-system-logo.webp',
 ])
 
 export function normalizeImageUrl(url: string | null | undefined): string {
   if (!url || typeof url !== 'string') return ''
   let trimmed = url.trim().replace(/^["']+|["']+$/g, '')
   if (!trimmed) return ''
+
+  // Map legacy spaced filename `AI Reel System logo.webp` to URL-safe static path on Cloudflare Pages
+  if (/ai(%20| )reel(%20| )system(%20| )logo\.webp$/i.test(trimmed)) {
+    return '/products/ai-reel-system-logo.webp'
+  }
 
   // Only rewrite Vercel Blob URLs to local `/products/...` if that exact static asset exists in `public/products/`
   const blobMatch = trimmed.match(VERCEL_BLOB_PRODUCTS_REGEX)

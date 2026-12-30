@@ -16,8 +16,8 @@ export const FALLBACK_AI_REEL_PRODUCT: Product = {
   originalPrice: 999,
   category: 'digital',
   tags: ['AI Reel System', 'Claude', 'Google Gemini', 'Antigravity', 'Meta Muse', 'AI Reels', 'Motion Graphics'],
-  imageUrl: '/products/AI%20Reel%20System%20logo.webp',
-  images: ['/products/AI%20Reel%20System%20logo.webp'],
+  imageUrl: '/products/ai-reel-system-logo.webp',
+  images: ['/products/ai-reel-system-logo.webp'],
   videoUrl: '/videos/ai-reel-system/hero-demo.mp4',
   proofImages: [
     '/images/ai-reel-system/wa-review-1.webp',
