@@ -64,7 +64,7 @@ export async function getBrevoSettings(forceRefresh = false) {
   const senderEmail = dbSenderEmail || envSenderEmail || 'grabnext.pages.dev@gmail.com'
   const senderName = dbSenderName || envSenderName || 'Grabnext'
   const appUrl = dbAppUrl || envAppUrl || 'https://grabnext.in'
-  const whatsappNumber = (dbWhatsapp || envWhatsapp || '917500167987').replace(/[^0-9]/g, '')
+  const whatsappNumber = (dbWhatsapp || envWhatsapp || '').replace(/[^0-9]/g, '')
 
   const source = dbApiKey
     ? 'database'
@@ -119,17 +119,16 @@ export async function getBrevoAccountInfo(apiKey: string) {
   }
 }
 
-export function getWhatsAppBoxHtml(whatsappNumber: string, senderName: string, textContext: string) {
-  const cleanNumber = whatsappNumber || '917500167987'
-  const waUrl = `https://wa.me/${cleanNumber}?text=${encodeURIComponent(`Hi ${senderName}, I need help with ${textContext}`)}`
+export function getWhatsAppBoxHtml(_whatsappNumber: string, senderName: string, _textContext: string, appUrl = 'https://grabnext.in') {
+  const supportUrl = `${(appUrl || 'https://grabnext.in').replace(/\/$/, '')}/support`
   return `
-    <!-- WhatsApp Support Toggle Box -->
-    <div style="background-color: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 16px 20px; margin-top: 24px; text-align: center;">
-      <p style="margin: 0 0 10px 0; font-size: 13px; color: #166534; font-weight: 600;">
-        💬 Need Instant Help or Have Questions? Chat with us on WhatsApp!
+    <!-- AI Support Chat Box -->
+    <div style="background-color: #eef2ff; border: 1px solid #c7d2fe; border-radius: 12px; padding: 16px 20px; margin-top: 24px; text-align: center;">
+      <p style="margin: 0 0 10px 0; font-size: 13px; color: #312e81; font-weight: 600;">
+        💬 Need Instant Help or Have Questions? Chat with ${senderName} AI Support!
       </p>
-      <a href="${waUrl}" target="_blank" style="background-color: #25D366; color: #ffffff; text-decoration: none; padding: 10px 22px; border-radius: 999px; font-size: 13px; font-weight: 700; display: inline-block; box-shadow: 0 4px 12px rgba(37, 211, 102, 0.35);">
-        🟢 Chat on WhatsApp (+${cleanNumber})
+      <a href="${supportUrl}" target="_blank" style="background-color: #4f46e5; color: #ffffff; text-decoration: none; padding: 10px 22px; border-radius: 999px; font-size: 13px; font-weight: 700; display: inline-block; box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35);">
+        🤖 Open AI Support Chat
       </a>
     </div>
   `
@@ -533,7 +532,7 @@ export async function sendOrderSuccessEmail(orderId: string) {
               </a>
             </div>
 
-            ${getWhatsAppBoxHtml(whatsappNumber, senderName, `Order ${order.id}`)}
+            ${getWhatsAppBoxHtml(whatsappNumber, senderName, `Order ${order.id}`, appUrl)}
 
             <p style="font-size: 12px; color: #64748b; text-align: center; margin-top: 24px; line-height: 1.4;">
               If you have any questions or need assistance, simply reply to this email.
@@ -738,10 +737,10 @@ export async function sendOrderFailedEmail(orderId: string, reason?: string) {
               </a>
             </div>
 
-            ${getWhatsAppBoxHtml(whatsappNumber, senderName, `Complete Order ${order.id} with 10% OFF`)}
+            ${getWhatsAppBoxHtml(whatsappNumber, senderName, `Complete Order ${order.id} with 10% OFF`, appUrl)}
 
             <p style="font-size: 12px; color: #64748b; text-align: center; margin-top: 24px;">
-              Need help completing payment? Reply directly to this email or reach us on WhatsApp.
+              Need help completing payment? Reply directly to this email or use our 24/7 AI Support Chat.
             </p>
           </div>
 
@@ -897,7 +896,7 @@ export async function sendGuestAccountEmail({
               </a>
             </div>
 
-            ${getWhatsAppBoxHtml(whatsappNumber, senderName, 'account login & password setup')}
+            ${getWhatsAppBoxHtml(whatsappNumber, senderName, 'account login & password setup', appUrl)}
 
             <p style="font-size: 12px; color: #64748b; text-align: center; margin-top: 24px;">
               If you did not request this account creation, please ignore this email.
@@ -988,7 +987,7 @@ export async function sendTestBrevoEmail(toEmail: string) {
           <p style="font-size: 13px; color: #475569; margin: 0 0 12px 0;"><strong>Credentials Source:</strong> <span style="background: #e2e8f0; padding: 2px 8px; border-radius: 4px; font-weight: 700; color: #0f172a;">${source.toUpperCase()}</span></p>
           <p style="font-size: 12px; color: #94a3b8; margin: 0;">Sent at: ${new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })} IST</p>
 
-          ${getWhatsAppBoxHtml(whatsappNumber, senderName, 'testing email service')}
+          ${getWhatsAppBoxHtml(whatsappNumber, senderName, 'testing email service', appUrl)}
         </div>
         <div style="background-color: #f8fafc; padding: 16px 20px; text-align: center; border-top: 1px solid #e2e8f0; font-size: 12px; color: #94a3b8;">
           <img src="${logoUrl}" alt="${senderName}" style="height: 22px; max-height: 22px; width: auto; opacity: 0.7; margin: 0 auto 4px auto; display: block;" />
@@ -1019,7 +1018,7 @@ export function generateOfferEmailHtml({
   recipientName = 'Valued Customer',
   senderName = 'Grabnext',
   appUrl = 'https://grabnext.in',
-  whatsappNumber = '917500167987',
+  whatsappNumber = '',
   isPrimaryMode = false,
 }: {
   headline: string
@@ -1097,7 +1096,7 @@ export function generateOfferEmailHtml({
             </a>
           </div>
 
-          ${getWhatsAppBoxHtml(whatsappNumber, senderName, 'special update')}
+          ${getWhatsAppBoxHtml(whatsappNumber, senderName, 'special update', appUrl)}
 
           <p style="font-size: 13px; color: #64748b; margin-top: 28px; border-top: 1px solid #e2e8f0; padding-top: 16px;">
             Best regards,<br>
@@ -1245,10 +1244,10 @@ export function generateOfferEmailHtml({
             </a>
           </div>
 
-          ${getWhatsAppBoxHtml(whatsappNumber, senderName, 'special offer & discount inquiry')}
+          ${getWhatsAppBoxHtml(whatsappNumber, senderName, 'special offer & discount inquiry', appUrl)}
 
           <p style="font-size: 12px; color: #64748b; text-align: center; margin-top: 24px; line-height: 1.4;">
-            If you have any questions or need help with purchasing, feel free to reply to this email or contact us on WhatsApp.
+            If you have any questions or need help with purchasing, feel free to reply to this email or use our 24/7 AI Support Chat.
           </p>
         </div>
 
@@ -1365,7 +1364,7 @@ export async function sendPasswordResetEmail({
               <a href="${resetUrl}" style="color: #7c3aed; text-decoration: underline;">${resetUrl}</a>
             </div>
 
-            ${getWhatsAppBoxHtml(whatsappNumber, senderName, 'password reset help')}
+            ${getWhatsAppBoxHtml(whatsappNumber, senderName, 'password reset help', appUrl)}
           </div>
 
           <!-- Footer -->

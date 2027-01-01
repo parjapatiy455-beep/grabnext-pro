@@ -33,7 +33,7 @@ export const TESTIMONIALS = [
 ];
 
 export const FAQS = [
-  { q: "How do I get started with this bundle?", a: "Everything comes with a simple step-by-step setup guide. Download, follow the instructions, and start creating right away with full WhatsApp support." },
+  { q: "How do I get started with this bundle?", a: "Everything comes with a simple step-by-step setup guide. Download, follow the instructions, and start creating right away with full 24x7 AI live support." },
   { q: "Which operating systems are supported?", a: "Windows 10/11 (64-bit) and macOS 10.15+ (Intel & Apple Silicon M1/M2/M3/M4). All platforms fully supported." },
   { q: "How will I receive the software?", a: "You will receive an instant download link via email and your Grabnext dashboard immediately after payment. Available 24/7." },
   { q: "Is there a money-back guarantee?", a: "Yes, we offer full support for installation issues. If the software doesn't work as described, we will resolve it or refund you." },
@@ -47,7 +47,7 @@ export const FEATURES = [
   { icon: "♾️", title: "Lifetime Access", desc: "One-time purchase, use forever without any subscription" },
   { icon: "🪟", title: "Windows & Mac", desc: "Fully compatible with Windows 10/11 and all macOS versions" },
   { icon: "🍎", title: "Apple Silicon", desc: "Optimized for M1, M2, M3, and M4 chip Macs" },
-  { icon: "🎧", title: "24x7 Support", desc: "Expert support team available anytime via WhatsApp" },
+  { icon: "🎧", title: "24x7 Support", desc: "Instant AI support chat & human team right on the website" },
   { icon: "🛡️", title: "Secure Purchase", desc: "100% safe checkout with multiple payment options" },
   { icon: "🔄", title: "Free Updates", desc: "Get software updates at no extra cost" },
 ];

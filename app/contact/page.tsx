@@ -8,7 +8,8 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
-import { Mail, Phone, MessageSquare, Send, CheckCircle2, Loader2 } from "lucide-react"
+import Link from "next/link"
+import { Mail, MessageSquare, Send, CheckCircle2, Loader2, Bot } from "lucide-react"
 import { toast } from "@/hooks/use-toast"
 import { trackLead } from "@/lib/pixel"
 
@@ -64,15 +65,15 @@ export default function ContactPage() {
                                     </div>
                                 </div>
                                 <div className="flex gap-4 items-start">
-                                    <div className="h-10 w-10 rounded-xl bg-green-50 flex items-center justify-center shrink-0">
-                                        <Phone className="h-5 w-5 text-green-600" />
+                                    <div className="h-10 w-10 rounded-xl bg-indigo-50 flex items-center justify-center shrink-0">
+                                        <Bot className="h-5 w-5 text-indigo-600" />
                                     </div>
                                     <div>
-                                        <p className="font-medium text-sm">Phone / WhatsApp</p>
-                                        <a href="https://wa.me/917500167987" target="_blank" rel="noopener noreferrer" className="text-sm text-primary hover:underline">
-                                            +91 75001 67987
-                                        </a>
-                                        <p className="text-xs text-muted-foreground mt-0.5">Mon–Sat, 10am–7pm IST (Instant WhatsApp Support)</p>
+                                        <p className="font-medium text-sm">AI Live Support Chat</p>
+                                        <Link href="/support" className="text-sm font-semibold text-indigo-600 hover:underline">
+                                            Open Instant Support Chat →
+                                        </Link>
+                                        <p className="text-xs text-muted-foreground mt-0.5">24/7 instant replies with human backup</p>
                                     </div>
                                 </div>
                                 <div className="flex gap-4 items-start">
@@ -80,9 +81,9 @@ export default function ContactPage() {
                                         <MessageSquare className="h-5 w-5 text-purple-600" />
                                     </div>
                                     <div>
-                                        <p className="font-medium text-sm">Live Chat</p>
-                                        <p className="text-sm text-muted-foreground">Available on our platform</p>
-                                        <p className="text-xs text-muted-foreground mt-0.5">Average response: 5 min</p>
+                                        <p className="font-medium text-sm">Order &amp; Download Help</p>
+                                        <p className="text-sm text-muted-foreground">Resolved directly on our website</p>
+                                        <p className="text-xs text-muted-foreground mt-0.5">No external app required</p>
                                     </div>
                                 </div>
                             </div>

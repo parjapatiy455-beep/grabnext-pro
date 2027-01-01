@@ -724,7 +724,7 @@ export default function CheckoutPage() {
       errors.name = "Please enter your full name"
     }
     if (!isValidWhatsAppPhone(formData.phone)) {
-      errors.phone = "Enter a valid 10-digit WhatsApp number (or include country code, 11-15 digits)"
+      errors.phone = "Enter a valid 10-digit mobile number (or include country code, 11-15 digits)"
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
       errors.email = "Please enter a valid email address for instant delivery"
@@ -1022,7 +1022,7 @@ export default function CheckoutPage() {
                   <div className="flex-1 min-w-0">
                     <p className="font-bold text-slate-900 dark:text-white truncate text-xs">{item.product.title}</p>
                     <p className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1 mt-0.5">
-                      <Zap className="w-2.5 h-2.5 fill-current" /> Instant Email &amp; WhatsApp
+                      <Zap className="w-2.5 h-2.5 fill-current" /> Instant Email &amp; Download
                     </p>
                   </div>
                   <div className="text-right shrink-0">
@@ -1121,7 +1121,7 @@ export default function CheckoutPage() {
                     Customer Details
                   </h1>
                   <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                    Instant download link sent to your Email &amp; WhatsApp
+                    Instant download link sent to your Email &amp; Dashboard
                   </p>
                 </div>
                 <div className="flex items-center gap-1 text-[10px] sm:text-xs text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200/80 dark:border-emerald-800 px-2 py-0.5 rounded-full font-bold shrink-0">
@@ -1170,11 +1170,11 @@ export default function CheckoutPage() {
                   <label htmlFor="checkout-phone" className="flex items-center justify-between text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1 uppercase tracking-wide">
                     <span className="flex items-center gap-1">
                       <Phone className="w-3 h-3 text-slate-400" />
-                      <span>WhatsApp Number</span>
+                      <span>Mobile Number</span>
                       <span className="text-red-500">*</span>
                     </span>
                     <span className="text-[10px] font-semibold normal-case text-emerald-600 dark:text-emerald-400">
-                      Instant link on WhatsApp
+                      For order updates
                     </span>
                   </label>
                   <input
@@ -1184,7 +1184,7 @@ export default function CheckoutPage() {
                     inputMode="numeric"
                     autoComplete="tel"
                     maxLength={18}
-                    placeholder="10-digit WhatsApp number (e.g. 9876543210)"
+                    placeholder="10-digit mobile number (e.g. 9876543210)"
                     value={formData.phone}
                     onChange={handleInputChange}
                     required
@@ -1365,7 +1365,7 @@ export default function CheckoutPage() {
                       </span>
                       <span aria-hidden="true">•</span>
                       <span className="flex items-center gap-1">
-                        <Headphones className="w-3 h-3 text-violet-500" /> WhatsApp Support
+                        <Headphones className="w-3 h-3 text-violet-500" /> 24/7 AI Support
                       </span>
                       <span aria-hidden="true">•</span>
                       <span className="flex items-center gap-1">
@@ -1491,7 +1491,7 @@ export default function CheckoutPage() {
                 <div className="space-y-1 text-[11px] text-slate-600 dark:text-slate-400">
                   <div className="flex items-center gap-1.5">
                     <Check className="w-3 h-3 text-emerald-600 shrink-0" />
-                    <span>Instant Email &amp; WhatsApp Delivery in 60s</span>
+                    <span>Instant Email &amp; Dashboard Delivery in 60s</span>
                   </div>
                   <div className="flex items-center gap-1.5">
                     <Check className="w-3 h-3 text-emerald-600 shrink-0" />

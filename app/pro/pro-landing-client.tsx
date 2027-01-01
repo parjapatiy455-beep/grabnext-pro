@@ -618,7 +618,7 @@ export function ProLandingClient({ initialProduct }: { initialProduct: Product }
     ],
     [
       "How will I receive the product?",
-      "After successful payment, you'll receive instant access instructions and the step-by-step installation guide directly on screen and via email/WhatsApp.",
+      "After successful payment, you'll receive instant access instructions and the step-by-step installation guide directly on screen, in your dashboard, and via email.",
     ],
     [
       "How do I install CapCut Pro?",
@@ -630,7 +630,7 @@ export function ProLandingClient({ initialProduct }: { initialProduct: Product }
     ],
     [
       "What if I face an installation issue?",
-      "Message our WhatsApp support (+91 75001 67987) or email support@grabnext.com with your order details and our team will resolve it quickly.",
+      "Chat with our 24/7 AI Support team at /support or email support@grabnext.com with your order details and our team will resolve it quickly.",
     ],
   ]
 
@@ -1358,7 +1358,7 @@ export function ProLandingClient({ initialProduct }: { initialProduct: Product }
                   Questions? <span className="pro-text-gradient">Answered.</span>
                 </>
               }
-              sub="Can't find what you're looking for? Write to support@grabnext.com or ping us on WhatsApp."
+              sub="Can't find what you're looking for? Write to support@grabnext.com or chat with our AI Support team."
             />
           </div>
 
@@ -1477,14 +1477,9 @@ export function ProLandingClient({ initialProduct }: { initialProduct: Product }
                 </a>
               </li>
               <li>
-                <a
-                  href="https://wa.me/917500167987"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-white"
-                >
-                  WhatsApp: +91 75001 67987
-                </a>
+                <Link href="/support" className="hover:text-white">
+                  AI Support Chat
+                </Link>
               </li>
               <li>
                 <Link href="/terms" className="hover:text-white">

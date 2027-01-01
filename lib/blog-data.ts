@@ -184,7 +184,7 @@ export const BLOG_POSTS: BlogPost[] = [
         <li><strong>Instant UPI Delivery:</strong> No waiting for days. Pay via PhonePe, GPay, Paytm, or UPI QR and get instant download access within seconds.</li>
         <li><strong>Lifetime Access:</strong> All asset links are hosted on high-speed cloud drives with permanent access.</li>
         <li><strong>Verified & Virus-Free:</strong> Every bundle is curated, tested, and verified before being published.</li>
-        <li><strong>Dedicated Indian Support:</strong> Reach out on WhatsApp (<a href="https://wa.me/917500167987" class="text-emerald-600 dark:text-emerald-400 font-semibold underline hover:text-emerald-700">+91 75001 67987</a>) 24/7 if you need assistance with extraction or usage.</li>
+        <li><strong>Dedicated Indian Support:</strong> Reach out via our <a href="/support" class="text-emerald-600 dark:text-emerald-400 font-semibold underline hover:text-emerald-700">24/7 AI Support Chat</a> if you need assistance with extraction or usage.</li>
       </ul>
     `
   },

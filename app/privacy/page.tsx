@@ -87,7 +87,7 @@ export default function PrivacyPage() {
 
                         <section>
                             <h2 className="text-xl font-semibold mb-3">9. Contact Us</h2>
-                            <p className="text-gray-600 leading-relaxed">If you have questions about this Privacy Policy, please contact us at <a href="mailto:support@grabnext.com" className="text-primary hover:underline">support@grabnext.com</a> or via WhatsApp at <a href="https://wa.me/917500167987" className="text-primary hover:underline">+91 75001 67987</a>.</p>
+                            <p className="text-gray-600 leading-relaxed">If you have questions about this Privacy Policy, please contact us at <a href="mailto:support@grabnext.com" className="text-primary hover:underline">support@grabnext.com</a> or through our <a href="/support" className="text-primary hover:underline">AI Support Chat</a>.</p>
                         </section>
                     </div>
                 </div>

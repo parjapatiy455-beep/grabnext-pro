@@ -176,6 +176,37 @@ export async function runMigrations() {
     );
   `).catch(() => {})
 
+  await executeQuery(`
+    CREATE TABLE IF NOT EXISTS support_conversations (
+      id TEXT PRIMARY KEY,
+      session_token TEXT NOT NULL,
+      user_id TEXT,
+      visitor_name TEXT,
+      visitor_email TEXT,
+      order_id TEXT,
+      status TEXT DEFAULT 'open',
+      ai_enabled INTEGER DEFAULT 1,
+      unread_by_admin INTEGER DEFAULT 0,
+      last_message_preview TEXT,
+      last_message_sender TEXT,
+      last_message_at INTEGER,
+      created_at INTEGER,
+      updated_at INTEGER
+    );
+  `).catch(() => {})
+
+  await executeQuery(`
+    CREATE TABLE IF NOT EXISTS support_messages (
+      id TEXT PRIMARY KEY,
+      conversation_id TEXT NOT NULL,
+      sender TEXT NOT NULL,
+      content TEXT NOT NULL,
+      model TEXT,
+      created_at INTEGER,
+      FOREIGN KEY (conversation_id) REFERENCES support_conversations(id) ON DELETE CASCADE
+    );
+  `).catch(() => {})
+
   // Performance indexes (idempotent)
   const indexStatements = [
     'CREATE INDEX IF NOT EXISTS idx_users_lower_email ON users(LOWER(email))',
@@ -190,6 +221,9 @@ export async function runMigrations() {
     'CREATE INDEX IF NOT EXISTS idx_orders_whatsappStatus ON orders(whatsappStatus)',
     'CREATE INDEX IF NOT EXISTS idx_orders_status_reminder ON orders(status, whatsappReminderSentAt, createdAt)',
     'CREATE INDEX IF NOT EXISTS idx_pixels_active_primary ON pixels(isActive, isPrimary DESC, createdAt ASC)',
+    'CREATE INDEX IF NOT EXISTS idx_support_conv_updated ON support_conversations(last_message_at DESC)',
+    'CREATE INDEX IF NOT EXISTS idx_support_conv_status ON support_conversations(status)',
+    'CREATE INDEX IF NOT EXISTS idx_support_msg_conv ON support_messages(conversation_id, created_at ASC)',
   ]
   for (const idxSql of indexStatements) {
     await executeQuery(idxSql).catch(() => {})

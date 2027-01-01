@@ -72,6 +72,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         { route: '/claude-skills', priority: 0.8, freq: 'weekly' },
         { route: '/categories', priority: 0.7, freq: 'weekly' },
         { route: '/about', priority: 0.5, freq: 'monthly' },
+        { route: '/support', priority: 0.7, freq: 'weekly' },
         { route: '/contact', priority: 0.5, freq: 'monthly' },
         { route: '/faq', priority: 0.6, freq: 'weekly' },
         { route: '/privacy', priority: 0.3, freq: 'monthly' },

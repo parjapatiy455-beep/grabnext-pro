@@ -39,7 +39,7 @@ const FAQ_ITEMS = [
   },
   {
     q: "Grabnext par software aur templates safe hain?",
-    a: "Bilkul! Hum 100% verified digital tools, source code, templates, aur masterclass courses provide karte hain with 24/7 WhatsApp customer support."
+    a: "Bilkul! Hum 100% verified digital tools, source code, templates, aur masterclass courses provide karte hain with 24/7 AI live support chat."
   }
 ]
 
@@ -262,7 +262,7 @@ export function HomePageClient({
             </div>
             <div>
               <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-tight">Creator Support</h4>
-              <p className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Instant WhatsApp assistance</p>
+              <p className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">24/7 AI Support Chat</p>
             </div>
           </div>
         </div>
@@ -405,7 +405,7 @@ export function HomePageClient({
             </div>
             <div className="p-4 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-100 dark:border-slate-800">
               <h3 className="font-bold text-sm text-slate-900 dark:text-white mb-1">🛡️ Lifetime Access & Support</h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">All digital assets come with lifetime access links and dedicated WhatsApp customer support.</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">All digital assets come with lifetime access links and 24/7 on-site AI live support.</p>
             </div>
             <div className="p-4 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-100 dark:border-slate-800">
               <h3 className="font-bold text-sm text-slate-900 dark:text-white mb-1">💰 Unbeatable INR Prices</h3>

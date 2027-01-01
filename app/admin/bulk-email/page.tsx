@@ -687,11 +687,11 @@ export default function BulkEmailAdminPage() {
                         </div>
                       </div>
 
-                      {/* WhatsApp Support Box */}
-                      <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-2 text-center space-y-0.5">
-                        <div className="text-[10px] font-bold text-emerald-800">💬 Need Help? Contact us on WhatsApp!</div>
-                        <div className="bg-emerald-600 text-white font-bold text-[10px] py-0.5 px-2.5 rounded-full inline-block">
-                          🟢 WhatsApp Support (+91 7500167987)
+                      {/* AI Support Box */}
+                      <div className="bg-indigo-50 border border-indigo-200 rounded-lg p-2 text-center space-y-0.5">
+                        <div className="text-[10px] font-bold text-indigo-800">💬 Need Help? Use our AI Support Chat!</div>
+                        <div className="bg-indigo-600 text-white font-bold text-[10px] py-0.5 px-2.5 rounded-full inline-block">
+                          🤖 Open AI Support Chat
                         </div>
                       </div>
 
@@ -757,11 +757,11 @@ export default function BulkEmailAdminPage() {
                         </div>
                       </div>
 
-                      {/* WhatsApp Support Box */}
-                      <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-2.5 text-center space-y-1">
-                        <div className="text-[10px] font-bold text-emerald-800">💬 Need Help? Chat on WhatsApp!</div>
-                        <div className="bg-emerald-500 text-white font-extrabold text-[10px] py-1 px-3 rounded-full inline-block">
-                          🟢 Chat on WhatsApp (+91 7500167987)
+                      {/* AI Support Box */}
+                      <div className="bg-indigo-50 border border-indigo-200 rounded-lg p-2.5 text-center space-y-1">
+                        <div className="text-[10px] font-bold text-indigo-800">💬 Need Help? Chat with AI Support!</div>
+                        <div className="bg-indigo-600 text-white font-extrabold text-[10px] py-1 px-3 rounded-full inline-block">
+                          🤖 Open AI Support Chat
                         </div>
                       </div>
                     </>

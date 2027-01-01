@@ -18,7 +18,8 @@ import {
   Ticket,
   Mail,
   Send,
-  Target
+  Target,
+  Headphones
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -30,6 +31,7 @@ const sidebarItems = [
   { name: "Banners", href: "/admin/banners", icon: Image },
   { name: "Landing Pages", href: "/admin/landing-pages", icon: FileText },
   { name: "Orders", href: "/admin/orders", icon: ShoppingCart },
+  { name: "AI Support Chat", href: "/admin/support-chat", icon: Headphones },
   { name: "Users", href: "/admin/users", icon: Users },
   { name: "Bulk Email Offer", href: "/admin/bulk-email", icon: Send },
   { name: "Coupons", href: "/admin/coupons", icon: Ticket },

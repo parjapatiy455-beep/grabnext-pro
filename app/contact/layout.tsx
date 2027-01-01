@@ -11,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
     keywords: [
       "contact grabnext",
       "grabnext support email",
-      "grabnext whatsapp support",
+      "grabnext ai support chat",
       "digital store customer care"
     ],
     alternates: {

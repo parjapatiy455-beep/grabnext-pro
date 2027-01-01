@@ -26,7 +26,7 @@ const CHAT_SCRIPTS: ChatScript[] = [
   {
     user: "Aarav P. (Pune)",
     question: "What if I get stuck during installation?",
-    answer: "Don't worry! Our support team is available on WhatsApp 24/7 to help you install it."
+    answer: "Don't worry! Our AI support chat & team are available 24/7 right on our website to help you install it."
   }
 ];
 

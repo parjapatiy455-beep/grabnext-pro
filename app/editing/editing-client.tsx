@@ -21,8 +21,8 @@ const FALLBACK_PRODUCT = {
   createdBy: "admin"
 }
 
-// WhatsApp link
-const WHATSAPP_LINK = "https://wa.me/917500167987?text=Hi%20GrabNext,%20I%20have%2520a%2520query%2520regarding%2520the%2520Video%2520Editing%2520Bundle"
+// Support link
+const SUPPORT_CHAT_LINK = "/support"
 
 // Mock Indian purchase popups (Herd Effect)
 const BUYER_NAMES = ["Rohit", "Karan", "Anil", "Vishal", "Manish", "Deepak", "Suresh", "Tarun", "Aditya", "Ramesh", "Karthik", "Arjun", "Chetan", "Shibin", "Altaf", "Naman", "Priya", "Pooja", "Soumya", "Kirti"]
@@ -320,8 +320,8 @@ export function EditingLandingPageClient() {
     { q: "Can I use these assets for commercial projects?", a: "Yes, the assets are royalty-free and can be used for personal and commercial projects." },
     { q: "Do I need any prior experience in video editing?", a: "No, the bundle is designed for both beginners and experienced editors. The included tutorials will help you get started." },
     { q: "Is this bundle compatible with all video editing software?", a: "Most of the assets in the bundle are compatible with all major video editing software. However, some elements are specifically designed for Adobe software like Premiere Pro and After Effects. If your software supports standard formats like MOGRT, LUTs, CUBE, overlays, and sound effects, you should have no issues using them." },
-    { q: "I got access, but I missed the link. Where can I find it?", a: "You would have received the email with the access as soon as your order is complete. Kindly check your Inbox. If you still don't find it, just share your details with our WhatsApp support team and request the link: https://wa.me/917500167987" },
-    { q: "What should I do if I ever need assistance?", a: "If you encounter any issues, you can contact customer support on support@idigitalcampus.com (or) WhatsApp: https://wa.me/917500167987" },
+    { q: "I got access, but I missed the link. Where can I find it?", a: "You would have received the email with the access as soon as your order is complete. Kindly check your Inbox. If you still don't find it, just chat with our AI Support team right on the website at /support and request the link." },
+    { q: "What should I do if I ever need assistance?", a: "If you encounter any issues, chat with us anytime on our on-site AI Support Chat (/support) or email support@grabnext.com." },
   ]
 
   return (
@@ -886,20 +886,6 @@ export function EditingLandingPageClient() {
           <span>⚡ GET INSTANT DOWNLOAD</span>
         </a>
       </div>
-
-      {/* FLOATING WHATSAPP BUTTON */}
-      <a 
-        href={WHATSAPP_LINK}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="fixed bottom-16 md:bottom-6 right-6 h-12 w-12 md:h-14 md:w-14 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-2xl hover:bg-emerald-450 hover:scale-105 transition-all duration-300 z-50 group cursor-pointer"
-        title="Contact WhatsApp Support"
-      >
-        <MessageSquare className="h-6 w-6 fill-current text-white" />
-        <span className="absolute right-14 bg-emerald-500 text-white text-xs font-bold px-2 py-1 rounded shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none whitespace-nowrap">
-          Need Help? Chat Us!
-        </span>
-      </a>
 
       {/* HERD EFFECT PURCHASING POPUP (Dynamic popup notification) */}
       <div 

@@ -2,7 +2,7 @@
 export const runtime = 'edge'
 
 import { useSearchParams } from "next/navigation"
-import { CheckCircle, Download, ArrowRight, ExternalLink, Loader2, MessageCircle } from "lucide-react"
+import { CheckCircle, Download, ArrowRight, ExternalLink, Loader2, Bot } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { StoreHeader } from "@/components/store-header"
@@ -146,11 +146,9 @@ export default function CheckoutSuccessPage() {
 
   const digitalItems = order?.items?.filter((i: any) => i.downloadUrl) || []
   const resolvedOrderId = order?.id || orderIdParam || utrParam || ""
-  const businessWhatsapp = (order?.businessWhatsapp || "917500167987").replace(/[^0-9]/g, "")
-  const waSupportMessage = resolvedOrderId
-    ? `Hi GrabNext, please send my backup download link / support for Order ID: ${resolvedOrderId}`
-    : `Hi GrabNext, I need backup download link / support for my recent order.`
-  const waSupportUrl = `https://wa.me/${businessWhatsapp}?text=${encodeURIComponent(waSupportMessage)}`
+  const supportChatUrl = resolvedOrderId
+    ? `/support?orderId=${encodeURIComponent(resolvedOrderId)}`
+    : "/support"
 
   return (
     <div className="min-h-screen bg-background">
@@ -282,43 +280,25 @@ export default function CheckoutSuccessPage() {
               </div>
 
               {!loading && order && (
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl border border-emerald-200 bg-emerald-50/70">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl border border-indigo-200 bg-indigo-50/70">
                   <div className="flex items-start gap-2.5">
-                    <MessageCircle className="h-5 w-5 text-[#25D366] shrink-0 mt-0.5" />
+                    <Bot className="h-5 w-5 text-indigo-600 shrink-0 mt-0.5" />
                     <div className="text-xs">
-                      {order.whatsappStatus === "sent" ? (
-                        <>
-                          <p className="font-bold text-emerald-900">Download link sent to your WhatsApp</p>
-                          <p className="text-emerald-700 mt-0.5">
-                            Order {order.id} ke download links aapke WhatsApp par bhej diye gaye hain.
-                          </p>
-                        </>
-                      ) : order.whatsappDeliveryEnabled && (order.whatsappStatus === "pending" || order.whatsappStatus === "processing") ? (
-                        <>
-                          <p className="font-bold text-emerald-900">Sending download link to your WhatsApp...</p>
-                          <p className="text-emerald-700 mt-0.5">
-                            Order {order.id} ka backup link kuch hi seconds me WhatsApp par aa jayega.
-                          </p>
-                        </>
-                      ) : (
-                        <>
-                          <p className="font-bold text-emerald-900">Need Backup Link on WhatsApp?</p>
-                          <p className="text-emerald-700 mt-0.5">
-                            Number galat tha ya WhatsApp par link chahiye to neeche button par click karein.
-                          </p>
-                        </>
-                      )}
+                      <p className="font-bold text-indigo-950">Need Help with Your Download?</p>
+                      <p className="text-indigo-700 mt-0.5">
+                        Download link, extraction ya setup me koi issue ho to hamare AI Support Chat se instant help lein.
+                      </p>
                     </div>
                   </div>
                   <Button
                     asChild
                     size="sm"
-                    className="bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold text-xs shrink-0 rounded-lg"
+                    className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shrink-0 rounded-lg"
                   >
-                    <a href={waSupportUrl} target="_blank" rel="noopener noreferrer">
-                      <MessageCircle className="h-3.5 w-3.5 mr-1.5" />
-                      Get Backup Link / Support on WhatsApp
-                    </a>
+                    <Link href={supportChatUrl}>
+                      <Bot className="h-3.5 w-3.5 mr-1.5" />
+                      Open AI Support Chat
+                    </Link>
                   </Button>
                 </div>
               )}
@@ -326,8 +306,8 @@ export default function CheckoutSuccessPage() {
               <div className="text-center text-sm text-muted-foreground pt-4 border-t">
                 <p>
                   Need help?{" "}
-                  <Link href="/support" className="text-primary hover:underline">
-                    Contact support
+                  <Link href={supportChatUrl} className="text-primary hover:underline">
+                    Chat with AI Support
                   </Link>
                 </p>
               </div>

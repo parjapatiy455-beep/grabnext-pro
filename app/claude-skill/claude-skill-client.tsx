@@ -67,10 +67,6 @@ const poppins = Poppins({
   display: "swap",
 })
 
-const WHATSAPP_URL = `https://wa.me/917500167987?text=${encodeURIComponent(
-  "Hi GrabNext, I need help with the AI Reel System (Claude Code)."
-)}`
-
 const PROOF_REELS = [
   {
     views: "1.3M",
@@ -416,7 +412,7 @@ export function ClaudeSkillClient({ initialProduct }: { initialProduct: Product 
   const faqs = [
     {
       q: "What exactly will I receive after I pay?",
-      a: "You will receive a download link on your email and WhatsApp containing the full AI Reel System, plus the Step-by-Step Video Guide and 5000+ prompt bundle as a free bonus. Everything arrives immediately after checkout.",
+      a: "You will receive a download link on your email and instant dashboard access containing the full AI Reel System, plus the Step-by-Step Video Guide and 5000+ prompt bundle as a free bonus. Everything arrives immediately after checkout.",
     },
     {
       q: 'Will I also receive "Step by Step Setup Videos"?',
@@ -450,10 +446,8 @@ export function ClaudeSkillClient({ initialProduct }: { initialProduct: Product 
       q: "How can I contact support?",
       a: (
         <>
-          You can contact GrabNext support on our official WhatsApp number{" "}
-          <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
-            +91 75001 67987
-          </a>{" "}
+          You can contact GrabNext support directly through our{" "}
+          <Link href="/support">AI Support Chat</Link>{" "}
           or via our <Link href="/contact">Contact page</Link>.
         </>
       ),
@@ -1265,7 +1259,7 @@ export function ClaudeSkillClient({ initialProduct }: { initialProduct: Product 
                 <span className="bz-step-num">01</span>
                 <h3 className="bz-h3">Download the system</h3>
                 <p>
-                  After purchase, you get an email and a WhatsApp message with the download link for
+                  After purchase, you get instant dashboard access and an email with the download link for
                   the AI Reel System folder and both free gifts.
                 </p>
                 <span className="bz-step-meta">Instant</span>

@@ -49,15 +49,6 @@ export function BlogShareButtons({ articleUrl, title }: BlogInteractiveProps) {
 
   return (
     <div className="flex items-center gap-2">
-      <a
-        href={`https://api.whatsapp.com/send?text=${encodeURIComponent(`${title} - Read on Grabnext: ${articleUrl}`)}`}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="inline-flex items-center gap-1.5 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-1.5 rounded-full shadow-xs transition-all hover:scale-102"
-      >
-        <Share2 className="h-3.5 w-3.5" /> Share on WhatsApp
-      </a>
-
       <button
         type="button"
         onClick={handleCopy}

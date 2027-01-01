@@ -92,7 +92,7 @@ const USER_REVIEWS = [
     name: "Karanpreet Singh",
     city: "Chandigarh",
     device: "Android + Windows",
-    text: "Best deal for reel creators. No monthly fee — one-time payment and WhatsApp support helped me install in 2 minutes.",
+    text: "Best deal for reel creators. No monthly fee — one-time payment and AI support helped me install in 2 minutes.",
   },
   {
     name: "Sneha Nair",
@@ -123,7 +123,7 @@ const FAQS = [
   },
   {
     q: "How fast will I get access after UPI payment?",
-    a: "Instantly on the order confirmation page + Email + WhatsApp.",
+    a: "Instantly on the order confirmation page + Email + Dashboard.",
   },
 ]
 
@@ -476,9 +476,6 @@ export function CapcutLandingClient({
 
   const videoInfo = getVideoInfo(liveProduct.videoUrl)
   const currentBuyer = RECENT_BUYERS[buyerIdx]
-  const whatsappHelpUrl = `https://wa.me/917500167987?text=${encodeURIComponent(
-    "Hi GrabNext, I want CapCut Pro (Windows + Android, Without VPN) + Free Editing Bundle & Filmora 15!"
-  )}`
 
   return (
     <div className="min-h-screen bg-[#fdfbf7] text-slate-900 font-sans selection:bg-purple-600 selection:text-white pb-20 md:pb-0">
@@ -1097,27 +1094,15 @@ export function CapcutLandingClient({
             <span>•</span>
             <Link href="/refund" className="hover:text-white">Refund Policy</Link>
             <span>•</span>
-            <a href={whatsappHelpUrl} target="_blank" rel="noopener noreferrer" className="hover:text-emerald-400">
-              WhatsApp Support
-            </a>
+            <Link href="/support" className="hover:text-emerald-400">
+              AI Support Chat
+            </Link>
           </div>
           <p className="text-[10px] text-slate-500">
             © {new Date().getFullYear()} GrabNext Digital Store • XPay Secured
           </p>
         </div>
       </footer>
-
-      {/* FLOATING WHATSAPP */}
-      <a
-        href={whatsappHelpUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Chat on WhatsApp"
-        className="fixed bottom-16 md:bottom-5 right-3.5 z-40 flex items-center gap-1.5 bg-[#25D366] hover:bg-[#1ebe5a] text-white font-extrabold text-xs px-3 py-2 rounded-full shadow-lg border border-white/40 transition-transform hover:scale-105"
-      >
-        <MessageCircle className="h-4 w-4 fill-white text-white" />
-        <span className="hidden sm:inline">WhatsApp Help</span>
-      </a>
 
       {/* DESKTOP VERIFIED BUYER TOAST */}
       {!buyerDismissed && buyerVisible && (

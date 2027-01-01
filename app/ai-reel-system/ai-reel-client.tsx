@@ -358,7 +358,7 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
     },
     {
       q: `Is ₹${price} one-time, and how do I get it?`,
-      a: `One-time ₹${price} with lifetime access. Download link + video guides arrive instantly via email and WhatsApp.`,
+      a: `One-time ₹${price} with lifetime access. Download link + video guides arrive instantly on screen and via email.`,
     },
   ]
 
@@ -1231,7 +1231,7 @@ export function AiReelClient({ initialProduct }: { initialProduct: Product }) {
                 <div className="lg:col-span-7 grid grid-cols-1 gap-3.5">
                   {(deviceTab === "android"
                     ? [
-                        { step: "01", title: "Download on Phone", desc: "Instant link on WhatsApp & Email" },
+                        { step: "01", title: "Download on Phone", desc: "Instant link on Screen & Email" },
                         { step: "02", title: "Open Gemini Free, Claude or Muse", desc: "No paid AI subscription mandatory" },
                         { step: "03", title: "Generate & Edit 1-Min Reel", desc: "Type 1 prompt in 5 languages & post" },
                       ]

@@ -6,7 +6,7 @@ import { CartProvider } from "@/contexts/cart-context"
 import { ThemeProvider } from "@/components/theme-provider"
 import { Toaster } from "@/components/ui/toaster"
 import { CartDrawer } from "@/components/cart-drawer"
-import { WhatsAppToggle } from "@/components/whatsapp-toggle"
+import { AISupportToggle } from "@/components/ai-support-toggle"
 import { MobileBottomNav } from "@/components/mobile-bottom-nav"
 import { SocialProofToast } from "@/components/social-proof-toast"
 import { TopProgressBar } from "@/components/top-progress-bar"
@@ -200,7 +200,7 @@ html {
               {children}
               <CartDrawer />
               <Toaster />
-              <WhatsAppToggle />
+              <AISupportToggle />
               <MobileBottomNav />
               <SocialProofToast />
             </CartProvider>

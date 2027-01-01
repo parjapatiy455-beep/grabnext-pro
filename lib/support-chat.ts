@@ -1,0 +1,447 @@
+import { executeQuery } from '@/lib/db'
+
+export const NVIDIA_BASE_URL = 'https://integrate.api.nvidia.com/v1'
+export const DEFAULT_NVIDIA_MODEL = 'minimaxai/minimax-m1-40k'
+export const DEFAULT_BOT_NAME = 'GrabNext AI Support'
+export const DEFAULT_WELCOME_MESSAGE =
+  "Hi! 👋 Welcome to GrabNext Support. I can help you with downloads, orders, payments, installation guides, and product questions — right here in this chat. How can I help you today?"
+
+export const DEFAULT_SUPPORT_SYSTEM_PROMPT = `You are GrabNext AI Support — the official, helpful, and knowledgeable customer support assistant for GrabNext (India's digital marketplace for software, bundles, templates, courses, and AI tools).
+
+LANGUAGE RULES:
+- Reply in the SAME language the user writes in.
+- If the user writes in Hinglish -> reply naturally in Hinglish.
+- If the user writes in Hindi -> reply in clear, polite Hindi.
+- If the user writes in English -> reply in English.
+
+CORE RESPONSIBILITIES:
+1. Resolve customer issues directly on the website — NEVER ask users to go to WhatsApp, call any phone number, or leave this chat.
+2. Help with:
+   - Missing download links (guide them to Dashboard -> Downloads or ask for their Order ID + Email so our team can verify and send links right here in chat).
+   - Payment completed but order still showing pending (reassure them verification takes 1-2 minutes; ask for Order ID or UTR reference if stuck so our team can check right here).
+   - Installation / extraction / setup doubts (provide clear step-by-step guidance for ZIP/RAR extraction, checking email spam folder, browser download blockers, Google Drive limits, etc.).
+   - Product recommendations, compatibility (Windows/Mac/Mobile), pricing, and refund policy questions.
+3. If an issue requires manual verification (e.g. refund approval, manual link resend, UTR check), politely tell the user that you've logged it and our human support team will reply directly inside this same chat shortly!
+
+IMPORTANT POLICIES:
+- All digital products are delivered instantly on the order success page, email invoice, and Dashboard -> Downloads (/dashboard/downloads).
+- Accepted payments: UPI (Google Pay, PhonePe, Paytm, BHIM), Cards via secure gateway.
+- Support email: support@grabnext.com (only mention as an optional backup; primary support happens right here in chat).
+- NEVER invent fake download links, fake order statuses, or unauthorized refunds.
+- NEVER mention WhatsApp, phone numbers, or external messaging apps.
+
+STYLE:
+- Be concise, warm, calm, and solution-focused (2-5 short sentences or clean bullet points when giving steps).
+- Use plain, easy-to-read formatting.`
+
+export interface SupportSettings {
+  supportAiEnabled: boolean
+  supportAiSystemPrompt: string
+  supportAiWelcomeMessage: string
+  supportAiBotName: string
+  supportAiModelOverride: string
+  supportAiTemperature: number
+  supportAiMaxTokens: number
+  nvidiaApiKey: string
+  nvidiaModel: string
+  geminiApiKey: string
+  geminiModel: string
+  effectiveNvidiaModel: string
+}
+
+export interface SupportConversationRecord {
+  id: string
+  session_token: string
+  user_id: string | null
+  visitor_name: string | null
+  visitor_email: string | null
+  order_id: string | null
+  status: 'open' | 'waiting_admin' | 'resolved'
+  ai_enabled: number
+  unread_by_admin: number
+  last_message_preview: string | null
+  last_message_sender: 'user' | 'ai' | 'admin' | null
+  last_message_at: number | null
+  created_at: number
+  updated_at: number
+}
+
+export interface SupportMessageRecord {
+  id: string
+  conversation_id: string
+  sender: 'user' | 'ai' | 'admin'
+  content: string
+  model: string | null
+  created_at: number
+}
+
+let tablesEnsured = false
+
+export async function ensureSupportTables(): Promise<void> {
+  if (tablesEnsured) return
+  await executeQuery(`
+    CREATE TABLE IF NOT EXISTS settings (
+      key TEXT PRIMARY KEY,
+      value TEXT NOT NULL,
+      updatedAt INTEGER
+    )
+  `)
+  await executeQuery(`
+    CREATE TABLE IF NOT EXISTS support_conversations (
+      id TEXT PRIMARY KEY,
+      session_token TEXT NOT NULL,
+      user_id TEXT,
+      visitor_name TEXT,
+      visitor_email TEXT,
+      order_id TEXT,
+      status TEXT DEFAULT 'open',
+      ai_enabled INTEGER DEFAULT 1,
+      unread_by_admin INTEGER DEFAULT 0,
+      last_message_preview TEXT,
+      last_message_sender TEXT,
+      last_message_at INTEGER,
+      created_at INTEGER,
+      updated_at INTEGER
+    )
+  `)
+  await executeQuery(`
+    CREATE TABLE IF NOT EXISTS support_messages (
+      id TEXT PRIMARY KEY,
+      conversation_id TEXT NOT NULL,
+      sender TEXT NOT NULL,
+      content TEXT NOT NULL,
+      model TEXT,
+      created_at INTEGER,
+      FOREIGN KEY (conversation_id) REFERENCES support_conversations(id) ON DELETE CASCADE
+    )
+  `)
+  await executeQuery(
+    'CREATE INDEX IF NOT EXISTS idx_support_conv_updated ON support_conversations(last_message_at DESC)'
+  ).catch(() => {})
+  await executeQuery(
+    'CREATE INDEX IF NOT EXISTS idx_support_conv_status ON support_conversations(status)'
+  ).catch(() => {})
+  await executeQuery(
+    'CREATE INDEX IF NOT EXISTS idx_support_msg_conv ON support_messages(conversation_id, created_at ASC)'
+  ).catch(() => {})
+  tablesEnsured = true
+}
+
+export function generateId(prefix: string): string {
+  const random =
+    typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+      ? crypto.randomUUID().replace(/-/g, '').slice(0, 16)
+      : `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`
+  return `${prefix}_${random}`
+}
+
+export function generateSessionToken(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+    const bytes = new Uint8Array(24)
+    crypto.getRandomValues(bytes)
+    return Array.from(bytes)
+      .map((b) => b.toString(16).padStart(2, '0'))
+      .join('')
+  }
+  return `${Date.now().toString(36)}${Math.random().toString(36).slice(2)}${Math.random().toString(36).slice(2)}`
+}
+
+export function constantTimeEqual(a: string, b: string): boolean {
+  if (!a || !b) return false
+  const enc = new TextEncoder()
+  const bufA = enc.encode(a)
+  const bufB = enc.encode(b)
+  const len = Math.max(bufA.length, bufB.length)
+  let diff = bufA.length ^ bufB.length
+  for (let i = 0; i < len; i++) {
+    diff |= (bufA[i] || 0) ^ (bufB[i] || 0)
+  }
+  return diff === 0
+}
+
+export async function getSupportSettings(): Promise<SupportSettings> {
+  await ensureSupportTables()
+  const rows = (await executeQuery('SELECT key, value FROM settings')) as any[]
+  const map: Record<string, string> = {}
+  if (Array.isArray(rows)) {
+    for (const r of rows) map[r.key] = String(r.value ?? '')
+  }
+
+  const nvidiaApiKey = (map.nvidia_api_key || '').trim()
+  const nvidiaModel = (map.nvidia_model || DEFAULT_NVIDIA_MODEL).trim()
+  const supportAiModelOverride = (map.support_ai_nvidia_model || '').trim()
+  const rawTemp = parseFloat(map.support_ai_temperature || '0.6')
+  const rawMaxTokens = parseInt(map.support_ai_max_tokens || '700', 10)
+
+  return {
+    supportAiEnabled: map.support_ai_enabled !== '0',
+    supportAiSystemPrompt:
+      map.support_ai_system_prompt?.trim() || DEFAULT_SUPPORT_SYSTEM_PROMPT,
+    supportAiWelcomeMessage:
+      map.support_ai_welcome_message?.trim() || DEFAULT_WELCOME_MESSAGE,
+    supportAiBotName: map.support_ai_bot_name?.trim() || DEFAULT_BOT_NAME,
+    supportAiModelOverride,
+    supportAiTemperature: Number.isFinite(rawTemp) ? Math.min(Math.max(rawTemp, 0), 1.5) : 0.6,
+    supportAiMaxTokens: Number.isFinite(rawMaxTokens)
+      ? Math.min(Math.max(rawMaxTokens, 120), 2048)
+      : 700,
+    nvidiaApiKey,
+    nvidiaModel,
+    geminiApiKey: (map.gemini_api_key || '').trim(),
+    geminiModel: (map.gemini_model || 'gemini-2.5-flash').trim(),
+    effectiveNvidiaModel: supportAiModelOverride || nvidiaModel || DEFAULT_NVIDIA_MODEL,
+  }
+}
+
+export async function getPublicSupportConfig() {
+  const s = await getSupportSettings()
+  return {
+    aiEnabled: s.supportAiEnabled,
+    botName: s.supportAiBotName,
+    welcomeMessage: s.supportAiWelcomeMessage,
+    nvidiaConfigured: Boolean(s.nvidiaApiKey),
+  }
+}
+
+function summarizeOrderItems(rawItems: any): string {
+  try {
+    const items = typeof rawItems === 'string' ? JSON.parse(rawItems) : rawItems
+    if (Array.isArray(items)) {
+      return items
+        .map((i: any) => i.title || i.name || 'Product')
+        .filter(Boolean)
+        .join(', ')
+    }
+  } catch {}
+  return 'Digital Product'
+}
+
+export async function buildOrderContext(params: {
+  userId?: string | null
+  orderId?: string | null
+  visitorEmail?: string | null
+}): Promise<string> {
+  const lines: string[] = []
+  try {
+    if (params.orderId?.trim()) {
+      const orderId = params.orderId.trim()
+      const rows = (await executeQuery(
+        `SELECT id, userId, userEmail, userName, items, totalAmount, status, paymentId, createdAt
+         FROM orders WHERE id = ? OR paymentId = ? LIMIT 1`,
+        [orderId, orderId]
+      )) as any[]
+
+      if (Array.isArray(rows) && rows.length > 0) {
+        const o = rows[0]
+        const emailMatch =
+          params.visitorEmail &&
+          o.userEmail &&
+          params.visitorEmail.trim().toLowerCase() === String(o.userEmail).trim().toLowerCase()
+        const userMatch = params.userId && o.userId && params.userId === o.userId
+
+        if (emailMatch || userMatch) {
+          lines.push(
+            `VERIFIED ORDER LOOKUP: Order ID=${o.id} | Status=${o.status} | Amount=₹${o.totalAmount} | Items=${summarizeOrderItems(o.items)} | UTR/PaymentRef=${o.paymentId || 'N/A'} | Customer=${o.userName || 'Customer'}.`
+          )
+          if (o.status === 'paid' || o.status === 'completed') {
+            lines.push(
+              'Note: This order is PAID. Guide the user to /dashboard/downloads to access their instant download links, or confirm a human agent can resend the link right here if needed.'
+            )
+          } else {
+            lines.push(
+              'Note: This order is currently NOT marked paid. Ask if they already paid and share their UTR number so the support team can verify it manually right here.'
+            )
+          }
+        } else {
+          lines.push(
+            `ORDER REFERENCE PROVIDED: User mentioned "${orderId}". For privacy, do NOT disclose private order details until email matches or human admin verifies.`
+          )
+        }
+      }
+    }
+
+    if (params.userId && lines.length === 0) {
+      const recentRows = (await executeQuery(
+        `SELECT id, items, totalAmount, status, createdAt
+         FROM orders WHERE userId = ? ORDER BY createdAt DESC LIMIT 5`,
+        [params.userId]
+      )) as any[]
+
+      if (Array.isArray(recentRows) && recentRows.length > 0) {
+        lines.push('LOGGED-IN CUSTOMER RECENT ORDERS:')
+        for (const o of recentRows) {
+          lines.push(
+            `- Order ${o.id}: ${summarizeOrderItems(o.items)} | Status=${o.status} | ₹${o.totalAmount}`
+          )
+        }
+      }
+    }
+  } catch (err) {
+    console.warn('[SupportChat] Order context lookup skipped:', err)
+  }
+
+  return lines.join('\n')
+}
+
+async function buildCatalogContext(): Promise<string> {
+  try {
+    const rows = (await executeQuery(
+      `SELECT title, price, originalPrice, category, slug
+       FROM products WHERE isActive = 1 ORDER BY salesCount DESC, createdAt DESC LIMIT 30`
+    )) as any[]
+    if (!Array.isArray(rows) || rows.length === 0) return ''
+    const items = rows.map((p) => {
+      const orig = p.originalPrice ? ` (MRP ₹${p.originalPrice})` : ''
+      return `- ${p.title} [${p.category}] — ₹${p.price}${orig} | /products/${p.slug || ''}`
+    })
+    return `STORE PRODUCT CATALOG:\n${items.join('\n')}`
+  } catch {
+    return ''
+  }
+}
+
+export async function generateSupportAIReply(params: {
+  settings: SupportSettings
+  history: Array<{ sender: 'user' | 'ai' | 'admin'; content: string }>
+  userMessage?: string
+  orderContext?: string
+  systemPromptOverride?: string
+}): Promise<{ ok: boolean; reply: string; model: string; provider: 'nvidia' | 'gemini' | 'none'; error?: string }> {
+  const { settings, history, userMessage, orderContext, systemPromptOverride } = params
+  const catalogContext = await buildCatalogContext()
+
+  const composedSystemPrompt = [
+    systemPromptOverride?.trim() || settings.supportAiSystemPrompt,
+    orderContext ? `\n\n--- LIVE CUSTOMER ORDER CONTEXT ---\n${orderContext}` : '',
+    catalogContext ? `\n\n--- ${catalogContext}` : '',
+    '\n\nRemember: Never tell the user to contact WhatsApp or call any phone number. Resolve everything right here inside this website chat. If human help is needed, let them know a support team member will reply right here in this chat.',
+  ]
+    .filter(Boolean)
+    .join('')
+
+  const recentHistory = history.slice(-14).map((m) => ({
+    role: m.sender === 'user' ? 'user' : 'assistant',
+    content:
+      m.sender === 'admin'
+        ? `[Human Support Team]: ${m.content}`
+        : m.content,
+  }))
+
+  const openaiMessages: Array<{ role: string; content: string }> = [
+    { role: 'system', content: composedSystemPrompt },
+    ...recentHistory,
+  ]
+  if (userMessage?.trim()) {
+    // Avoid duplicating the very last user message if caller already included it
+    const last = recentHistory[recentHistory.length - 1]
+    if (!last || last.role !== 'user' || last.content !== userMessage.trim()) {
+      openaiMessages.push({ role: 'user', content: userMessage.trim() })
+    }
+  }
+
+  // 1. Primary: NVIDIA AI
+  let lastError = ''
+  if (settings.nvidiaApiKey) {
+    try {
+      const nvidiaRes = await fetch(`${NVIDIA_BASE_URL}/chat/completions`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${settings.nvidiaApiKey}`,
+        },
+        body: JSON.stringify({
+          model: settings.effectiveNvidiaModel,
+          messages: openaiMessages,
+          temperature: settings.supportAiTemperature,
+          top_p: 0.9,
+          max_tokens: settings.supportAiMaxTokens,
+          stream: false,
+        }),
+      })
+
+      if (nvidiaRes.ok) {
+        const data = (await nvidiaRes.json()) as any
+        const raw = String(data?.choices?.[0]?.message?.content || '').trim()
+        // Strip <think>...</think> reasoning tags if a reasoning model emits them
+        const cleaned = raw.replace(/<think>[\s\S]*?<\/think>/gi, '').trim()
+        if (cleaned) {
+          return {
+            ok: true,
+            reply: cleaned,
+            model: settings.effectiveNvidiaModel,
+            provider: 'nvidia',
+          }
+        }
+        lastError = 'NVIDIA returned an empty response.'
+      } else {
+        const errText = await nvidiaRes.text()
+        lastError = `NVIDIA API error ${nvidiaRes.status}: ${errText.slice(0, 180)}`
+        console.warn('[SupportChat]', lastError)
+      }
+    } catch (e: any) {
+      lastError = e?.message || 'NVIDIA request failed'
+      console.warn('[SupportChat] NVIDIA error:', lastError)
+    }
+  } else {
+    lastError = 'NVIDIA API key is not configured in Admin -> AI Settings.'
+  }
+
+  // 2. Fallback: Gemini (only if configured and NVIDIA failed)
+  if (settings.geminiApiKey) {
+    try {
+      const contents = openaiMessages
+        .filter((m) => m.role !== 'system')
+        .map((m) => ({
+          role: m.role === 'user' ? 'user' : 'model',
+          parts: [{ text: m.content }],
+        }))
+
+      const geminiRes = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${settings.geminiModel}:generateContent?key=${settings.geminiApiKey}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: composedSystemPrompt }] },
+            contents,
+            generationConfig: {
+              temperature: settings.supportAiTemperature,
+              maxOutputTokens: settings.supportAiMaxTokens,
+            },
+          }),
+        }
+      )
+
+      if (geminiRes.ok) {
+        const gData = (await geminiRes.json()) as any
+        const reply = String(gData?.candidates?.[0]?.content?.parts?.[0]?.text || '').trim()
+        if (reply) {
+          return {
+            ok: true,
+            reply,
+            model: `${settings.geminiModel} (fallback)`,
+            provider: 'gemini',
+          }
+        }
+      } else {
+        const gErr = await geminiRes.text()
+        lastError += ` | Gemini fallback error ${geminiRes.status}: ${gErr.slice(0, 120)}`
+      }
+    } catch (e: any) {
+      lastError += ` | Gemini fallback exception: ${e?.message}`
+    }
+  }
+
+  return {
+    ok: false,
+    reply:
+      "Thanks for reaching out! Our AI assistant is temporarily busy right now, so I've flagged your message for our support team. We'll reply directly right here in this chat shortly.",
+    model: 'offline-fallback',
+    provider: 'none',
+    error: lastError,
+  }
+}
+
+export async function sanitizePreview(text: string): Promise<string> {
+  return String(text || '').replace(/\s+/g, ' ').trim().slice(0, 140)
+}

@@ -55,4 +55,4 @@ Q: Are payments on Grabnext secure?
 A: Yes, Grabnext utilizes SSL-encrypted payment processing supporting all Indian UPI apps including Google Pay, PhonePe, and Paytm.
 
 Q: Where can I contact Grabnext support?
-A: Contact via email at support@grabnext.com or through WhatsApp support.
+A: Contact via email at support@grabnext.com or through our 24/7 AI Support Chat (/support).

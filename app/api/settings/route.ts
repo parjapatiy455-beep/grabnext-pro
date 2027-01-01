@@ -48,7 +48,7 @@ export async function GET() {
                 publicSettings.xpay_api_key = getEnv('XPAY_API_KEY') || getEnv('NEXT_PUBLIC_XPAY_API_KEY') || 'xp_live_wtm5vj64kseuylg9cfmsl9'
             }
             if (!publicSettings.whatsapp_number) {
-                publicSettings.whatsapp_number = (getEnv('WHATSAPP_NUMBER') || '917500167987').replace(/[^0-9]/g, '')
+                publicSettings.whatsapp_number = ''
             }
             return NextResponse.json(publicSettings, {
                 headers: { 'Cache-Control': 'no-store' }

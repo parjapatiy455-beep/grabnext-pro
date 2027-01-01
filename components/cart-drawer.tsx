@@ -50,7 +50,7 @@ export function CartDrawer({ children }: CartDrawerProps) {
                 )}
               </SheetTitle>
               <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1 mt-0.5">
-                <Zap className="h-3 w-3 fill-current" /> Instant delivery to your Email &amp; WhatsApp
+                <Zap className="h-3 w-3 fill-current" /> Instant delivery to your Email &amp; Dashboard
               </p>
             </div>
           </div>
