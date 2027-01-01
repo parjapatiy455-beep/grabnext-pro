@@ -29,7 +29,7 @@ import {
 import { useCart } from "@/contexts/cart-context"
 import { useAuth } from "@/contexts/auth-context"
 import { toast } from "@/hooks/use-toast"
-import { getActivePixelId, syncPixelAdvancedMatching, trackInitiateCheckout, trackAddPaymentInfo, trackPurchase } from "@/lib/pixel"
+import { getActivePixelId, hasTrackedPurchase, markPurchaseTracked, syncPixelAdvancedMatching, trackInitiateCheckout, trackAddPaymentInfo, trackPurchase } from "@/lib/pixel"
 import { isValidMetaPixelId } from "@/lib/meta-matching"
 import { Logo } from "@/components/logo"
 import { readScopedCoupon, clearScopedCoupon } from "@/lib/coupon-session"
@@ -525,6 +525,8 @@ export default function CheckoutPage() {
           }
 
           // Fire Purchase strictly AFTER server confirms payment is verified & paid
+          const alreadyTrackedXpay =
+            hasTrackedPurchase(orderId) || (data.utr ? hasTrackedPurchase(data.utr) : false)
           try {
             sessionStorage.setItem("grabnext_last_purchase", JSON.stringify({
               orderId,
@@ -537,21 +539,22 @@ export default function CheckoutPage() {
               verifiedPaid: true,
               timestamp: Date.now(),
             }))
-            sessionStorage.setItem(`tracked_purchase_${orderId}`, "true")
-            if (data.utr) sessionStorage.setItem(`tracked_purchase_${data.utr}`, "true")
           } catch {}
+          markPurchaseTracked([orderId, data.utr])
 
-          trackPurchase(
-            {
-              order_id: orderId,
-              value: finalPaidAmount,
-              currency: "INR",
-              content_ids: purchaseContentIds,
-              contents: purchaseItems,
-            },
-            purchaseUserData,
-            resolvedPixelId
-          )
+          if (!alreadyTrackedXpay) {
+            trackPurchase(
+              {
+                order_id: orderId,
+                value: finalPaidAmount,
+                currency: "INR",
+                content_ids: purchaseContentIds,
+                contents: purchaseItems,
+              },
+              purchaseUserData,
+              resolvedPixelId
+            )
+          }
 
           clearCart(true)
           clearScopedCoupon()
@@ -654,6 +657,9 @@ export default function CheckoutPage() {
           }
 
           // Fire Purchase strictly AFTER server confirms Razorpay signature & paid status
+          const alreadyTrackedRzp =
+            hasTrackedPurchase(orderId) ||
+            (response.razorpay_payment_id ? hasTrackedPurchase(response.razorpay_payment_id) : false)
           try {
             sessionStorage.setItem("grabnext_last_purchase", JSON.stringify({
               orderId,
@@ -666,23 +672,22 @@ export default function CheckoutPage() {
               verifiedPaid: true,
               timestamp: Date.now(),
             }))
-            sessionStorage.setItem(`tracked_purchase_${orderId}`, "true")
-            if (response.razorpay_payment_id) {
-              sessionStorage.setItem(`tracked_purchase_${response.razorpay_payment_id}`, "true")
-            }
           } catch {}
+          markPurchaseTracked([orderId, response.razorpay_payment_id])
 
-          trackPurchase(
-            {
-              order_id: orderId,
-              value: paidAmount,
-              currency: "INR",
-              content_ids: purchaseContentIds,
-              contents: purchaseItems,
-            },
-            purchaseUserData,
-            resolvedPixelId
-          )
+          if (!alreadyTrackedRzp) {
+            trackPurchase(
+              {
+                order_id: orderId,
+                value: paidAmount,
+                currency: "INR",
+                content_ids: purchaseContentIds,
+                contents: purchaseItems,
+              },
+              purchaseUserData,
+              resolvedPixelId
+            )
+          }
 
           clearCart(true)
           clearScopedCoupon()
@@ -815,30 +820,31 @@ export default function CheckoutPage() {
 
         // If order is completely free or already paid
         if (orderData.totalAmount === 0 || orderData.status === "paid") {
-          trackPurchase(
-            {
-              order_id: orderData.id,
-              value: Number(orderData.totalAmount) || 0,
-              currency: "INR",
-              content_ids: activeItems.map((i) => i.productId),
-              contents: activeItems.map((i) => ({
-                id: i.productId,
-                quantity: i.quantity || 1,
-                item_price: 0,
-              })),
-            },
-            {
-              email: formData.email.trim() || undefined,
-              phone: formData.phone.trim() || undefined,
-              firstName: formData.name.trim().split(" ")[0] || undefined,
-              lastName: formData.name.trim().split(" ").slice(1).join(" ") || undefined,
-              external_id: userId || undefined,
-            },
-            resolvedPixelId
-          )
-          try {
-            sessionStorage.setItem(`tracked_purchase_${orderData.id}`, "true")
-          } catch {}
+          const alreadyTrackedFree = hasTrackedPurchase(orderData.id)
+          markPurchaseTracked([orderData.id])
+          if (!alreadyTrackedFree) {
+            trackPurchase(
+              {
+                order_id: orderData.id,
+                value: Number(orderData.totalAmount) || 0,
+                currency: "INR",
+                content_ids: activeItems.map((i) => i.productId),
+                contents: activeItems.map((i) => ({
+                  id: i.productId,
+                  quantity: i.quantity || 1,
+                  item_price: 0,
+                })),
+              },
+              {
+                email: formData.email.trim() || undefined,
+                phone: formData.phone.trim() || undefined,
+                firstName: formData.name.trim().split(" ")[0] || undefined,
+                lastName: formData.name.trim().split(" ").slice(1).join(" ") || undefined,
+                external_id: userId || undefined,
+              },
+              resolvedPixelId
+            )
+          }
           clearCart(true)
           clearScopedCoupon()
           router.push(`/checkout/success?utr=${encodeURIComponent(orderData.id)}&orderId=${encodeURIComponent(orderData.id)}`)

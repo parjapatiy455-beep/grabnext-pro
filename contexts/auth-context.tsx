@@ -4,7 +4,7 @@ import * as React from "react"
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react"
 import { getUserProfile, type UserProfile } from "@/lib/auth"
 import { buildUserDataFromProfile } from "@/lib/meta-matching"
-import { syncPixelAdvancedMatching } from "@/lib/pixel"
+import { setPixelUserData, syncPixelAdvancedMatching } from "@/lib/pixel"
 
 interface AuthContextType {
   user: UserProfile | null
@@ -44,8 +44,12 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       setUser(profile)
       setUserProfile(profile)
       if (profile) {
-        const userData = buildUserDataFromProfile(profile)
-        if (userData) syncPixelAdvancedMatching(null, userData)
+        if (profile.role === "admin") {
+          setPixelUserData(null)
+        } else {
+          const userData = buildUserDataFromProfile(profile)
+          if (userData) syncPixelAdvancedMatching(null, userData)
+        }
       }
     } catch (error) {
       setUser(null)

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react"
 import { usePathname } from "next/navigation"
-import { getActivePixelId, getPixelUserData, setRuntimePrimaryPixelId } from "@/lib/pixel"
+import { getActivePixelId, getPixelUserData, isExcludedPixelPath, setRuntimePrimaryPixelId } from "@/lib/pixel"
 import { buildBrowserAdvancedMatching, getAdvancedMatchingSignature, isValidMetaPixelId } from "@/lib/meta-matching"
 
 interface PixelItem {
@@ -87,8 +87,8 @@ export function DynamicPixelInjector() {
       if (!pixel.isActive) return
 
       // --- META (FACEBOOK) PIXEL (Strict Multi-Account Isolation) ---
-      // Only initialize & configure the pixel that matches the active campaign/product
-      if (pixel.type === 'facebook' && pixel.pixelId) {
+      // Only initialize & configure the pixel that matches the active campaign/product; skip /admin routes
+      if (pixel.type === 'facebook' && pixel.pixelId && !isExcludedPixelPath(pathname)) {
         const pid = pixel.pixelId.trim()
         if (isValidMetaPixelId(pid) && pid === activeMetaPixel && !initializedPixels.has(`fb_${pid}`)) {
           initializedPixels.add(`fb_${pid}`)

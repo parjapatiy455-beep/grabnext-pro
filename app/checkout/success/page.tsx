@@ -9,7 +9,7 @@ import { StoreHeader } from "@/components/store-header"
 import { useEffect, useState, useRef } from "react"
 import Link from "next/link"
 import { DigitalProductViewer } from "@/components/digital-product-viewer"
-import { trackPurchase } from "@/lib/pixel"
+import { hasTrackedPurchase, markPurchaseTracked, trackPurchase } from "@/lib/pixel"
 
 export default function CheckoutSuccessPage() {
   const searchParams = useSearchParams()
@@ -36,11 +36,14 @@ export default function CheckoutSuccessPage() {
 
         if (matchesCurrent && cached.verifiedPaid === true) {
           const orderKey = cached.orderId || cached.utr || "order"
-          const alreadyTracked = sessionStorage.getItem(`tracked_purchase_${orderKey}`) === "true"
+          const alreadyTracked =
+            hasTrackedPurchase(orderKey) ||
+            hasTrackedPurchase(cached.orderId) ||
+            hasTrackedPurchase(cached.utr)
 
           if (!alreadyTracked && !hasFiredPurchase.current) {
             hasFiredPurchase.current = true
-            sessionStorage.setItem(`tracked_purchase_${orderKey}`, "true")
+            markPurchaseTracked([orderKey, cached.orderId, cached.utr])
             trackPurchase(
               {
                 order_id: cached.orderId || orderIdParam || undefined,
@@ -81,16 +84,13 @@ export default function CheckoutSuccessPage() {
 
             const checkKey = data.id || data.paymentId || paymentRef
             const alreadyTracked =
-              sessionStorage.getItem(`tracked_purchase_${checkKey}`) === "true" ||
-              (data.id && sessionStorage.getItem(`tracked_purchase_${data.id}`) === "true") ||
-              (data.paymentId && sessionStorage.getItem(`tracked_purchase_${data.paymentId}`) === "true")
+              hasTrackedPurchase(checkKey) ||
+              hasTrackedPurchase(data.id) ||
+              hasTrackedPurchase(data.paymentId)
 
             if (!alreadyTracked && !hasFiredPurchase.current) {
               hasFiredPurchase.current = true
-              try {
-                sessionStorage.setItem(`tracked_purchase_${data.id}`, "true")
-                if (data.paymentId) sessionStorage.setItem(`tracked_purchase_${data.paymentId}`, "true")
-              } catch {}
+              markPurchaseTracked([data.id, data.paymentId])
 
               const orderItems = Array.isArray(data.items) ? data.items : []
               const totalAmount = Number(data.totalAmount) || 0

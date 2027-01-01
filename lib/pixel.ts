@@ -65,8 +65,45 @@ export function getPixelUserData(explicitUserData?: UserData): UserData | undefi
   }
 }
 
+export function isExcludedPixelPath(pathname?: string | null): boolean {
+  const path =
+    pathname ?? (typeof window !== "undefined" ? window.location.pathname : "")
+  return path === "/admin" || path.startsWith("/admin/")
+}
+
+export function hasTrackedPurchase(key?: string | null): boolean {
+  if (typeof window === "undefined" || !key) return false
+  const cleanKey = String(key).trim()
+  if (!cleanKey) return false
+  const storageKey = `tracked_purchase_${cleanKey}`
+  try {
+    if (sessionStorage.getItem(storageKey) === "true") return true
+  } catch {}
+  try {
+    if (localStorage.getItem(storageKey) === "true") return true
+  } catch {}
+  return false
+}
+
+export function markPurchaseTracked(keys: Array<string | null | undefined>): void {
+  if (typeof window === "undefined") return
+  for (const key of keys) {
+    if (!key) continue
+    const cleanKey = String(key).trim()
+    if (!cleanKey) continue
+    const storageKey = `tracked_purchase_${cleanKey}`
+    try {
+      sessionStorage.setItem(storageKey, "true")
+    } catch {}
+    try {
+      localStorage.setItem(storageKey, "true")
+    } catch {}
+  }
+}
+
 export function syncPixelAdvancedMatching(pixelId?: string | null, userData?: UserData | null): void {
   if (typeof window === "undefined") return
+  if (isExcludedPixelPath()) return
   if (userData) setPixelUserData(userData)
   const targetId = pixelId && isValidMetaPixelId(pixelId) ? pixelId.trim() : getActivePixelId()
   if (!targetId || !isValidMetaPixelId(targetId)) return
@@ -318,8 +355,10 @@ function dispatchIsolatedEvent(
   eventName: StandardEvent | string,
   customData: Record<string, any>,
   userData: UserData,
-  isCustom: boolean
+  isCustom: boolean,
+  explicitEventId?: string
 ) {
+  if (isExcludedPixelPath()) return
   if (!isValidMetaPixelId(targetPixelId)) return
 
   const mergedUserData = getPixelUserData(userData)
@@ -327,9 +366,12 @@ function dispatchIsolatedEvent(
     setPixelUserData(mergedUserData)
   }
 
-  const eventId = typeof crypto !== "undefined" && crypto.randomUUID
-    ? crypto.randomUUID()
-    : `evt_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`
+  const cleanExplicitEventId = explicitEventId?.trim()
+  const eventId = cleanExplicitEventId
+    ? cleanExplicitEventId
+    : typeof crypto !== "undefined" && crypto.randomUUID
+      ? crypto.randomUUID()
+      : `evt_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`
 
   const action = isCustom ? "trackCustom" : "track"
 
@@ -364,18 +406,20 @@ export function trackEventWithCAPI(
   customData: Record<string, any> = {},
   userData: UserData = {},
   isCustom = false,
-  explicitPixelId?: string | null
+  explicitPixelId?: string | null,
+  explicitEventId?: string
 ) {
+  if (isExcludedPixelPath()) return
   const targetPixelId = getActivePixelId(explicitPixelId)
   if (targetPixelId) {
-    dispatchIsolatedEvent(targetPixelId, eventName, customData, userData, isCustom)
+    dispatchIsolatedEvent(targetPixelId, eventName, customData, userData, isCustom, explicitEventId)
     return
   }
 
   // Admin-configured primary pixel hasn't finished loading yet; resolve it asynchronously
   resolveActivePixelId(explicitPixelId).then((resolvedId) => {
     if (resolvedId) {
-      dispatchIsolatedEvent(resolvedId, eventName, customData, userData, isCustom)
+      dispatchIsolatedEvent(resolvedId, eventName, customData, userData, isCustom, explicitEventId)
     }
   })
 }
@@ -516,12 +560,15 @@ export function trackPurchase(params: {
       contents: sanitizedContents,
       num_items: sanitizedContents.reduce((sum, item) => sum + (item.quantity || 1), 0),
     }
+    let purchaseEventId: string | undefined
     if (params.order_id && String(params.order_id).trim()) {
-      purchasePayload.order_id = String(params.order_id).trim()
+      const cleanOrderId = String(params.order_id).trim()
+      purchasePayload.order_id = cleanOrderId
+      purchaseEventId = `purchase_${cleanOrderId}`
     }
 
-    // Dispatch via Meta Pixel (fbq) strictly to the target pixel with Advanced Matching
-    trackEventWithCAPI("Purchase", purchasePayload, userData, false, pixelId)
+    // Dispatch via Meta Pixel (fbq) strictly to the target pixel with deterministic eventID for dedup
+    trackEventWithCAPI("Purchase", purchasePayload, userData, false, pixelId, purchaseEventId)
   } else if (process.env.NODE_ENV !== "production") {
     console.warn("[Meta Pixel] Skipped Purchase event because value <= 0:", params.value)
   }

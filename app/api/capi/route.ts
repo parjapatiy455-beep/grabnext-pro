@@ -31,6 +31,16 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 })
     }
 
+    // Never send Meta CAPI events generated inside /admin pages
+    if (eventUrl && typeof eventUrl === "string") {
+      try {
+        const parsedPath = new URL(eventUrl).pathname
+        if (parsedPath === "/admin" || parsedPath.startsWith("/admin/")) {
+          return NextResponse.json({ success: true, eventId, skipped: "Admin route excluded" })
+        }
+      } catch {}
+    }
+
     // 2. Extract Network Headers for Event Match Quality
     const headers = req.headers
     const client_ip_address = headers.get("x-forwarded-for") || headers.get("x-real-ip") || "0.0.0.0"

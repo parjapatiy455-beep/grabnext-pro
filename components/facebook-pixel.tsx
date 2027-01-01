@@ -15,7 +15,7 @@
 
 import { useEffect, useRef } from "react"
 import { usePathname } from "next/navigation"
-import { trackPageView } from "@/lib/pixel"
+import { isExcludedPixelPath, trackPageView } from "@/lib/pixel"
 
 // Optional env fallback only (no hardcoded pixel IDs; Admin Panel Primary Pixel is authoritative)
 const envPixelList = (process.env.NEXT_PUBLIC_FB_PIXEL_IDS || process.env.NEXT_PUBLIC_FB_PIXEL_ID || "")
@@ -51,10 +51,14 @@ export function FacebookPixelRouteTracker() {
     // Skip if it's the same path (e.g. query-string update without navigation)
     if (lastTrackedPath.current === pathname) return
 
+    lastTrackedPath.current = pathname
+
+    // Never track admin dashboard routes
+    if (isExcludedPixelPath(pathname)) return
+
     // Skip if fbq hasn't loaded yet (pixel script still loading)
     if (typeof window === "undefined" || typeof window.fbq !== "function") return
 
-    lastTrackedPath.current = pathname
     trackPageView()
   }, [pathname])
 
@@ -86,8 +90,10 @@ export function FacebookPixelScript() {
     "}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');",
     // optional: test event code for Facebook Events Manager
     testCode ? `fbq('set','agent','test','${testCode}');` : "",
-    // Isolated first PageView: if ?pixel= or session pixel exists, track immediately; otherwise DynamicPixelInjector uses Admin Primary Pixel
+    // Isolated first PageView: skip /admin routes; if ?pixel= or session pixel exists, track immediately; otherwise DynamicPixelInjector uses Admin Primary Pixel
     "try{",
+    "  var p=window.location.pathname||'';",
+    "  if(p==='/admin'||p.indexOf('/admin/')===0){throw new Error('skip_admin');}",
     "  var sp=new URLSearchParams(window.location.search);",
     "  var urlPixel=sp.get('pixel')||sp.get('pixel_id')||sp.get('fb_pixel');",
     "  if(urlPixel){urlPixel=urlPixel.trim();if(!/^\\d{10,22}$/.test(urlPixel)){urlPixel='';}}",
