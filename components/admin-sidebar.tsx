@@ -1,5 +1,6 @@
 "use client"
 
+import { useEffect, useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import {
@@ -51,6 +52,26 @@ export function AdminSidebar({
   className?: string
 }) {
   const pathname = usePathname()
+  const [unreadSupport, setUnreadSupport] = useState(0)
+
+  useEffect(() => {
+    let active = true
+    const fetchUnread = async () => {
+      if (document.hidden) return
+      try {
+        const res = await fetch("/api/admin/support/unread-count", { cache: "no-store" })
+        if (!res.ok) return
+        const data = await res.json()
+        if (active) setUnreadSupport(Number(data.unread || 0))
+      } catch {}
+    }
+    fetchUnread()
+    const iv = setInterval(fetchUnread, 20000)
+    return () => {
+      active = false
+      clearInterval(iv)
+    }
+  }, [pathname])
 
   return (
     <div className={cn("flex flex-col h-full bg-white border-r border-slate-200 select-none", className)}>
@@ -91,7 +112,12 @@ export function AdminSidebar({
                 )}
               >
                 <Icon className={cn("h-4 w-4 shrink-0", isActive ? "text-emerald-400" : "text-slate-400")} />
-                <span className="truncate">{item.name}</span>
+                <span className="truncate flex-1">{item.name}</span>
+                {item.href === "/admin/support-chat" && unreadSupport > 0 && (
+                  <span className="ml-auto min-w-[20px] h-5 px-1.5 rounded-full bg-red-500 text-white text-[10px] font-black flex items-center justify-center shrink-0">
+                    {unreadSupport > 99 ? "99+" : unreadSupport}
+                  </span>
+                )}
               </div>
             </Link>
           )

@@ -38,7 +38,7 @@ export async function GET(request: NextRequest) {
     }
 
     const messages = (await executeQuery(
-      'SELECT id, conversation_id, sender, content, created_at FROM support_messages WHERE conversation_id = ? ORDER BY created_at ASC',
+      'SELECT id, conversation_id, sender, content, attachment_url, created_at FROM support_messages WHERE conversation_id = ? ORDER BY created_at ASC',
       [id]
     )) as any[]
 

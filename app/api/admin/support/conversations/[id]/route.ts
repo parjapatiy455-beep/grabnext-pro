@@ -30,7 +30,7 @@ export async function GET(
 
     const c = convRows[0]
     const messages = (await executeQuery(
-      'SELECT id, conversation_id, sender, content, model, created_at FROM support_messages WHERE conversation_id = ? ORDER BY created_at ASC',
+      'SELECT id, conversation_id, sender, content, model, attachment_url, created_at FROM support_messages WHERE conversation_id = ? ORDER BY created_at ASC',
       [id]
     )) as any[]
 

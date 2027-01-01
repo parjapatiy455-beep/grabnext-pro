@@ -4,21 +4,18 @@ import React, { useState, useEffect, useRef, useCallback } from "react"
 import Link from "next/link"
 import {
   Send,
+  Paperclip,
   Bot,
-  User,
   Headphones,
-  Sparkles,
-  RefreshCw,
+  CheckCheck,
   Maximize2,
   X,
-  CheckCircle2,
-  ChevronDown,
-  ChevronUp,
-  Package,
-  ShieldCheck,
-  Clock,
+  UserRound,
+  RotateCcw,
   Loader2,
-  MessageSquarePlus,
+  CheckCircle2,
+  Image as ImageIcon,
+  AlertCircle,
 } from "lucide-react"
 import { useAuth } from "@/contexts/auth-context"
 
@@ -30,6 +27,7 @@ export interface SupportMessage {
   conversation_id?: string
   sender: "user" | "ai" | "admin"
   content: string
+  attachment_url?: string | null
   created_at: number
 }
 
@@ -42,18 +40,68 @@ interface ConversationMeta {
   aiEnabled: boolean
 }
 
-const QUICK_TOPICS = [
-  { label: "Download link nahi mila", text: "Mera payment ho gaya hai but download link nahi mila. Please help!" },
-  { label: "Order pending issue", text: "Mera order abhi tak pending show ho raha hai, payment complete ho chuka hai." },
-  { label: "Installation help", text: "Mujhe product download aur install karne me help chahiye." },
-  { label: "Refund / Billing", text: "Mujhe refund ya billing ke baare me puchna hai." },
+const QUICK_REPLIES = [
+  "Download link nahi mila",
+  "Payment done, order pending",
+  "Installation help chahiye",
+  "Refund / Billing query",
 ]
 
-function renderFormattedContent(text: string) {
+// Compress screenshots client-side so uploads are fast & lightweight on mobile
+async function compressImageToFile(file: File): Promise<File> {
+  if (!file.type.startsWith("image/")) return file
+  return new Promise((resolve) => {
+    const img = new Image()
+    const objUrl = URL.createObjectURL(file)
+    img.onload = () => {
+      URL.revokeObjectURL(objUrl)
+      const maxDim = 1280
+      let { width, height } = img
+      if (width > maxDim || height > maxDim) {
+        if (width >= height) {
+          height = Math.round((height * maxDim) / width)
+          width = maxDim
+        } else {
+          width = Math.round((width * maxDim) / height)
+          height = maxDim
+        }
+      }
+      const canvas = document.createElement("canvas")
+      canvas.width = width
+      canvas.height = height
+      const ctx = canvas.getContext("2d")
+      if (!ctx) {
+        resolve(file)
+        return
+      }
+      ctx.drawImage(img, 0, 0, width, height)
+      canvas.toBlob(
+        (blob) => {
+          if (!blob) {
+            resolve(file)
+            return
+          }
+          const compressed = new File([blob], file.name.replace(/\.[^.]+$/, "") + ".jpg", {
+            type: "image/jpeg",
+          })
+          resolve(compressed.size < file.size ? compressed : file)
+        },
+        "image/jpeg",
+        0.78
+      )
+    }
+    img.onerror = () => {
+      URL.revokeObjectURL(objUrl)
+      resolve(file)
+    }
+    img.src = objUrl
+  })
+}
+
+function renderFormattedText(text: string) {
   const lines = String(text || "").split("\n")
   return lines.map((line, lineIdx) => {
     const parts: React.ReactNode[] = []
-    // Match **bold**, *italic*, https:// links, or /dashboard/downloads paths
     const regex = /(\*\*[^*]+\*\*|\*[^*\n]+\*|https?:\/\/[^\s)]+|\/dashboard\/downloads|\/products\/[a-zA-Z0-9_-]+)/g
     let lastIdx = 0
     let match: RegExpExecArray | null
@@ -66,7 +114,7 @@ function renderFormattedContent(text: string) {
       const token = match[0]
       if (token.startsWith("**") && token.endsWith("**")) {
         parts.push(
-          <strong key={`b-${lineIdx}-${keyIdx++}`} className="font-bold">
+          <strong key={`b-${lineIdx}-${keyIdx++}`} className="font-semibold">
             {token.slice(2, -2)}
           </strong>
         )
@@ -83,7 +131,7 @@ function renderFormattedContent(text: string) {
             href={token}
             target="_blank"
             rel="noopener noreferrer"
-            className="underline font-medium break-all hover:opacity-80"
+            className="text-[#027eb5] dark:text-[#53bdeb] underline break-all"
           >
             {token}
           </a>
@@ -93,7 +141,7 @@ function renderFormattedContent(text: string) {
           <Link
             key={`l-${lineIdx}-${keyIdx++}`}
             href={token}
-            className="underline font-semibold hover:opacity-80"
+            className="text-[#027eb5] dark:text-[#53bdeb] underline font-medium"
           >
             {token}
           </Link>
@@ -101,21 +149,17 @@ function renderFormattedContent(text: string) {
       }
       lastIdx = regex.lastIndex
     }
-
-    if (lastIdx < line.length) {
-      parts.push(line.slice(lastIdx))
-    }
-
+    if (lastIdx < line.length) parts.push(line.slice(lastIdx))
     return (
-      <React.Fragment key={`line-${lineIdx}`}>
-        {parts.length > 0 ? parts : null}
+      <React.Fragment key={`ln-${lineIdx}`}>
+        {parts}
         {lineIdx < lines.length - 1 && <br />}
       </React.Fragment>
     )
   })
 }
 
-function formatMessageTime(ts: number) {
+function formatTime(ts: number) {
   try {
     return new Date(ts).toLocaleTimeString("en-IN", {
       hour: "2-digit",
@@ -123,6 +167,19 @@ function formatMessageTime(ts: number) {
     })
   } catch {
     return ""
+  }
+}
+
+function formatDateLabel(ts: number) {
+  try {
+    const d = new Date(ts)
+    const today = new Date()
+    if (d.toDateString() === today.toDateString()) return "Today"
+    const yesterday = new Date(Date.now() - 86400000)
+    if (d.toDateString() === yesterday.toDateString()) return "Yesterday"
+    return d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })
+  } catch {
+    return "Today"
   }
 }
 
@@ -140,34 +197,37 @@ export function SupportChatClient({
   const { user } = useAuth()
   const isWidget = variant === "widget"
 
-  const [botName, setBotName] = useState("GrabNext AI Support")
+  const [botName, setBotName] = useState("GrabNext Support")
   const [welcomeMessage, setWelcomeMessage] = useState(
-    "Hi! 👋 Welcome to GrabNext Support. I can help you with downloads, orders, payments, and setup right here. How can I help you today?"
+    "Hello! 👋 How can I help you today? You can ask about your order, download links, payment, or setup — right here."
   )
   const [globalAiEnabled, setGlobalAiEnabled] = useState(true)
 
-  const [conversationId, setConversationId] = useState<string>("")
-  const [sessionToken, setSessionToken] = useState<string>("")
+  const [conversationId, setConversationId] = useState("")
+  const [sessionToken, setSessionToken] = useState("")
   const [convMeta, setConvMeta] = useState<ConversationMeta | null>(null)
   const [messages, setMessages] = useState<SupportMessage[]>([])
 
   const [input, setInput] = useState("")
   const [sending, setSending] = useState(false)
+  const [uploading, setUploading] = useState(false)
+  const [pendingAttachment, setPendingAttachment] = useState<string | null>(null)
+  const [lightboxUrl, setLightboxUrl] = useState<string | null>(null)
   const [initializing, setInitializing] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
-  const [showContextForm, setShowContextForm] = useState(Boolean(initialOrderId))
+  const [showProfilePanel, setShowProfilePanel] = useState(Boolean(initialOrderId))
   const [visitorName, setVisitorName] = useState("")
   const [visitorEmail, setVisitorEmail] = useState("")
   const [orderId, setOrderId] = useState(initialOrderId)
-  const [savingContext, setSavingContext] = useState(false)
+  const [savingInfo, setSavingInfo] = useState(false)
 
-  const messagesEndRef = useRef<HTMLDivElement>(null)
-  const scrollContainerRef = useRef<HTMLDivElement>(null)
+  const endRef = useRef<HTMLDivElement>(null)
+  const scrollRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
-  const isUserNearBottomRef = useRef(true)
+  const fileInputRef = useRef<HTMLInputElement>(null)
+  const nearBottomRef = useRef(true)
 
-  // Prefill from logged-in user
   useEffect(() => {
     if (user?.displayName && !visitorName) setVisitorName(user.displayName)
     if (user?.email && !visitorEmail) setVisitorEmail(user.email)
@@ -176,14 +236,12 @@ export function SupportChatClient({
   useEffect(() => {
     if (initialOrderId) {
       setOrderId(initialOrderId)
-      setShowContextForm(true)
+      setShowProfilePanel(true)
     }
   }, [initialOrderId])
 
-  // Load config & existing session
   useEffect(() => {
     let active = true
-
     const init = async () => {
       try {
         const cfgRes = await fetch("/api/support/config", { cache: "no-store" })
@@ -201,12 +259,12 @@ export function SupportChatClient({
         const savedId = localStorage.getItem(SUPPORT_CONV_ID_KEY) || ""
         const savedToken = localStorage.getItem(SUPPORT_TOKEN_KEY) || ""
         if (savedId && savedToken) {
-          const convRes = await fetch(
+          const res = await fetch(
             `/api/support/conversations?id=${encodeURIComponent(savedId)}&token=${encodeURIComponent(savedToken)}`,
             { cache: "no-store" }
           )
-          if (convRes.ok) {
-            const data = await convRes.json()
+          if (res.ok) {
+            const data = await res.json()
             if (active && data.conversation) {
               setConversationId(savedId)
               setSessionToken(savedToken)
@@ -218,29 +276,25 @@ export function SupportChatClient({
               setInitializing(false)
               return
             }
-          } else if (convRes.status === 404 || convRes.status === 403) {
+          } else if (res.status === 403 || res.status === 404) {
             localStorage.removeItem(SUPPORT_CONV_ID_KEY)
             localStorage.removeItem(SUPPORT_TOKEN_KEY)
           }
         }
       } catch {}
 
-      if (active) {
-        setInitializing(false)
-      }
+      if (active) setInitializing(false)
     }
-
     init()
     return () => {
       active = false
     }
   }, [initialOrderId])
 
-  // Poll for live manual admin replies every 4 seconds
+  // Live poll for manual admin replies
   useEffect(() => {
     if (!conversationId || !sessionToken) return
-
-    const interval = setInterval(async () => {
+    const iv = setInterval(async () => {
       if (document.hidden || sending) return
       try {
         const res = await fetch(
@@ -253,49 +307,78 @@ export function SupportChatClient({
         if (Array.isArray(data.messages)) {
           setMessages((prev) => {
             if (prev.length !== data.messages.length) return data.messages
-            const prevLast = prev[prev.length - 1]?.id
-            const nextLast = data.messages[data.messages.length - 1]?.id
-            return prevLast === nextLast ? prev : data.messages
+            return prev[prev.length - 1]?.id === data.messages[data.messages.length - 1]?.id
+              ? prev
+              : data.messages
           })
         }
       } catch {}
     }, 4000)
-
-    return () => clearInterval(interval)
+    return () => clearInterval(iv)
   }, [conversationId, sessionToken, sending])
 
-  // Auto-scroll to bottom when new messages arrive
   useEffect(() => {
-    if (isUserNearBottomRef.current) {
-      messagesEndRef.current?.scrollIntoView({ behavior: "smooth" })
+    if (nearBottomRef.current) {
+      endRef.current?.scrollIntoView({ behavior: "smooth" })
     }
   }, [messages, sending])
 
   const handleScroll = () => {
-    const el = scrollContainerRef.current
+    const el = scrollRef.current
     if (!el) return
-    const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight
-    isUserNearBottomRef.current = distanceFromBottom < 120
+    nearBottomRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 120
+  }
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const rawFile = e.target.files?.[0]
+    e.target.value = ""
+    if (!rawFile) return
+    if (!rawFile.type.startsWith("image/")) {
+      setError("Please select an image screenshot (JPG, PNG, or WebP).")
+      return
+    }
+    setError(null)
+    setUploading(true)
+    try {
+      const file = await compressImageToFile(rawFile)
+      const fd = new FormData()
+      fd.append("file", file)
+      const res = await fetch("/api/support/upload", { method: "POST", body: fd })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.error || "Screenshot upload failed")
+      setPendingAttachment(data.url)
+    } catch (err: any) {
+      setError(err?.message || "Could not upload image.")
+    } finally {
+      setUploading(false)
+    }
   }
 
   const handleSend = useCallback(
-    async (textOverride?: string) => {
-      const content = (textOverride ?? input).trim()
-      if (!content || sending) return
+    async (overrideText?: string) => {
+      const text = (overrideText ?? input).trim()
+      const attachmentUrl = overrideText ? null : pendingAttachment
+      if ((!text && !attachmentUrl) || sending) return
 
       setError(null)
       setSending(true)
-      isUserNearBottomRef.current = true
-      if (!textOverride) setInput("")
+      nearBottomRef.current = true
+      if (!overrideText) {
+        setInput("")
+        setPendingAttachment(null)
+      }
 
       const tempId = `temp-${Date.now()}`
-      const optimisticMsg: SupportMessage = {
-        id: tempId,
-        sender: "user",
-        content,
-        created_at: Date.now(),
-      }
-      setMessages((prev) => [...prev, optimisticMsg])
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: tempId,
+          sender: "user",
+          content: text || "Shared a screenshot",
+          attachment_url: attachmentUrl,
+          created_at: Date.now(),
+        },
+      ])
 
       try {
         const res = await fetch("/api/support/messages", {
@@ -304,17 +387,15 @@ export function SupportChatClient({
           body: JSON.stringify({
             conversationId: conversationId || undefined,
             sessionToken: sessionToken || undefined,
-            content,
+            content: text,
+            attachmentUrl: attachmentUrl || undefined,
             visitorName: visitorName.trim() || undefined,
             visitorEmail: visitorEmail.trim() || undefined,
             orderId: orderId.trim() || undefined,
           }),
         })
-
         const data = await res.json()
-        if (!res.ok) {
-          throw new Error(data.error || "Could not send message")
-        }
+        if (!res.ok) throw new Error(data.error || "Message failed to send")
 
         if (data.conversationId && data.sessionToken) {
           setConversationId(data.conversationId)
@@ -324,37 +405,37 @@ export function SupportChatClient({
             localStorage.setItem(SUPPORT_TOKEN_KEY, data.sessionToken)
           } catch {}
         }
-
-        if (data.conversation) {
-          setConvMeta(data.conversation)
-        }
+        if (data.conversation) setConvMeta(data.conversation)
 
         setMessages((prev) => {
-          const withoutTemp = prev.filter((m) => m.id !== tempId)
-          const next = [...withoutTemp]
+          const rest = prev.filter((m) => m.id !== tempId)
+          const next = [...rest]
           if (data.userMessage) next.push(data.userMessage)
           if (data.aiMessage) next.push(data.aiMessage)
           return next
         })
       } catch (err: any) {
-        setError(err?.message || "Connection issue. Please try again.")
+        setError(err?.message || "Connection error. Please try again.")
         setMessages((prev) => prev.filter((m) => m.id !== tempId))
-        if (!textOverride) setInput(content)
+        if (!overrideText) {
+          setInput(text)
+          if (attachmentUrl) setPendingAttachment(attachmentUrl)
+        }
       } finally {
         setSending(false)
         setTimeout(() => inputRef.current?.focus(), 60)
       }
     },
-    [input, sending, conversationId, sessionToken, visitorName, visitorEmail, orderId]
+    [input, pendingAttachment, sending, conversationId, sessionToken, visitorName, visitorEmail, orderId]
   )
 
-  const handleSaveContext = async (e: React.FormEvent) => {
+  const handleSaveInfo = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!conversationId || !sessionToken) {
-      setShowContextForm(false)
+      setShowProfilePanel(false)
       return
     }
-    setSavingContext(true)
+    setSavingInfo(true)
     try {
       const res = await fetch("/api/support/conversations", {
         method: "PATCH",
@@ -370,10 +451,10 @@ export function SupportChatClient({
       if (res.ok) {
         const data = await res.json()
         if (data.conversation) setConvMeta(data.conversation)
-        setShowContextForm(false)
+        setShowProfilePanel(false)
       }
     } finally {
-      setSavingContext(false)
+      setSavingInfo(false)
     }
   }
 
@@ -386,6 +467,7 @@ export function SupportChatClient({
     setSessionToken("")
     setConvMeta(null)
     setMessages([])
+    setPendingAttachment(null)
     setError(null)
     setInput("")
   }
@@ -398,7 +480,7 @@ export function SupportChatClient({
       ? messages
       : [
           {
-            id: "welcome-local",
+            id: "welcome-msg",
             sender: "ai",
             content: welcomeMessage,
             created_at: Date.now(),
@@ -409,79 +491,85 @@ export function SupportChatClient({
     <div
       className={
         isWidget
-          ? "flex flex-col h-full bg-white dark:bg-slate-950 rounded-2xl overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-800"
-          : "flex flex-col flex-1 min-h-0 bg-white dark:bg-slate-900 rounded-none sm:rounded-3xl border-y sm:border border-slate-200/80 dark:border-slate-800 shadow-none sm:shadow-xl overflow-hidden"
+          ? "flex flex-col h-full rounded-2xl overflow-hidden shadow-2xl border border-black/10 dark:border-white/10 bg-[#efeae2] dark:bg-[#0b141a]"
+          : "flex flex-col flex-1 min-h-0 overflow-hidden bg-[#efeae2] dark:bg-[#0b141a] sm:rounded-2xl sm:border sm:border-black/10 sm:dark:border-white/10 sm:shadow-xl"
       }
     >
-      {/* Top Chat Header */}
-      <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white px-4 py-3.5 flex items-center justify-between gap-2 shrink-0 border-b border-white/10">
-        <div className="flex items-center gap-3 min-w-0">
+      {/* WhatsApp-grade Emerald Header */}
+      <div className="bg-[#075e54] dark:bg-[#202c33] text-white px-3.5 py-2.5 flex items-center justify-between gap-2 shrink-0 shadow-sm z-10">
+        <div className="flex items-center gap-2.5 min-w-0">
           <div className="relative shrink-0">
-            <div className="h-10 w-10 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+            <div className="h-10 w-10 rounded-full bg-[#25D366] flex items-center justify-center shadow-inner">
               {isHumanMode ? (
                 <Headphones className="h-5 w-5 text-white" />
               ) : (
                 <Bot className="h-5 w-5 text-white" />
               )}
             </div>
-            <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-emerald-400 border-2 border-slate-900" />
+            <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-[#25D366] border-2 border-[#075e54] dark:border-[#202c33]" />
           </div>
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <h2 className="font-bold text-sm sm:text-base truncate leading-tight">
-                {isHumanMode ? "Human Support Agent" : botName}
-              </h2>
-              {!isWidget && (
-                <span className="hidden sm:inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-2 py-0.5 rounded-full">
-                  <Sparkles className="h-2.5 w-2.5" /> Live AI
-                </span>
-              )}
-            </div>
-            <p className="text-[11px] text-slate-300 flex items-center gap-1.5 mt-0.5">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
-              <span className="truncate">
-                {isResolved
-                  ? "Marked resolved — reply anytime to reopen"
-                  : isHumanMode
-                  ? "Support team active in this chat"
-                  : globalAiEnabled
-                  ? "Instant AI replies • Human team on standby"
-                  : "Our support team will reply right here"}
-              </span>
+
+          <div className="min-w-0 leading-tight">
+            <p className="font-semibold text-[15px] truncate">
+              {isHumanMode ? "Support Specialist" : botName}
+            </p>
+            <p className="text-[11px] text-emerald-100/90 dark:text-[#8696a0] truncate mt-0.5">
+              {sending
+                ? "typing..."
+                : isHumanMode
+                ? "Online • Human agent active"
+                : isResolved
+                ? "Resolved • Message to reopen"
+                : globalAiEnabled
+                ? "Online • Replies instantly"
+                : "Online • Team replies shortly"}
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex items-center gap-1 shrink-0">
+          <button
+            type="button"
+            onClick={() => setShowProfilePanel((v) => !v)}
+            title="Add Order ID / Email"
+            className={`h-8 w-8 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
+              showProfilePanel || orderId
+                ? "bg-white/25 text-white"
+                : "hover:bg-white/15 text-white/90"
+            }`}
+          >
+            <UserRound className="h-4 w-4" />
+          </button>
+
           {messages.length > 0 && (
             <button
               type="button"
               onClick={handleNewChat}
-              title="Start new chat"
-              className="h-8 px-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-[11px] font-semibold flex items-center gap-1 transition-colors cursor-pointer"
+              title="New Chat"
+              className="h-8 w-8 rounded-full hover:bg-white/15 text-white/90 flex items-center justify-center transition-colors cursor-pointer"
             >
-              <MessageSquarePlus className="h-3.5 w-3.5" />
-              <span className={isWidget ? "sr-only" : "hidden sm:inline"}>New Chat</span>
+              <RotateCcw className="h-4 w-4" />
             </button>
           )}
+
           {isWidget && (
             <>
               <Link
                 href={orderId ? `/support?orderId=${encodeURIComponent(orderId)}` : "/support"}
                 onClick={onClose}
-                title="Open full support page"
-                className="h-8 w-8 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors"
+                title="Open full chat"
+                className="h-8 w-8 rounded-full hover:bg-white/15 text-white/90 flex items-center justify-center transition-colors"
               >
-                <Maximize2 className="h-3.5 w-3.5" />
+                <Maximize2 className="h-4 w-4" />
               </Link>
               {onClose && (
                 <button
                   type="button"
                   onClick={onClose}
                   aria-label="Close chat"
-                  className="h-8 w-8 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
+                  className="h-8 w-8 rounded-full hover:bg-white/15 text-white flex items-center justify-center transition-colors cursor-pointer"
                 >
-                  <X className="h-4 w-4" />
+                  <X className="h-5 w-5" />
                 </button>
               )}
             </>
@@ -489,220 +577,232 @@ export function SupportChatClient({
         </div>
       </div>
 
-      {/* Collapsible Order / Contact Details Bar */}
-      <div className="bg-slate-50 dark:bg-slate-900/90 border-b border-slate-200/80 dark:border-slate-800 shrink-0">
-        <button
-          type="button"
-          onClick={() => setShowContextForm((v) => !v)}
-          className="w-full px-4 py-2 flex items-center justify-between text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800/60 transition-colors cursor-pointer"
+      {/* Optional Compact Order Details Drawer */}
+      {showProfilePanel && (
+        <form
+          onSubmit={handleSaveInfo}
+          className="bg-[#f0f2f5] dark:bg-[#111b21] border-b border-black/10 dark:border-white/10 px-3 py-2.5 grid grid-cols-1 sm:grid-cols-3 gap-2 shrink-0"
         >
-          <span className="flex items-center gap-1.5 truncate">
-            <Package className="h-3.5 w-3.5 text-indigo-500 shrink-0" />
-            {orderId || visitorEmail ? (
-              <span className="truncate">
-                Attached: {orderId ? `Order ${orderId}` : ""}{orderId && visitorEmail ? " • " : ""}{visitorEmail || ""}
-              </span>
-            ) : (
-              <span>Add Order ID / Email for faster resolution (optional)</span>
-            )}
-          </span>
-          {showContextForm ? (
-            <ChevronUp className="h-3.5 w-3.5 shrink-0" />
-          ) : (
-            <ChevronDown className="h-3.5 w-3.5 shrink-0" />
-          )}
-        </button>
-
-        {showContextForm && (
-          <form
-            onSubmit={handleSaveContext}
-            className="px-4 pb-3 pt-1 grid grid-cols-1 sm:grid-cols-3 gap-2 border-t border-slate-200/60 dark:border-slate-800"
-          >
+          <input
+            type="text"
+            value={visitorName}
+            onChange={(e) => setVisitorName(e.target.value)}
+            placeholder="Your name"
+            className="h-8 px-3 rounded-lg bg-white dark:bg-[#2a3942] border border-black/10 dark:border-white/10 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-[#00a884]"
+          />
+          <input
+            type="email"
+            value={visitorEmail}
+            onChange={(e) => setVisitorEmail(e.target.value)}
+            placeholder="Order email"
+            className="h-8 px-3 rounded-lg bg-white dark:bg-[#2a3942] border border-black/10 dark:border-white/10 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-[#00a884]"
+          />
+          <div className="flex gap-1.5">
             <input
               type="text"
-              value={visitorName}
-              onChange={(e) => setVisitorName(e.target.value)}
-              placeholder="Your Name"
-              className="h-9 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+              value={orderId}
+              onChange={(e) => setOrderId(e.target.value)}
+              placeholder="Order ID (ORD-...)"
+              className="flex-1 min-w-0 h-8 px-3 rounded-lg bg-white dark:bg-[#2a3942] border border-black/10 dark:border-white/10 text-xs font-mono text-slate-900 dark:text-white focus:outline-none focus:border-[#00a884]"
             />
-            <input
-              type="email"
-              value={visitorEmail}
-              onChange={(e) => setVisitorEmail(e.target.value)}
-              placeholder="Order Email"
-              className="h-9 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
-            />
-            <div className="flex gap-1.5">
-              <input
-                type="text"
-                value={orderId}
-                onChange={(e) => setOrderId(e.target.value)}
-                placeholder="Order ID (ORD-...)"
-                className="flex-1 min-w-0 h-9 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-mono text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
-              />
-              <button
-                type="submit"
-                disabled={savingContext}
-                className="h-9 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shrink-0 cursor-pointer disabled:opacity-60"
-              >
-                {savingContext ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "Save"}
-              </button>
-            </div>
-          </form>
-        )}
-      </div>
-
-      {/* Status banners */}
-      {isHumanMode && (
-        <div className="px-4 py-2 bg-amber-50 dark:bg-amber-950/40 border-b border-amber-200/80 dark:border-amber-800/60 text-[11px] font-medium text-amber-800 dark:text-amber-200 flex items-center gap-2 shrink-0">
-          <Headphones className="h-3.5 w-3.5 shrink-0" />
-          <span>A human support specialist has joined this conversation. Replies appear here live.</span>
-        </div>
+            <button
+              type="submit"
+              disabled={savingInfo}
+              className="h-8 px-3 rounded-lg bg-[#00a884] hover:bg-[#008f70] text-white text-xs font-semibold shrink-0 cursor-pointer"
+            >
+              {savingInfo ? "..." : "Save"}
+            </button>
+          </div>
+        </form>
       )}
 
-      {isResolved && (
-        <div className="px-4 py-2 bg-emerald-50 dark:bg-emerald-950/40 border-b border-emerald-200/80 dark:border-emerald-800/60 text-[11px] font-medium text-emerald-800 dark:text-emerald-200 flex items-center gap-2 shrink-0">
-          <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
-          <span>This issue was marked resolved. Send a message below anytime to reopen it.</span>
-        </div>
-      )}
-
-      {/* Messages Area */}
+      {/* Subtle Messenger Wallpaper Messages Area */}
       <div
-        ref={scrollContainerRef}
+        ref={scrollRef}
         onScroll={handleScroll}
-        className="flex-1 overflow-y-auto px-3 sm:px-5 py-4 space-y-4 bg-gradient-to-b from-slate-50/70 to-white dark:from-slate-950 dark:to-slate-900 min-h-0"
+        className="flex-1 overflow-y-auto px-3 sm:px-5 py-3 space-y-1.5 min-h-0 relative"
+        style={{
+          backgroundImage:
+            "radial-gradient(rgba(11,20,26,0.06) 1px, transparent 1px)",
+          backgroundSize: "18px 18px",
+        }}
       >
         {initializing ? (
-          <div className="h-full flex flex-col items-center justify-center gap-2 text-slate-400 py-10">
-            <Loader2 className="h-6 w-6 animate-spin text-indigo-500" />
-            <span className="text-xs font-medium">Loading your support chat...</span>
+          <div className="h-full flex flex-col items-center justify-center gap-2 text-slate-500">
+            <Loader2 className="h-6 w-6 animate-spin text-[#00a884]" />
+            <span className="text-xs font-medium">Starting chat...</span>
           </div>
         ) : (
           <>
+            {/* Date pill */}
+            <div className="flex justify-center my-2">
+              <span className="bg-white/90 dark:bg-[#182229] text-slate-600 dark:text-[#8696a0] text-[11px] font-medium px-3 py-1 rounded-lg shadow-xs">
+                {formatDateLabel(displayedMessages[0]?.created_at || Date.now())}
+              </span>
+            </div>
+
+            {/* Status notice */}
+            {isHumanMode && (
+              <div className="flex justify-center my-1.5">
+                <span className="bg-[#fff5c4] dark:bg-[#2a2f1d] text-[#5c4a00] dark:text-[#ffd279] text-[11px] font-medium px-3 py-1 rounded-lg shadow-xs flex items-center gap-1.5">
+                  <Headphones className="h-3 w-3" />
+                  Human support agent joined this chat
+                </span>
+              </div>
+            )}
+
+            {isResolved && (
+              <div className="flex justify-center my-1.5">
+                <span className="bg-[#d9fdd3] dark:bg-[#103529] text-[#14532d] dark:text-[#a7f3d0] text-[11px] font-medium px-3 py-1 rounded-lg shadow-xs flex items-center gap-1.5">
+                  <CheckCircle2 className="h-3 w-3" />
+                  Marked resolved — send a message to reopen
+                </span>
+              </div>
+            )}
+
+            {/* Message Bubbles */}
             {displayedMessages.map((msg) => {
               const isUser = msg.sender === "user"
               const isAdmin = msg.sender === "admin"
               return (
                 <div
                   key={msg.id}
-                  className={`flex items-end gap-2.5 ${isUser ? "justify-end" : "justify-start"}`}
+                  className={`flex ${isUser ? "justify-end" : "justify-start"} mb-1`}
                 >
-                  {!isUser && (
-                    <div
-                      className={`h-8 w-8 rounded-xl flex items-center justify-center shrink-0 mb-1 shadow-sm ${
-                        isAdmin
-                          ? "bg-gradient-to-br from-amber-500 to-orange-600 text-white"
-                          : "bg-gradient-to-br from-emerald-500 to-teal-600 text-white"
-                      }`}
-                    >
-                      {isAdmin ? <Headphones className="h-4 w-4" /> : <Bot className="h-4 w-4" />}
-                    </div>
-                  )}
+                  <div
+                    className={`relative max-w-[84%] sm:max-w-[74%] px-3 py-2 text-[13.5px] leading-[1.42] shadow-[0_1px_1.5px_rgba(11,20,26,0.13)] break-words ${
+                      isUser
+                        ? "bg-[#d9fdd3] dark:bg-[#005c4b] text-[#111b21] dark:text-[#e9edef] rounded-lg rounded-tr-none"
+                        : "bg-white dark:bg-[#202c33] text-[#111b21] dark:text-[#e9edef] rounded-lg rounded-tl-none"
+                    }`}
+                  >
+                    {/* Tiny corner label for human agent replies */}
+                    {isAdmin && (
+                      <div className="text-[10px] font-bold text-[#008069] dark:text-[#25D366] mb-0.5 flex items-center gap-1">
+                        <Headphones className="h-3 w-3" />
+                        Support Team
+                      </div>
+                    )}
 
-                  <div className={`max-w-[85%] sm:max-w-[75%] flex flex-col ${isUser ? "items-end" : "items-start"}`}>
-                    <div className="flex items-center gap-1.5 mb-1 px-1">
-                      <span
-                        className={`text-[10px] font-bold uppercase tracking-wider ${
-                          isUser
-                            ? "text-indigo-600 dark:text-indigo-400"
-                            : isAdmin
-                            ? "text-amber-600 dark:text-amber-400"
-                            : "text-emerald-600 dark:text-emerald-400"
-                        }`}
+                    {/* Image Attachment */}
+                    {msg.attachment_url && (
+                      <button
+                        type="button"
+                        onClick={() => setLightboxUrl(msg.attachment_url || null)}
+                        className="block mb-1.5 rounded-md overflow-hidden border border-black/5 cursor-zoom-in"
                       >
-                        {isUser ? "You" : isAdmin ? "Support Team" : botName}
-                      </span>
-                      <span className="text-[10px] text-slate-400">
-                        {formatMessageTime(msg.created_at)}
-                      </span>
-                    </div>
+                        <img
+                          src={msg.attachment_url}
+                          alt="Uploaded screenshot"
+                          className="max-h-56 w-auto object-cover"
+                        />
+                      </button>
+                    )}
 
-                    <div
-                      className={`px-4 py-2.5 rounded-2xl text-sm leading-relaxed shadow-xs break-words ${
-                        isUser
-                          ? "bg-gradient-to-br from-indigo-600 to-violet-600 text-white rounded-br-sm"
-                          : isAdmin
-                          ? "bg-amber-50 dark:bg-amber-950/50 text-slate-900 dark:text-amber-50 border border-amber-200 dark:border-amber-800/70 rounded-bl-sm"
-                          : "bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-200/80 dark:border-slate-700 rounded-bl-sm"
-                      }`}
-                    >
-                      {renderFormattedContent(msg.content)}
+                    <div className="pr-14">{renderFormattedText(msg.content)}</div>
+
+                    {/* Inline messenger-style timestamp + ticks */}
+                    <div className="flex items-center justify-end gap-1 -mt-3.5 text-[10px] text-[#667781] dark:text-[#8696a0] select-none">
+                      <span>{formatTime(msg.created_at)}</span>
+                      {isUser && (
+                        <CheckCheck className="h-3.5 w-3.5 text-[#53bdeb]" />
+                      )}
                     </div>
                   </div>
-
-                  {isUser && (
-                    <div className="h-8 w-8 rounded-xl bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center shrink-0 mb-1">
-                      <User className="h-4 w-4" />
-                    </div>
-                  )}
                 </div>
               )
             })}
 
+            {/* Typing indicator bubble */}
             {sending && (
-              <div className="flex items-end gap-2.5 justify-start">
-                <div className="h-8 w-8 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shrink-0 mb-1 shadow-sm">
-                  <Bot className="h-4 w-4" />
-                </div>
-                <div className="bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 rounded-2xl rounded-bl-sm px-4 py-3 shadow-xs">
-                  <div className="flex items-center gap-1.5">
-                    <span className="h-2 w-2 rounded-full bg-emerald-500 animate-bounce [animation-delay:0ms]" />
-                    <span className="h-2 w-2 rounded-full bg-emerald-500 animate-bounce [animation-delay:150ms]" />
-                    <span className="h-2 w-2 rounded-full bg-emerald-500 animate-bounce [animation-delay:300ms]" />
-                  </div>
+              <div className="flex justify-start mb-1">
+                <div className="bg-white dark:bg-[#202c33] rounded-lg rounded-tl-none px-3.5 py-2.5 shadow-[0_1px_1.5px_rgba(11,20,26,0.13)] flex items-center gap-1">
+                  <span className="h-2 w-2 rounded-full bg-[#8696a0] animate-bounce [animation-delay:0ms]" />
+                  <span className="h-2 w-2 rounded-full bg-[#8696a0] animate-bounce [animation-delay:160ms]" />
+                  <span className="h-2 w-2 rounded-full bg-[#8696a0] animate-bounce [animation-delay:320ms]" />
                 </div>
               </div>
             )}
 
-            {/* Quick Issue Starter Chips when conversation is fresh */}
+            {/* Quick Reply Chips (only before first message) */}
             {messages.length === 0 && !sending && (
-              <div className="pt-2">
-                <p className="text-[11px] font-semibold text-slate-400 dark:text-slate-500 mb-2 px-1">
-                  Quick help topics:
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {QUICK_TOPICS.map((topic) => (
-                    <button
-                      key={topic.label}
-                      type="button"
-                      onClick={() => handleSend(topic.text)}
-                      className="text-xs font-semibold px-3 py-1.5 rounded-full bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50/50 dark:hover:bg-indigo-950/30 transition-all cursor-pointer shadow-2xs"
-                    >
-                      {topic.label}
-                    </button>
-                  ))}
-                </div>
+              <div className="pt-2 pb-1 flex flex-wrap gap-1.5">
+                {QUICK_REPLIES.map((q) => (
+                  <button
+                    key={q}
+                    type="button"
+                    onClick={() => handleSend(q)}
+                    className="text-xs font-medium px-3 py-1.5 rounded-full bg-white dark:bg-[#202c33] text-[#008069] dark:text-[#25D366] border border-[#00a884]/30 hover:bg-[#e7f8f3] dark:hover:bg-[#1a332e] shadow-xs transition-colors cursor-pointer"
+                  >
+                    {q}
+                  </button>
+                ))}
               </div>
             )}
 
             {error && (
-              <div className="p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 text-xs text-red-700 dark:text-red-300 flex items-center justify-between gap-2">
-                <span>{error}</span>
-                <button
-                  type="button"
-                  onClick={() => setError(null)}
-                  className="text-red-500 hover:text-red-700 font-bold cursor-pointer"
-                >
-                  <RefreshCw className="h-3.5 w-3.5" />
-                </button>
+              <div className="flex justify-center my-2">
+                <div className="bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 text-xs px-3 py-1.5 rounded-lg flex items-center gap-1.5 shadow-xs">
+                  <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                  <span>{error}</span>
+                  <button
+                    type="button"
+                    onClick={() => setError(null)}
+                    className="ml-1 font-bold hover:opacity-70 cursor-pointer"
+                  >
+                    ×
+                  </button>
+                </div>
               </div>
             )}
 
-            <div ref={messagesEndRef} />
+            <div ref={endRef} />
           </>
         )}
       </div>
 
-      {/* Composer */}
-      <div className="p-3 sm:p-4 bg-white dark:bg-slate-900 border-t border-slate-200/80 dark:border-slate-800 shrink-0">
-        <form
-          onSubmit={(e) => {
-            e.preventDefault()
-            handleSend()
-          }}
-          className="flex items-end gap-2"
+      {/* Pending Screenshot Preview Strip */}
+      {pendingAttachment && (
+        <div className="bg-[#f0f2f5] dark:bg-[#111b21] px-3 py-2 border-t border-black/10 dark:border-white/10 flex items-center gap-2.5 shrink-0">
+          <img
+            src={pendingAttachment}
+            alt="Preview"
+            className="h-12 w-12 rounded-lg object-cover border border-black/10"
+          />
+          <div className="flex-1 min-w-0 text-xs text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+            <ImageIcon className="h-3.5 w-3.5 text-[#00a884] shrink-0" />
+            <span className="truncate font-medium">Screenshot attached — add note or send</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setPendingAttachment(null)}
+            className="h-7 w-7 rounded-full hover:bg-black/10 dark:hover:bg-white/10 flex items-center justify-center cursor-pointer"
+          >
+            <X className="h-4 w-4 text-slate-500" />
+          </button>
+        </div>
+      )}
+
+      {/* Messenger-style Bottom Composer */}
+      <div className="bg-[#f0f2f5] dark:bg-[#202c33] px-2.5 py-2 flex items-end gap-2 shrink-0 border-t border-black/5 dark:border-white/5">
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          onChange={handleFileChange}
+          className="hidden"
+        />
+        <button
+          type="button"
+          disabled={uploading || sending}
+          onClick={() => fileInputRef.current?.click()}
+          title="Attach payment or error screenshot"
+          className="h-10 w-10 rounded-full hover:bg-black/5 dark:hover:bg-white/10 text-[#54656f] dark:text-[#8696a0] flex items-center justify-center shrink-0 transition-colors cursor-pointer disabled:opacity-50"
         >
+          {uploading ? <Loader2 className="h-5 w-5 animate-spin text-[#00a884]" /> : <Paperclip className="h-5 w-5" />}
+        </button>
+
+        <div className="flex-1 bg-white dark:bg-[#2a3942] rounded-3xl px-4 py-2 flex items-center shadow-xs min-h-[42px]">
           <textarea
             ref={inputRef}
             rows={1}
@@ -714,30 +814,42 @@ export function SupportChatClient({
                 handleSend()
               }
             }}
-            placeholder="Describe your issue (English, Hinglish, or Hindi)..."
-            className="flex-1 resize-none max-h-28 min-h-[44px] py-2.5 px-4 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 transition-all"
+            placeholder="Type a message..."
+            className="w-full resize-none max-h-24 bg-transparent text-[14px] text-[#111b21] dark:text-[#e9edef] placeholder:text-[#667781] dark:placeholder:text-[#8696a0] focus:outline-none leading-snug"
           />
-          <button
-            type="submit"
-            disabled={sending || !input.trim()}
-            aria-label="Send message"
-            className="h-11 w-11 rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 disabled:opacity-40 disabled:cursor-not-allowed text-white flex items-center justify-center shrink-0 shadow-md transition-all active:scale-95 cursor-pointer"
-          >
-            {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-          </button>
-        </form>
-
-        <div className="flex items-center justify-between mt-2 px-1 text-[10px] text-slate-400">
-          <span className="flex items-center gap-1">
-            <ShieldCheck className="h-3 w-3 text-emerald-500" />
-            Private on-site support chat
-          </span>
-          <span className="flex items-center gap-1">
-            <Clock className="h-3 w-3" />
-            Auto-saves &amp; updates live
-          </span>
         </div>
+
+        <button
+          type="button"
+          disabled={sending || uploading || (!input.trim() && !pendingAttachment)}
+          onClick={() => handleSend()}
+          aria-label="Send message"
+          className="h-10 w-10 rounded-full bg-[#00a884] hover:bg-[#008f70] disabled:opacity-45 disabled:cursor-not-allowed text-white flex items-center justify-center shrink-0 shadow-sm transition-all active:scale-95 cursor-pointer"
+        >
+          {sending ? <Loader2 className="h-4.5 w-4.5 animate-spin" /> : <Send className="h-4.5 w-4.5 ml-0.5" />}
+        </button>
       </div>
+
+      {/* Screenshot Lightbox */}
+      {lightboxUrl && (
+        <div
+          onClick={() => setLightboxUrl(null)}
+          className="fixed inset-0 z-[10000] bg-black/85 flex items-center justify-center p-4"
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxUrl(null)}
+            className="absolute top-4 right-4 h-10 w-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"
+          >
+            <X className="h-6 w-6" />
+          </button>
+          <img
+            src={lightboxUrl}
+            alt="Screenshot preview"
+            className="max-w-full max-h-[88vh] rounded-lg object-contain shadow-2xl"
+          />
+        </div>
+      )}
     </div>
   )
 }

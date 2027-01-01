@@ -91,7 +91,7 @@ export async function GET() {
             settings.whatsapp_delivery_enabled = String(getEnv('WHATSAPP_DELIVERY_ENABLED')).trim().toLowerCase()
         }
         if (!settings.whatsapp_number) {
-            settings.whatsapp_number = (getEnv('WHATSAPP_NUMBER') || '917500167987').replace(/[^0-9]/g, '')
+            settings.whatsapp_number = (getEnv('WHATSAPP_NUMBER') || '').replace(/[^0-9]/g, '')
         }
         return NextResponse.json(settings, {
             headers: { 'Cache-Control': 'private, no-store' }

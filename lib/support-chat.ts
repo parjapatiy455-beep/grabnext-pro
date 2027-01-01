@@ -72,6 +72,7 @@ export interface SupportMessageRecord {
   sender: 'user' | 'ai' | 'admin'
   content: string
   model: string | null
+  attachment_url?: string | null
   created_at: number
 }
 
@@ -111,10 +112,25 @@ export async function ensureSupportTables(): Promise<void> {
       sender TEXT NOT NULL,
       content TEXT NOT NULL,
       model TEXT,
+      attachment_url TEXT,
       created_at INTEGER,
       FOREIGN KEY (conversation_id) REFERENCES support_conversations(id) ON DELETE CASCADE
     )
   `)
+  await executeQuery(`
+    CREATE TABLE IF NOT EXISTS support_rate_limits (
+      id TEXT PRIMARY KEY,
+      bucket_key TEXT NOT NULL,
+      created_at INTEGER NOT NULL
+    )
+  `).catch(() => {})
+  // Safe column upgrades for existing deployments
+  await executeQuery('ALTER TABLE support_messages ADD COLUMN attachment_url TEXT').catch(() => {})
+  await executeQuery('ALTER TABLE support_conversations ADD COLUMN admin_alert_sent_at INTEGER').catch(() => {})
+  await executeQuery('ALTER TABLE support_conversations ADD COLUMN client_ip TEXT').catch(() => {})
+  await executeQuery(
+    'CREATE INDEX IF NOT EXISTS idx_support_rl_bucket ON support_rate_limits(bucket_key, created_at DESC)'
+  ).catch(() => {})
   await executeQuery(
     'CREATE INDEX IF NOT EXISTS idx_support_conv_updated ON support_conversations(last_message_at DESC)'
   ).catch(() => {})
@@ -444,4 +460,152 @@ export async function generateSupportAIReply(params: {
 
 export async function sanitizePreview(text: string): Promise<string> {
   return String(text || '').replace(/\s+/g, ' ').trim().slice(0, 140)
+}
+
+export function getClientIp(request: Request): string {
+  const cfIp = request.headers.get('cf-connecting-ip')
+  if (cfIp) return cfIp.trim().slice(0, 64)
+  const forwarded = request.headers.get('x-forwarded-for')
+  if (forwarded) return forwarded.split(',')[0].trim().slice(0, 64)
+  return 'unknown'
+}
+
+export function validateAttachmentUrl(raw: unknown): string | null {
+  if (typeof raw !== 'string') return null
+  const val = raw.trim()
+  if (!val) return null
+  if (val.startsWith('https://') && val.length <= 1000) return val
+  if (/^data:image\/(jpeg|jpg|png|webp|gif);base64,/i.test(val) && val.length <= 500_000) {
+    return val
+  }
+  return null
+}
+
+export async function checkSupportRateLimit(params: {
+  ip: string
+  conversationId?: string
+  maxPerMinute?: number
+  maxPerHour?: number
+}): Promise<{ allowed: boolean; retryAfterSec?: number; reason?: string }> {
+  try {
+    await ensureSupportTables()
+    const now = Date.now()
+    const oneMinAgo = now - 60_000
+    const oneHourAgo = now - 3_600_000
+    const maxPerMin = params.maxPerMinute ?? 8
+    const maxPerHour = params.maxPerHour ?? 45
+    const bucketKey = `ip:${params.ip || 'unknown'}`
+
+    // Opportunistic cleanup of old entries
+    await executeQuery('DELETE FROM support_rate_limits WHERE created_at < ?', [oneHourAgo]).catch(() => {})
+
+    const rows = (await executeQuery(
+      `SELECT
+        SUM(CASE WHEN created_at >= ? THEN 1 ELSE 0 END) AS last_min,
+        COUNT(*) AS last_hour
+       FROM support_rate_limits
+       WHERE bucket_key = ? AND created_at >= ?`,
+      [oneMinAgo, bucketKey, oneHourAgo]
+    )) as any[]
+
+    const lastMin = Number(rows?.[0]?.last_min || 0)
+    const lastHour = Number(rows?.[0]?.last_hour || 0)
+
+    if (lastMin >= maxPerMin) {
+      return {
+        allowed: false,
+        retryAfterSec: 45,
+        reason: 'Too many messages sent quickly. Please wait a moment and try again.',
+      }
+    }
+    if (lastHour >= maxPerHour) {
+      return {
+        allowed: false,
+        retryAfterSec: 300,
+        reason: 'Hourly message limit reached. Please wait a few minutes or email support@grabnext.com.',
+      }
+    }
+
+    await executeQuery(
+      'INSERT INTO support_rate_limits (id, bucket_key, created_at) VALUES (?, ?, ?)',
+      [generateId('rl'), bucketKey, now]
+    )
+    return { allowed: true }
+  } catch (err) {
+    // Fail open if rate-limit table check encounters transient DB hiccup
+    console.warn('[SupportChat] Rate limit check skipped:', err)
+    return { allowed: true }
+  }
+}
+
+export async function notifyAdminSupportAlert(params: {
+  conversationId: string
+  visitorName?: string | null
+  visitorEmail?: string | null
+  orderId?: string | null
+  messagePreview: string
+  reason: string
+}): Promise<void> {
+  try {
+    await ensureSupportTables()
+    const now = Date.now()
+    const cooldownMs = 30 * 60 * 1000 // 30 minutes per conversation
+
+    const rows = (await executeQuery(
+      'SELECT admin_alert_sent_at FROM support_conversations WHERE id = ? LIMIT 1',
+      [params.conversationId]
+    )) as any[]
+    const lastAlert = Number(rows?.[0]?.admin_alert_sent_at || 0)
+    if (lastAlert && now - lastAlert < cooldownMs) return
+
+    // Stamp immediately to avoid duplicate emails under concurrent requests
+    await executeQuery(
+      'UPDATE support_conversations SET admin_alert_sent_at = ? WHERE id = ?',
+      [now, params.conversationId]
+    )
+
+    const { getBrevoSettings, sendBrevoEmail } = await import('@/lib/brevo')
+    const settings = await getBrevoSettings()
+    if (!settings.apiKey) return
+
+    const adminEmail = (
+      process.env.ADMIN_EMAIL ||
+      process.env.NEXT_PUBLIC_ADMIN_EMAIL ||
+      'yk8292238@gmail.com'
+    ).trim()
+    const adminUrl = `${settings.appUrl}/admin/support-chat`
+    const safePreview = String(params.messagePreview || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+
+    const htmlContent = `
+      <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:560px;margin:0 auto;padding:24px;background:#f8fafc;">
+        <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;padding:24px;">
+          <div style="display:inline-block;background:#fef3c7;color:#92400e;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;margin-bottom:12px;">
+            ${params.reason}
+          </div>
+          <h2 style="margin:0 0 8px 0;font-size:18px;color:#0f172a;">New Support Chat Needs Attention</h2>
+          <p style="margin:4px 0;font-size:13px;color:#475569;"><strong>Visitor:</strong> ${params.visitorName || 'Guest'} ${params.visitorEmail ? `(${params.visitorEmail})` : ''}</p>
+          ${params.orderId ? `<p style="margin:4px 0;font-size:13px;color:#475569;"><strong>Order ID:</strong> ${params.orderId}</p>` : ''}
+          <div style="margin:16px 0;padding:14px;background:#f1f5f9;border-left:4px solid #16a34a;border-radius:8px;font-size:13px;color:#1e293b;">
+            ${safePreview}
+          </div>
+          <a href="${adminUrl}" target="_blank" style="display:inline-block;background:#16a34a;color:#ffffff;text-decoration:none;font-weight:700;font-size:13px;padding:10px 20px;border-radius:10px;">
+            Open Admin Support Inbox →
+          </a>
+        </div>
+      </div>
+    `
+
+    await sendBrevoEmail({
+      toEmail: adminEmail,
+      toName: 'GrabNext Admin',
+      subject: `🔔 Support Alert: ${params.visitorName || params.orderId || 'New Chat'} (${params.reason})`,
+      htmlContent,
+      tags: ['support-alert'],
+    })
+  } catch (err) {
+    console.warn('[SupportChat] Admin email alert failed:', err)
+  }
 }

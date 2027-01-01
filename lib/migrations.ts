@@ -202,10 +202,23 @@ export async function runMigrations() {
       sender TEXT NOT NULL,
       content TEXT NOT NULL,
       model TEXT,
+      attachment_url TEXT,
       created_at INTEGER,
       FOREIGN KEY (conversation_id) REFERENCES support_conversations(id) ON DELETE CASCADE
     );
   `).catch(() => {})
+
+  await executeQuery(`
+    CREATE TABLE IF NOT EXISTS support_rate_limits (
+      id TEXT PRIMARY KEY,
+      bucket_key TEXT NOT NULL,
+      created_at INTEGER NOT NULL
+    );
+  `).catch(() => {})
+
+  await safeAddColumn('support_messages', 'attachment_url', 'TEXT')
+  await safeAddColumn('support_conversations', 'admin_alert_sent_at', 'INTEGER')
+  await safeAddColumn('support_conversations', 'client_ip', 'TEXT')
 
   // Performance indexes (idempotent)
   const indexStatements = [

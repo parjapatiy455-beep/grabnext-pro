@@ -178,8 +178,7 @@ html {
                   "availableLanguage": ["English", "Hindi"]
                 },
                 "sameAs": [
-                  "https://grabnext.pages.dev",
-                  "https://shop.grabnext.app"
+                  "https://grabnext.pages.dev"
                 ]
               }
             ])

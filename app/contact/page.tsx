@@ -21,19 +21,48 @@ export default function ContactPage() {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
         setSubmitting(true)
-        // Simulate submission (replace with actual API call)
-        await new Promise(r => setTimeout(r, 1500))
-        setSubmitted(true)
-        setSubmitting(false)
-        trackLead(
-            { content_name: "Contact Form" },
-            {
-                email: form.email,
-                firstName: form.name.split(' ')[0],
-                lastName: form.name.split(' ').slice(1).join(' ')
+        try {
+            const formattedMessage = `[Contact Form - ${form.subject.trim()}]\n${form.message.trim()}`
+            const res = await fetch("/api/support/messages", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    visitorName: form.name.trim(),
+                    visitorEmail: form.email.trim(),
+                    content: formattedMessage,
+                    skipAi: true,
+                    source: "contact_form",
+                }),
+            })
+            const data = await res.json()
+            if (!res.ok) {
+                throw new Error(data.error || "Failed to send message")
             }
-        )
-        toast({ title: "✅ Message sent! We'll get back to you within 24 hours." })
+            if (data.conversationId && data.sessionToken) {
+                try {
+                    localStorage.setItem("grabnext_support_conv_id", data.conversationId)
+                    localStorage.setItem("grabnext_support_session_token", data.sessionToken)
+                } catch {}
+            }
+            setSubmitted(true)
+            trackLead(
+                { content_name: "Contact Form" },
+                {
+                    email: form.email,
+                    firstName: form.name.split(' ')[0],
+                    lastName: form.name.split(' ').slice(1).join(' ')
+                }
+            )
+            toast({ title: "✅ Message sent! Our team will reply directly in Support Chat & email." })
+        } catch (err: any) {
+            toast({
+                title: "Could not send message",
+                description: err?.message || "Please try again or use our live AI Support Chat.",
+                variant: "destructive",
+            })
+        } finally {
+            setSubmitting(false)
+        }
     }
 
     return (
@@ -106,10 +135,15 @@ export default function ContactPage() {
                                 <div className="flex flex-col items-center justify-center py-12 text-center">
                                     <CheckCircle2 className="h-16 w-16 text-green-500 mb-4" />
                                     <h3 className="text-xl font-bold mb-2">Message Sent!</h3>
-                                    <p className="text-muted-foreground mb-6">Thank you for reaching out. We'll get back to you within 24 hours.</p>
-                                    <Button variant="outline" onClick={() => { setSubmitted(false); setForm({ name: "", email: "", subject: "", message: "" }) }}>
-                                        Send Another Message
-                                    </Button>
+                                    <p className="text-muted-foreground mb-6">Your message has been delivered to our support team inbox. You can track replies live in Support Chat.</p>
+                                    <div className="flex flex-wrap justify-center gap-3">
+                                        <Button asChild className="bg-[#00a884] hover:bg-[#008f70] text-white">
+                                            <Link href="/support">Open Live Support Chat</Link>
+                                        </Button>
+                                        <Button variant="outline" onClick={() => { setSubmitted(false); setForm({ name: "", email: "", subject: "", message: "" }) }}>
+                                            Send Another Message
+                                        </Button>
+                                    </div>
                                 </div>
                             ) : (
                                 <form onSubmit={handleSubmit} className="space-y-5">

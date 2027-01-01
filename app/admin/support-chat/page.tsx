@@ -56,6 +56,7 @@ interface ChatMessage {
   sender: "user" | "ai" | "admin"
   content: string
   model?: string | null
+  attachment_url?: string | null
   created_at: number
 }
 
@@ -753,6 +754,20 @@ export default function AdminSupportChatPage() {
                                     : "bg-emerald-50 border border-emerald-200 text-emerald-950 rounded-tr-sm"
                                 }`}
                               >
+                                {m.attachment_url && (
+                                  <a
+                                    href={m.attachment_url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="block mb-2 rounded-xl overflow-hidden border border-black/10"
+                                  >
+                                    <img
+                                      src={m.attachment_url}
+                                      alt="User attachment"
+                                      className="max-h-60 w-auto object-contain bg-slate-100"
+                                    />
+                                  </a>
+                                )}
                                 {m.content}
                               </div>
                             </div>

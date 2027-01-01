@@ -1,5 +1,6 @@
 export const runtime = 'edge'
 import { NextRequest, NextResponse } from 'next/server'
+import { getRequestContext } from '@cloudflare/next-on-pages'
 import { executeQuery } from '@/lib/db'
 import { getSession } from '@/lib/session'
 import {
@@ -11,18 +12,54 @@ import {
   buildOrderContext,
   generateSupportAIReply,
   sanitizePreview,
+  getClientIp,
+  checkSupportRateLimit,
+  validateAttachmentUrl,
+  notifyAdminSupportAlert,
 } from '@/lib/support-chat'
 
 export const dynamic = 'force-dynamic'
+
+function runBg(promise: Promise<unknown>) {
+  try {
+    const ctx = getRequestContext()
+    if (ctx?.ctx?.waitUntil) {
+      ctx.ctx.waitUntil(promise)
+      return
+    }
+  } catch {}
+  promise.catch((e) => console.warn('[SupportChat BG]', e))
+}
 
 export async function POST(request: NextRequest) {
   try {
     await ensureSupportTables()
     const body = await request.json().catch(() => ({}))
-    const content = String(body.content || '').trim().slice(0, 2000)
+    const rawContent = String(body.content || '').trim().slice(0, 2000)
+    const attachmentUrl = validateAttachmentUrl(body.attachmentUrl)
+    const content = rawContent || (attachmentUrl ? 'Shared a screenshot' : '')
+    const skipAi = body.skipAi === true
+    const source = body.source === 'contact_form' ? 'contact_form' : 'chat'
 
     if (!content) {
-      return NextResponse.json({ error: 'Message content is required' }, { status: 400 })
+      return NextResponse.json({ error: 'Message content or screenshot is required' }, { status: 400 })
+    }
+
+    // Rate limiting (protects NVIDIA API quota & D1 from spam)
+    const ip = getClientIp(request)
+    const rl = await checkSupportRateLimit({
+      ip,
+      maxPerMinute: source === 'contact_form' ? 3 : 8,
+      maxPerHour: source === 'contact_form' ? 12 : 45,
+    })
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: rl.reason || 'Too many messages. Please slow down.' },
+        {
+          status: 429,
+          headers: rl.retryAfterSec ? { 'Retry-After': String(rl.retryAfterSec) } : undefined,
+        }
+      )
     }
 
     const session = await getSession().catch(() => null)
@@ -46,7 +83,10 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // Create conversation automatically if missing or expired
+    // Auto-detect ORD-... pattern if user typed one directly in chat
+    const orderMatch = content.match(/\b(ORD[-_A-Z0-9]{5,})\b/i)
+    const detectedFromText = orderMatch ? orderMatch[1].toUpperCase() : null
+
     if (!conv) {
       conversationId = generateId('chat')
       sessionToken = generateSessionToken()
@@ -54,15 +94,16 @@ export async function POST(request: NextRequest) {
         String(body.visitorName || session?.displayName || '').trim().slice(0, 80) || null
       const visitorEmail =
         String(body.visitorEmail || session?.email || '').trim().slice(0, 120) || null
-      const orderId = String(body.orderId || '').trim().slice(0, 64) || null
+      const orderId =
+        String(body.orderId || detectedFromText || '').trim().slice(0, 64) || null
       const userId = session?.uid || null
 
       await executeQuery(
         `INSERT INTO support_conversations (
           id, session_token, user_id, visitor_name, visitor_email, order_id,
           status, ai_enabled, unread_by_admin, last_message_preview, last_message_sender,
-          last_message_at, created_at, updated_at
-        ) VALUES (?, ?, ?, ?, ?, ?, 'open', 1, 1, ?, 'user', ?, ?, ?)`,
+          last_message_at, client_ip, created_at, updated_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?, 'user', ?, ?, ?, ?)`,
         [
           conversationId,
           sessionToken,
@@ -70,8 +111,11 @@ export async function POST(request: NextRequest) {
           visitorName,
           visitorEmail,
           orderId,
+          skipAi ? 'waiting_admin' : 'open',
+          skipAi ? 0 : 1,
           await sanitizePreview(content),
           now,
+          ip,
           now,
           now,
         ]
@@ -83,29 +127,23 @@ export async function POST(request: NextRequest) {
         visitor_name: visitorName,
         visitor_email: visitorEmail,
         order_id: orderId,
-        status: 'open',
-        ai_enabled: 1,
+        status: skipAi ? 'waiting_admin' : 'open',
+        ai_enabled: skipAi ? 0 : 1,
       }
     } else {
-      // Update optional metadata if provided
       const newName =
         body.visitorName?.trim() ? String(body.visitorName).trim().slice(0, 80) : conv.visitor_name
       const newEmail =
         body.visitorEmail?.trim() ? String(body.visitorEmail).trim().slice(0, 120) : conv.visitor_email
       const newOrderId =
-        body.orderId?.trim() ? String(body.orderId).trim().slice(0, 64) : conv.order_id
+        body.orderId?.trim()
+          ? String(body.orderId).trim().slice(0, 64)
+          : conv.order_id || detectedFromText
       const newUserId = conv.user_id || session?.uid || null
-
-      // Auto-detect ORD-... pattern if user typed one directly in chat
-      let detectedOrderId = newOrderId
-      if (!detectedOrderId) {
-        const match = content.match(/\b(ORD[-_A-Z0-9]{5,})\b/i)
-        if (match) detectedOrderId = match[1].toUpperCase()
-      }
 
       conv.visitor_name = newName
       conv.visitor_email = newEmail
-      conv.order_id = detectedOrderId
+      conv.order_id = newOrderId
       conv.user_id = newUserId
 
       await executeQuery(
@@ -118,7 +156,7 @@ export async function POST(request: NextRequest) {
         [
           newName,
           newEmail,
-          detectedOrderId,
+          newOrderId,
           newUserId,
           await sanitizePreview(content),
           now,
@@ -128,12 +166,12 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Save user message
+    // Save user message (with optional screenshot attachment)
     const userMsgId = generateId('msg')
     await executeQuery(
-      `INSERT INTO support_messages (id, conversation_id, sender, content, model, created_at)
-       VALUES (?, ?, 'user', ?, NULL, ?)`,
-      [userMsgId, conversationId, content, now]
+      `INSERT INTO support_messages (id, conversation_id, sender, content, model, attachment_url, created_at)
+       VALUES (?, ?, 'user', ?, NULL, ?, ?)`,
+      [userMsgId, conversationId, content, attachmentUrl, now]
     )
 
     const userMessage = {
@@ -141,17 +179,27 @@ export async function POST(request: NextRequest) {
       conversation_id: conversationId,
       sender: 'user' as const,
       content,
+      attachment_url: attachmentUrl,
       created_at: now,
     }
 
-    // Check if AI should auto-reply
     const convAiEnabled = Number(conv.ai_enabled ?? 1) === 1
-    const shouldAiReply = settings.supportAiEnabled && convAiEnabled
+    const shouldAiReply = !skipAi && settings.supportAiEnabled && convAiEnabled
 
     if (!shouldAiReply) {
       await executeQuery(
         `UPDATE support_conversations SET status = 'waiting_admin', updated_at = ? WHERE id = ?`,
         [now, conversationId]
+      )
+      runBg(
+        notifyAdminSupportAlert({
+          conversationId,
+          visitorName: conv.visitor_name,
+          visitorEmail: conv.visitor_email,
+          orderId: conv.order_id,
+          messagePreview: content,
+          reason: source === 'contact_form' ? 'Contact Form Message' : 'Waiting for Admin Reply',
+        })
       )
       return NextResponse.json({
         conversationId,
@@ -172,7 +220,7 @@ export async function POST(request: NextRequest) {
 
     // Fetch history + order context for NVIDIA AI
     const historyRows = (await executeQuery(
-      'SELECT sender, content FROM support_messages WHERE conversation_id = ? ORDER BY created_at ASC LIMIT 20',
+      'SELECT sender, content, attachment_url FROM support_messages WHERE conversation_id = ? ORDER BY created_at ASC LIMIT 20',
       [conversationId]
     )) as any[]
 
@@ -182,23 +230,31 @@ export async function POST(request: NextRequest) {
       visitorEmail: conv.visitor_email,
     })
 
+    const aiHistory = Array.isArray(historyRows)
+      ? historyRows.map((r) => ({
+          sender: r.sender,
+          content: r.attachment_url
+            ? `${r.content} [User attached a screenshot image]`
+            : r.content,
+        }))
+      : [{ sender: 'user' as const, content }]
+
     const aiRes = await generateSupportAIReply({
       settings,
-      history: Array.isArray(historyRows)
-        ? historyRows.map((r) => ({ sender: r.sender, content: r.content }))
-        : [{ sender: 'user', content }],
+      history: aiHistory,
       orderContext,
     })
 
     const aiNow = Date.now()
     const aiMsgId = generateId('msg')
     await executeQuery(
-      `INSERT INTO support_messages (id, conversation_id, sender, content, model, created_at)
-       VALUES (?, ?, 'ai', ?, ?, ?)`,
+      `INSERT INTO support_messages (id, conversation_id, sender, content, model, attachment_url, created_at)
+       VALUES (?, ?, 'ai', ?, ?, NULL, ?)`,
       [aiMsgId, conversationId, aiRes.reply, aiRes.model, aiNow]
     )
 
-    const nextStatus = aiRes.ok ? 'open' : 'waiting_admin'
+    const needsAdmin = !aiRes.ok || Boolean(attachmentUrl)
+    const nextStatus = needsAdmin ? 'waiting_admin' : 'open'
     await executeQuery(
       `UPDATE support_conversations
        SET status = ?, last_message_preview = ?, last_message_sender = 'ai',
@@ -206,6 +262,19 @@ export async function POST(request: NextRequest) {
        WHERE id = ?`,
       [nextStatus, await sanitizePreview(aiRes.reply), aiNow, aiNow, conversationId]
     )
+
+    if (needsAdmin) {
+      runBg(
+        notifyAdminSupportAlert({
+          conversationId,
+          visitorName: conv.visitor_name,
+          visitorEmail: conv.visitor_email,
+          orderId: conv.order_id,
+          messagePreview: content,
+          reason: attachmentUrl ? 'User Sent Screenshot' : 'AI Fallback — Needs Human Help',
+        })
+      )
+    }
 
     return NextResponse.json({
       conversationId,
@@ -216,6 +285,7 @@ export async function POST(request: NextRequest) {
         conversation_id: conversationId,
         sender: 'ai' as const,
         content: aiRes.reply,
+        attachment_url: null,
         created_at: aiNow,
       },
       aiPaused: false,
