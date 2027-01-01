@@ -541,7 +541,7 @@ export default function BulkEmailAdminPage() {
                 </div>
                 <div className="space-y-1.5">
                   <Label className="text-xs font-bold text-slate-700">Custom Link URL (Default: Store)</Label>
-                  <Input value={ctaUrl} onChange={(e) => setCtaUrl(e.target.value)} placeholder="https://grabnext.in/products" />
+                  <Input value={ctaUrl} onChange={(e) => setCtaUrl(e.target.value)} placeholder="https://grabnext.pages.dev/products" />
                 </div>
               </div>
             </CardContent>

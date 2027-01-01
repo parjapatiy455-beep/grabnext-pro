@@ -63,7 +63,7 @@ export async function getBrevoSettings(forceRefresh = false) {
   const apiKey = dbApiKey || envApiKey || ''
   const senderEmail = dbSenderEmail || envSenderEmail || 'grabnext.pages.dev@gmail.com'
   const senderName = dbSenderName || envSenderName || 'Grabnext'
-  const appUrl = dbAppUrl || envAppUrl || 'https://grabnext.in'
+  const appUrl = dbAppUrl || envAppUrl || 'https://grabnext.pages.dev'
   const whatsappNumber = (dbWhatsapp || envWhatsapp || '').replace(/[^0-9]/g, '')
 
   const source = dbApiKey
@@ -119,8 +119,8 @@ export async function getBrevoAccountInfo(apiKey: string) {
   }
 }
 
-export function getWhatsAppBoxHtml(_whatsappNumber: string, senderName: string, _textContext: string, appUrl = 'https://grabnext.in') {
-  const supportUrl = `${(appUrl || 'https://grabnext.in').replace(/\/$/, '')}/support`
+export function getWhatsAppBoxHtml(_whatsappNumber: string, senderName: string, _textContext: string, appUrl = 'https://grabnext.pages.dev') {
+  const supportUrl = `${(appUrl || 'https://grabnext.pages.dev').replace(/\/$/, '')}/support`
   return `
     <!-- AI Support Chat Box -->
     <div style="background-color: #eef2ff; border: 1px solid #c7d2fe; border-radius: 12px; padding: 16px 20px; margin-top: 24px; text-align: center;">
@@ -1017,7 +1017,7 @@ export function generateOfferEmailHtml({
   ctaUrl,
   recipientName = 'Valued Customer',
   senderName = 'Grabnext',
-  appUrl = 'https://grabnext.in',
+  appUrl = 'https://grabnext.pages.dev',
   whatsappNumber = '',
   isPrimaryMode = false,
 }: {
@@ -1034,7 +1034,7 @@ export function generateOfferEmailHtml({
   whatsappNumber?: string
   isPrimaryMode?: boolean
 }) {
-  const cleanAppUrl = (appUrl || 'https://grabnext.in').replace(/\/$/, '')
+  const cleanAppUrl = (appUrl || 'https://grabnext.pages.dev').replace(/\/$/, '')
   const logoUrl = `${cleanAppUrl}/logo.webp`
   const targetCtaUrl = ctaUrl && ctaUrl.trim() !== '' ? ctaUrl : `${cleanAppUrl}/products`
   const cleanCtaText = ctaText && ctaText.trim() !== '' ? ctaText : '⚡ Claim Offer Now'
