@@ -1,7 +1,7 @@
 export const runtime = 'edge'
 import { StoreHeader } from "@/components/store-header"
 import { Footer } from "@/components/footer"
-import { CheckCircle2, XCircle, Clock, AlertTriangle } from "lucide-react"
+import { CheckCircle2, XCircle, Clock, AlertTriangle, Phone, MessageCircle } from "lucide-react"
 import type { Metadata } from "next"
 
 export const metadata: Metadata = {
@@ -85,6 +85,31 @@ export default function RefundPage() {
                             <AlertTriangle className="h-5 w-5 text-orange-500 shrink-0 mt-0.5" />
                             <p className="text-sm text-orange-700">Refunds are not available for products that have been downloaded and are working as described, or for accounts that have violated our Terms of Service.</p>
                         </div>
+
+                        <section className="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div className="space-y-1.5">
+                                <h2 className="text-lg font-bold text-emerald-950">Need Help With a Refund?</h2>
+                                <p className="text-sm text-emerald-800">
+                                    Reach our support team directly by phone or WhatsApp with your Order ID.
+                                </p>
+                                <a
+                                    href="tel:+917500167987"
+                                    className="inline-flex items-center gap-2 text-sm font-bold text-emerald-900 hover:underline pt-1"
+                                >
+                                    <Phone className="h-4 w-4 text-emerald-600" />
+                                    +91 75001 67987
+                                </a>
+                            </div>
+                            <a
+                                href="https://wa.me/917500167987?text=Hi%20GrabNext%2C%20I%20need%20help%20with%20a%20refund%20request."
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#1ebe5a] text-white font-bold text-sm px-5 py-3 rounded-full shadow-md transition-colors shrink-0"
+                            >
+                                <MessageCircle className="h-4 w-4 fill-current" />
+                                WhatsApp Support
+                            </a>
+                        </section>
                     </div>
                 </div>
             </main>

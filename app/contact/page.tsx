@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import Link from "next/link"
-import { Mail, MessageSquare, Send, CheckCircle2, Loader2, Bot } from "lucide-react"
+import { Mail, Phone, MessageCircle, MessageSquare, Send, CheckCircle2, Loader2, Bot } from "lucide-react"
 import { toast } from "@/hooks/use-toast"
 import { trackLead } from "@/lib/pixel"
 
@@ -91,6 +91,27 @@ export default function ContactPage() {
                                             support@grabnext.com
                                         </a>
                                         <p className="text-xs text-muted-foreground mt-0.5">We reply within 24 hours</p>
+                                    </div>
+                                </div>
+                                <div className="flex gap-4 items-start">
+                                    <div className="h-10 w-10 rounded-xl bg-green-50 flex items-center justify-center shrink-0">
+                                        <Phone className="h-5 w-5 text-green-600" />
+                                    </div>
+                                    <div className="space-y-1.5">
+                                        <p className="font-medium text-sm">Phone / WhatsApp</p>
+                                        <a href="tel:+917500167987" className="block text-sm font-semibold text-gray-900 hover:text-primary hover:underline">
+                                            +91 75001 67987
+                                        </a>
+                                        <a
+                                            href="https://wa.me/917500167987?text=Hi%20GrabNext%2C%20I%20need%20help%20with%20my%20order."
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="inline-flex items-center gap-1.5 bg-[#25D366] hover:bg-[#1ebe5a] text-white text-xs font-bold px-3.5 py-2 rounded-full shadow-sm transition-colors"
+                                        >
+                                            <MessageCircle className="h-3.5 w-3.5 fill-current" />
+                                            Chat on WhatsApp
+                                        </a>
+                                        <p className="text-xs text-muted-foreground">Mon–Sat, 10am–7pm IST</p>
                                     </div>
                                 </div>
                                 <div className="flex gap-4 items-start">
