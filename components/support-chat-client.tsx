@@ -291,31 +291,50 @@ export function SupportChatClient({
     }
   }, [initialOrderId])
 
-  // Live poll for manual admin replies
+  // Track latest message timestamp for low-read delta polling
+  const lastMsgTsRef = useRef<number>(0)
+  const lastActivityRef = useRef<number>(Date.now())
+
+  useEffect(() => {
+    const last = messages[messages.length - 1]
+    if (last?.created_at && last.created_at > lastMsgTsRef.current) {
+      lastMsgTsRef.current = last.created_at
+    }
+  }, [messages])
+
+  // Smart delta polling (every 10s, pauses on resolved/hidden/idle >15m)
   useEffect(() => {
     if (!conversationId || !sessionToken) return
+    if (convMeta?.status === "resolved") return
+
     const iv = setInterval(async () => {
       if (document.hidden || sending) return
+      if (Date.now() - lastActivityRef.current > 15 * 60_000) return
       try {
+        const afterParam = lastMsgTsRef.current > 0 ? `&after=${lastMsgTsRef.current}` : ""
         const res = await fetch(
-          `/api/support/conversations?id=${encodeURIComponent(conversationId)}&token=${encodeURIComponent(sessionToken)}`,
+          `/api/support/conversations?id=${encodeURIComponent(conversationId)}&token=${encodeURIComponent(sessionToken)}${afterParam}`,
           { cache: "no-store" }
         )
         if (!res.ok) return
         const data = await res.json()
         if (data.conversation) setConvMeta(data.conversation)
-        if (Array.isArray(data.messages)) {
-          setMessages((prev) => {
-            if (prev.length !== data.messages.length) return data.messages
-            return prev[prev.length - 1]?.id === data.messages[data.messages.length - 1]?.id
-              ? prev
-              : data.messages
-          })
+        if (Array.isArray(data.messages) && data.messages.length > 0) {
+          lastActivityRef.current = Date.now()
+          if (data.delta) {
+            setMessages((prev) => {
+              const seen = new Set(prev.map((m) => m.id))
+              const additions = data.messages.filter((m: SupportMessage) => !seen.has(m.id))
+              return additions.length > 0 ? [...prev, ...additions] : prev
+            })
+          } else {
+            setMessages(data.messages)
+          }
         }
       } catch {}
-    }, 4000)
+    }, 10000)
     return () => clearInterval(iv)
-  }, [conversationId, sessionToken, sending])
+  }, [conversationId, sessionToken, sending, convMeta?.status])
 
   useEffect(() => {
     if (nearBottomRef.current) {
@@ -362,6 +381,7 @@ export function SupportChatClient({
 
       setError(null)
       setSending(true)
+      lastActivityRef.current = Date.now()
       nearBottomRef.current = true
       if (!overrideText) {
         setInput("")

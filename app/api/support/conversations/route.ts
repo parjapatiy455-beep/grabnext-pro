@@ -18,6 +18,9 @@ export async function GET(request: NextRequest) {
     const url = new URL(request.url)
     const id = (url.searchParams.get('id') || '').trim()
     const token = (url.searchParams.get('token') || '').trim()
+    const afterRaw = url.searchParams.get('after')
+    const afterTs = afterRaw ? parseInt(afterRaw, 10) : 0
+    const isDelta = Number.isFinite(afterTs) && afterTs > 0
 
     if (!id || !token) {
       return NextResponse.json({ error: 'Conversation id and token are required' }, { status: 400 })
@@ -37,13 +40,19 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 403 })
     }
 
-    const messages = (await executeQuery(
-      'SELECT id, conversation_id, sender, content, attachment_url, created_at FROM support_messages WHERE conversation_id = ? ORDER BY created_at ASC',
-      [id]
-    )) as any[]
+    const messages = isDelta
+      ? ((await executeQuery(
+          'SELECT id, conversation_id, sender, content, attachment_url, created_at FROM support_messages WHERE conversation_id = ? AND created_at > ? ORDER BY created_at ASC',
+          [id, afterTs]
+        )) as any[])
+      : ((await executeQuery(
+          'SELECT id, conversation_id, sender, content, attachment_url, created_at FROM support_messages WHERE conversation_id = ? ORDER BY created_at ASC',
+          [id]
+        )) as any[])
 
     return NextResponse.json(
       {
+        delta: isDelta,
         conversation: {
           id: conv.id,
           visitorName: conv.visitor_name,

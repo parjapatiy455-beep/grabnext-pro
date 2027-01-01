@@ -170,17 +170,40 @@ export default function AdminSupportChatPage() {
     [statusFilter, searchQuery]
   )
 
+  const lastMsgTsRef = useRef<number>(0)
+
+  useEffect(() => {
+    const last = messages[messages.length - 1]
+    if (last?.created_at && last.created_at > lastMsgTsRef.current) {
+      lastMsgTsRef.current = last.created_at
+    }
+  }, [messages])
+
   const loadThread = useCallback(async (id: string, silent = false) => {
-    if (!silent) setLoadingThread(true)
+    if (!silent) {
+      setLoadingThread(true)
+      lastMsgTsRef.current = 0
+    }
     try {
-      const res = await fetch(`/api/admin/support/conversations/${encodeURIComponent(id)}`, {
+      const afterParam = silent && lastMsgTsRef.current > 0 ? `?after=${lastMsgTsRef.current}` : ""
+      const res = await fetch(`/api/admin/support/conversations/${encodeURIComponent(id)}${afterParam}`, {
         cache: "no-store",
       })
       if (!res.ok) return
       const data = await res.json()
       if (data.conversation) setActiveConv(data.conversation)
       if (Array.isArray(data.messages)) {
-        setMessages(data.messages)
+        if (silent && data.delta) {
+          if (data.messages.length > 0) {
+            setMessages((prev) => {
+              const seen = new Set(prev.map((m) => m.id))
+              const additions = data.messages.filter((m: ChatMessage) => !seen.has(m.id))
+              return additions.length > 0 ? [...prev, ...additions] : prev
+            })
+          }
+        } else {
+          setMessages(data.messages)
+        }
       }
       if (!silent) {
         setConversations((prev) =>
@@ -234,7 +257,7 @@ export default function AdminSupportChatPage() {
     loadSettings()
   }, [loadSettings])
 
-  // Auto-refresh conversations & active thread every 5s
+  // Auto-refresh conversations & active thread (delta) every 12s to minimize D1 reads
   useEffect(() => {
     const iv = setInterval(() => {
       if (document.hidden || activeTab !== "inbox") return
@@ -242,7 +265,7 @@ export default function AdminSupportChatPage() {
       if (selectedId && !sendingReply && !generatingAi) {
         loadThread(selectedId, true)
       }
-    }, 5000)
+    }, 12000)
     return () => clearInterval(iv)
   }, [activeTab, selectedId, loadConversations, loadThread, sendingReply, generatingAi])
 
@@ -432,6 +455,28 @@ export default function AdminSupportChatPage() {
         </div>
 
         <div className="flex items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={async () => {
+              if (!confirm("Delete resolved chats older than 30 days? Open & waiting chats will be kept safe.")) return
+              const res = await fetch("/api/admin/support/cleanup", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ retentionDays: 30 }),
+              })
+              const data = await res.json()
+              if (res.ok) {
+                loadConversations(true)
+                toast({ title: "Cleanup complete", description: `Removed ${data.deletedConversations || 0} old resolved chat(s).` })
+              }
+            }}
+            className="text-xs font-semibold rounded-xl"
+          >
+            <Trash2 className="h-3.5 w-3.5 mr-1.5" />
+            Clean 30d+ Resolved
+          </Button>
           <Link
             href="/support"
             target="_blank"

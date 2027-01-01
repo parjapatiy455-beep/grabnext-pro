@@ -2,7 +2,10 @@ export const runtime = 'edge'
 import { NextRequest, NextResponse } from 'next/server'
 import { executeQuery } from '@/lib/db'
 import { isAdminSession } from '@/lib/admin-auth'
-import { ensureSupportTables } from '@/lib/support-chat'
+import {
+  ensureSupportTables,
+  cleanupOldResolvedChats,
+} from '@/lib/support-chat'
 
 export const dynamic = 'force-dynamic'
 
@@ -14,6 +17,10 @@ export async function GET(request: NextRequest) {
     }
 
     await ensureSupportTables()
+    // Opportunistically auto-clean resolved chats older than 30 days (2% chance)
+    if (Math.random() < 0.02) {
+      cleanupOldResolvedChats(30).catch(() => {})
+    }
     const url = new URL(request.url)
     const statusFilter = (url.searchParams.get('status') || '').trim()
     const q = (url.searchParams.get('q') || '').trim().toLowerCase()

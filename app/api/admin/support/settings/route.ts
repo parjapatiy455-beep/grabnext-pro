@@ -9,6 +9,7 @@ import {
   getSupportSettings,
   generateSupportAIReply,
   ensureSupportTables,
+  clearSupportSettingsCache,
 } from '@/lib/support-chat'
 
 export const dynamic = 'force-dynamic'
@@ -127,6 +128,7 @@ export async function POST(request: NextRequest) {
         [key, value, now]
       )
     }
+    clearSupportSettingsCache()
 
     return NextResponse.json({ success: true })
   } catch (err: any) {

@@ -236,7 +236,9 @@ export async function runMigrations() {
     'CREATE INDEX IF NOT EXISTS idx_pixels_active_primary ON pixels(isActive, isPrimary DESC, createdAt ASC)',
     'CREATE INDEX IF NOT EXISTS idx_support_conv_updated ON support_conversations(last_message_at DESC)',
     'CREATE INDEX IF NOT EXISTS idx_support_conv_status ON support_conversations(status)',
+    'CREATE INDEX IF NOT EXISTS idx_support_conv_unread ON support_conversations(unread_by_admin)',
     'CREATE INDEX IF NOT EXISTS idx_support_msg_conv ON support_messages(conversation_id, created_at ASC)',
+    'CREATE INDEX IF NOT EXISTS idx_support_rl_bucket ON support_rate_limits(bucket_key, created_at DESC)',
   ]
   for (const idxSql of indexStatements) {
     await executeQuery(idxSql).catch(() => {})

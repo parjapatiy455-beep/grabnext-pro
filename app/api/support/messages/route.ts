@@ -16,6 +16,7 @@ import {
   checkSupportRateLimit,
   validateAttachmentUrl,
   notifyAdminSupportAlert,
+  clearSupportUnreadCache,
 } from '@/lib/support-chat'
 
 export const dynamic = 'force-dynamic'
@@ -173,6 +174,7 @@ export async function POST(request: NextRequest) {
        VALUES (?, ?, 'user', ?, NULL, ?, ?)`,
       [userMsgId, conversationId, content, attachmentUrl, now]
     )
+    clearSupportUnreadCache()
 
     const userMessage = {
       id: userMsgId,

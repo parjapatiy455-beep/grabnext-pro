@@ -66,7 +66,7 @@ export function AdminSidebar({
       } catch {}
     }
     fetchUnread()
-    const iv = setInterval(fetchUnread, 20000)
+    const iv = setInterval(fetchUnread, 45000)
     return () => {
       active = false
       clearInterval(iv)

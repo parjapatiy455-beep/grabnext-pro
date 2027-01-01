@@ -77,6 +77,26 @@ export interface SupportMessageRecord {
 }
 
 let tablesEnsured = false
+let _settingsCache: { value: SupportSettings; expiresAt: number } | null = null
+let _catalogCache: { value: string; expiresAt: number } | null = null
+let _unreadCache: { value: { unread: number; waiting: number }; expiresAt: number } | null = null
+
+export function clearSupportSettingsCache(): void {
+  _settingsCache = null
+}
+
+export function clearSupportUnreadCache(): void {
+  _unreadCache = null
+}
+
+export function getCachedUnreadCount(): { unread: number; waiting: number } | null {
+  if (_unreadCache && Date.now() < _unreadCache.expiresAt) return _unreadCache.value
+  return null
+}
+
+export function setCachedUnreadCount(val: { unread: number; waiting: number }, ttlMs = 15_000): void {
+  _unreadCache = { value: val, expiresAt: Date.now() + ttlMs }
+}
 
 export async function ensureSupportTables(): Promise<void> {
   if (tablesEnsured) return
@@ -138,6 +158,9 @@ export async function ensureSupportTables(): Promise<void> {
     'CREATE INDEX IF NOT EXISTS idx_support_conv_status ON support_conversations(status)'
   ).catch(() => {})
   await executeQuery(
+    'CREATE INDEX IF NOT EXISTS idx_support_conv_unread ON support_conversations(unread_by_admin)'
+  ).catch(() => {})
+  await executeQuery(
     'CREATE INDEX IF NOT EXISTS idx_support_msg_conv ON support_messages(conversation_id, created_at ASC)'
   ).catch(() => {})
   tablesEnsured = true
@@ -175,7 +198,10 @@ export function constantTimeEqual(a: string, b: string): boolean {
   return diff === 0
 }
 
-export async function getSupportSettings(): Promise<SupportSettings> {
+export async function getSupportSettings(forceRefresh = false): Promise<SupportSettings> {
+  if (!forceRefresh && _settingsCache && Date.now() < _settingsCache.expiresAt) {
+    return _settingsCache.value
+  }
   await ensureSupportTables()
   const rows = (await executeQuery('SELECT key, value FROM settings')) as any[]
   const map: Record<string, string> = {}
@@ -189,7 +215,7 @@ export async function getSupportSettings(): Promise<SupportSettings> {
   const rawTemp = parseFloat(map.support_ai_temperature || '0.6')
   const rawMaxTokens = parseInt(map.support_ai_max_tokens || '700', 10)
 
-  return {
+  const result: SupportSettings = {
     supportAiEnabled: map.support_ai_enabled !== '0',
     supportAiSystemPrompt:
       map.support_ai_system_prompt?.trim() || DEFAULT_SUPPORT_SYSTEM_PROMPT,
@@ -207,6 +233,8 @@ export async function getSupportSettings(): Promise<SupportSettings> {
     geminiModel: (map.gemini_model || 'gemini-2.5-flash').trim(),
     effectiveNvidiaModel: supportAiModelOverride || nvidiaModel || DEFAULT_NVIDIA_MODEL,
   }
+  _settingsCache = { value: result, expiresAt: Date.now() + 60_000 }
+  return result
 }
 
 export async function getPublicSupportConfig() {
@@ -300,6 +328,9 @@ export async function buildOrderContext(params: {
 }
 
 async function buildCatalogContext(): Promise<string> {
+  if (_catalogCache && Date.now() < _catalogCache.expiresAt) {
+    return _catalogCache.value
+  }
   try {
     const rows = (await executeQuery(
       `SELECT title, price, originalPrice, category, slug
@@ -310,7 +341,9 @@ async function buildCatalogContext(): Promise<string> {
       const orig = p.originalPrice ? ` (MRP ₹${p.originalPrice})` : ''
       return `- ${p.title} [${p.category}] — ₹${p.price}${orig} | /products/${p.slug || ''}`
     })
-    return `STORE PRODUCT CATALOG:\n${items.join('\n')}`
+    const formatted = `STORE PRODUCT CATALOG:\n${items.join('\n')}`
+    _catalogCache = { value: formatted, expiresAt: Date.now() + 5 * 60_000 }
+    return formatted
   } catch {
     return ''
   }
@@ -496,8 +529,10 @@ export async function checkSupportRateLimit(params: {
     const maxPerHour = params.maxPerHour ?? 45
     const bucketKey = `ip:${params.ip || 'unknown'}`
 
-    // Opportunistic cleanup of old entries
-    await executeQuery('DELETE FROM support_rate_limits WHERE created_at < ?', [oneHourAgo]).catch(() => {})
+    // Opportunistic cleanup (5% chance) to avoid DELETE scans on every message
+    if (Math.random() < 0.05) {
+      await executeQuery('DELETE FROM support_rate_limits WHERE created_at < ?', [oneHourAgo]).catch(() => {})
+    }
 
     const rows = (await executeQuery(
       `SELECT
@@ -607,5 +642,42 @@ export async function notifyAdminSupportAlert(params: {
     })
   } catch (err) {
     console.warn('[SupportChat] Admin email alert failed:', err)
+  }
+}
+
+/**
+ * Deletes only RESOLVED support conversations (and their messages) older than retentionDays (default 30).
+ * Open and waiting_admin conversations are never touched.
+ */
+export async function cleanupOldResolvedChats(retentionDays = 30): Promise<{ deletedConversations: number }> {
+  try {
+    await ensureSupportTables()
+    const safeDays = Math.min(Math.max(Math.round(retentionDays), 7), 365)
+    const cutoff = Date.now() - safeDays * 86_400_000
+
+    const oldRows = (await executeQuery(
+      `SELECT id FROM support_conversations
+       WHERE status = 'resolved'
+         AND COALESCE(last_message_at, updated_at, created_at, 0) < ?
+       LIMIT 100`,
+      [cutoff]
+    )) as any[]
+
+    if (!Array.isArray(oldRows) || oldRows.length === 0) {
+      return { deletedConversations: 0 }
+    }
+
+    for (const row of oldRows) {
+      await executeQuery('DELETE FROM support_messages WHERE conversation_id = ?', [row.id]).catch(() => {})
+      await executeQuery('DELETE FROM support_conversations WHERE id = ?', [row.id]).catch(() => {})
+    }
+
+    // Also prune stale rate limit entries
+    await executeQuery('DELETE FROM support_rate_limits WHERE created_at < ?', [Date.now() - 3_600_000]).catch(() => {})
+    clearSupportUnreadCache()
+    return { deletedConversations: oldRows.length }
+  } catch (err) {
+    console.warn('[SupportChat] Cleanup old resolved chats failed:', err)
+    return { deletedConversations: 0 }
   }
 }

@@ -2,12 +2,12 @@ export const runtime = 'edge'
 import { NextRequest, NextResponse } from 'next/server'
 import { executeQuery } from '@/lib/db'
 import { isAdminSession } from '@/lib/admin-auth'
-import { ensureSupportTables } from '@/lib/support-chat'
+import { ensureSupportTables, clearSupportUnreadCache } from '@/lib/support-chat'
 
 export const dynamic = 'force-dynamic'
 
 export async function GET(
-  _request: NextRequest,
+  request: NextRequest,
   { params }: { params: { id: string } }
 ) {
   try {
@@ -18,6 +18,10 @@ export async function GET(
 
     await ensureSupportTables()
     const id = params.id
+    const url = new URL(request.url)
+    const afterRaw = url.searchParams.get('after')
+    const afterTs = afterRaw ? parseInt(afterRaw, 10) : 0
+    const isDelta = Number.isFinite(afterTs) && afterTs > 0
 
     const convRows = (await executeQuery(
       'SELECT * FROM support_conversations WHERE id = ? LIMIT 1',
@@ -29,20 +33,27 @@ export async function GET(
     }
 
     const c = convRows[0]
-    const messages = (await executeQuery(
-      'SELECT id, conversation_id, sender, content, model, attachment_url, created_at FROM support_messages WHERE conversation_id = ? ORDER BY created_at ASC',
-      [id]
-    )) as any[]
+    const messages = isDelta
+      ? ((await executeQuery(
+          'SELECT id, conversation_id, sender, content, model, attachment_url, created_at FROM support_messages WHERE conversation_id = ? AND created_at > ? ORDER BY created_at ASC',
+          [id, afterTs]
+        )) as any[])
+      : ((await executeQuery(
+          'SELECT id, conversation_id, sender, content, model, attachment_url, created_at FROM support_messages WHERE conversation_id = ? ORDER BY created_at ASC',
+          [id]
+        )) as any[])
 
     if (Number(c.unread_by_admin || 0) > 0) {
       await executeQuery(
         'UPDATE support_conversations SET unread_by_admin = 0 WHERE id = ?',
         [id]
       ).catch(() => {})
+      clearSupportUnreadCache()
     }
 
     return NextResponse.json(
       {
+        delta: isDelta,
         conversation: {
           id: c.id,
           userId: c.user_id,
@@ -105,6 +116,7 @@ export async function PATCH(
       'UPDATE support_conversations SET status = ?, ai_enabled = ?, updated_at = ? WHERE id = ?',
       [nextStatus, nextAiEnabled, Date.now(), id]
     )
+    clearSupportUnreadCache()
 
     return NextResponse.json({
       success: true,
@@ -130,6 +142,7 @@ export async function DELETE(
     await ensureSupportTables()
     await executeQuery('DELETE FROM support_messages WHERE conversation_id = ?', [params.id])
     await executeQuery('DELETE FROM support_conversations WHERE id = ?', [params.id])
+    clearSupportUnreadCache()
 
     return NextResponse.json({ success: true })
   } catch (err: any) {
